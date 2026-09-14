@@ -15,7 +15,7 @@ class StructuredDataTests(unittest.TestCase):
 
     def test_complete_campaigns_and_unique_runs(self):
         rows=self.data['runs']
-        self.assertEqual(sum(r['campaign']!='graph-order' for r in rows),235)
+        self.assertEqual(sum(r['campaign'] not in ('graph-order','ordered-bxf-1m') for r in rows),235)
         self.assertEqual(len({r['id'] for r in rows}),len(rows))
         self.assertEqual(sum(r['campaign']=='query' for r in rows),84)
         self.assertEqual(sum(r['campaign']=='geometry' for r in rows),117)
@@ -27,6 +27,18 @@ class StructuredDataTests(unittest.TestCase):
                 expected='coverage' if r['task'].startswith(('qampari','quest')) else 'subspan_em'
                 self.assertEqual(r['metric'],expected)
                 self.assertEqual(r['selection']=='independent',r['arm'] in ('lead','stride','all','random-s0','random-s1','random-s2'))
+
+    def test_ordered_bxf_1m_grid(self):
+        rows=[r for r in self.data['runs'] if r['campaign']=='ordered-bxf-1m']
+        self.assertEqual(len(rows),52)
+        cells={(r['task'],r['arm'],r['budget_mb'],r['compression_factor']) for r in rows}
+        self.assertEqual(len(cells),52)
+        self.assertEqual({r['task'] for r in rows},{'nq_1m','hotpotqa_1m'})
+        for r in rows:
+            self.assertEqual((r['n'],r['errors'],r['metric']),(55,0,'subspan_em'))
+            self.assertIn(r['compression_factor'],(1,2,4,8))
+            self.assertEqual(r['read_cap_tokens'],int(r['budget_mb']*1e6/147456)*r['compression_factor'])
+            self.assertGreater(r['tokens_per_query'],0)
 
     def test_downloaded_usage_matches_aggregates(self):
         for run in self.data['runs']:

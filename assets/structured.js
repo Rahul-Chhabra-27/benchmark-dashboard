@@ -5,11 +5,12 @@ window.StructuredDashboard = (() => {
   const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = (n, digits=0) => n == null ? '—' : Number(n).toLocaleString('en-US', {maximumFractionDigits:digits});
   const short = n => n >= 1000 ? `${fmt(n/1000,1)}k` : fmt(n);
-  const names = {nq_128k:'NQ',hotpotqa_128k:'HotpotQA',musique_128k:'MuSiQue',qampari_128k:'Qampari',quest_128k:'Quest',pooled_n110:'Pooled · 110 rows',pooled_n51:'Pooled · 51 rows'};
+  const names = {nq_128k:'NQ',hotpotqa_128k:'HotpotQA',musique_128k:'MuSiQue',qampari_128k:'Qampari',quest_128k:'Quest',pooled_n110:'Pooled · 110 rows',pooled_n51:'Pooled · 51 rows',nq_1m:'NQ · 1M',hotpotqa_1m:'HotpotQA · 1M'};
   const selectionNames = {aware:'Question-guided selection',independent:'Question-independent selection',oracle:'Gold-informed diagnostic',historical:'Historical comparison',
-    'order-graph':'BM25-graph order · reads every chunk','order-source':'Source order · reads every chunk',vanilla:'Vanilla · whole document',rlm:'Base RLM · agentic',kvzip:'KVzip only · compressed KV, no RLM'};
+    'order-graph':'BM25-graph order · reads every chunk','order-source':'Source order · reads every chunk',vanilla:'Vanilla · whole document',rlm:'Base RLM · agentic',kvzip:'KVzip only · compressed KV, no RLM',
+    'agentic-graph':'Agentic RLM · graph chunk order (question-agnostic)','agentic-query':'Agentic RLM · BM25 chunk order by the question (question-aware)'};
   const palette = {aware:'#245b83',independent:'#187567',oracle:'#a66a13',historical:'#77668c',
-    'order-graph':'#b5452b','order-source':'#4c6a92',vanilla:'#2f7d4a',rlm:'#8a5a9e',kvzip:'#a66a13'};
+    'order-graph':'#b5452b','order-source':'#4c6a92',vanilla:'#2f7d4a',rlm:'#8a5a9e',kvzip:'#a66a13','agentic-graph':'#c0562c','agentic-query':'#1f6aa5'};
   const metricName = r => r.metric === 'coverage' ? 'Answer coverage' : 'Subspan EM';
   // Cross-campaign view: every completed Sep 9 / Sep 10 configuration on one axis.
   // All three campaigns score the same 55 test questions per subset with the same
@@ -75,7 +76,7 @@ window.StructuredDashboard = (() => {
     const depths = [...new Set(taskRows.filter(r=>r.arm!=='all').map(r=>r.k).filter(k=>k!=null))].sort((a,b)=>a-b);
     syncURL();
     host.innerHTML = `
-      <div class="sr-heading"><div><span class="sr-eyebrow">LOFT 128K · ${escape(data.model)}</span><h2>Structured RLM</h2><p>How context selection changes answer quality and token use.</p></div><a class="sr-link" href="data/structured_results.csv" download>Download all results ↓</a></div>
+      <div class="sr-heading"><div><span class="sr-eyebrow">${String(state.task).endsWith('_1m')?'LOFT 1M':'LOFT 128K'} · ${escape(data.model)}</span><h2>Structured RLM</h2><p>How context selection changes answer quality and token use.</p></div><a class="sr-link" href="data/structured_results.csv" download>Download all results ↓</a></div>
       <div class="sr-definitions"><div><b>Question-guided</b><span>BM25 ranks windows using the question.</span></div><div><b>Question-independent selection</b><span>Lead, stride, random or all windows. Reading still uses the question.</span></div><div><b>Process once, answer later</b><span>All five notes indexes are built. Answering and held-out evaluation are pending.</span></div></div>
       <section class="card sr-study"><div class="sr-filter-grid">
         ${select('Campaign','campaign',[['compare',COMPARE_TITLE],...data.campaigns.map(c=>[c.id,c.title])])}
