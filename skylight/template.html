@@ -8,11 +8,11 @@
 :root{color-scheme:light;--ink:#17202b;--muted:#697586;--line:#dde2e7;--panel:#fff;--page:#f5f6f4;--navy:#294e6e;--soft:#eef1f4;
   --warn:#b7791f;--warn-bg:#fff7e6;--grid:#e7e7e7;--axis:#c2c2c2;--miss:#fde8d8;
   --blue:#257de0;--orange:#f47230;--aqua:#00b894;--yellow:#f2a600;--violet:#6a4ce2;--ref:#9aa3ad;
-  --ramp1:#84b9f3;--ramp2:#338ced;--ramp3:#2370cd;--ramp4:#0f4a96}
+  --ramp1:#84b9f3;--ramp2:#338ced;--ramp3:#2370cd;--ramp4:#0f4a96;--good:#006c10;--bad:#b42318}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6eaef;--muted:#9aa6b4;--line:#2c333b;--panel:#171b20;--page:#0f1215;
   --navy:#8fb4d6;--soft:#20262d;--warn:#e3b341;--warn-bg:#2a2414;--grid:#2a3036;--axis:#474747;--miss:#4a2a1a;
   --blue:#338ced;--orange:#e76624;--aqua:#00a888;--yellow:#d28e05;--violet:#9887ef;--ref:#6b7480;
-  --ramp1:#1757ac;--ramp2:#2370cd;--ramp3:#338ced;--ramp4:#84b9f3}}
+  --ramp1:#1757ac;--ramp2:#2370cd;--ramp3:#338ced;--ramp4:#84b9f3;--good:#53c556;--bad:#f97066}}
 *{box-sizing:border-box}
 html{scroll-padding-top:66px}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
@@ -122,19 +122,38 @@ svg text{font-family:inherit}
 .haxis span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
 .all{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
 .all .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.all input,.all select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:9px;padding:7px 10px}
-.all input{min-width:240px;flex:1;max-width:380px}
+.all .bar input,.all .bar select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:9px;padding:7px 10px}
+.all .bar input{min-width:240px;flex:1;max-width:380px}
 .all .count{color:var(--muted);font-size:12.5px}
 .all th button{all:unset;cursor:pointer}
 .all th button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .all th[aria-sort] button::after{content:" ↓";color:var(--navy)}
 .all th[aria-sort=ascending] button::after{content:" ↑"}
 .all td.d{white-space:nowrap;color:var(--muted)}
-.all .src{display:block;color:var(--muted);font-size:11.5px}
 .mb{display:inline-block;height:8px;border-radius:0 3px 3px 0;background:var(--blue);margin-right:8px;vertical-align:0}
 footer{margin-top:28px;color:var(--muted);font-size:12.5px}
+.cmp{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;scroll-margin-top:66px}
+.picks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 2px}
+.pick{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:6px 6px 6px 10px;max-width:100%}
+.pick label{font-size:12px;font-weight:650;color:var(--muted);white-space:nowrap}
+.pick select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 8px;max-width:430px;min-width:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+th .sw{margin-right:7px}
+.pick .x{all:unset;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;padding:0 6px}
+.pick .x:focus-visible,.picks button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.picks .add,.picks .swap{font:inherit;font-size:12.5px;font-weight:650;border:1px dashed var(--axis);background:transparent;color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer}
+.ci{color:var(--muted);font-weight:400}
+.qn{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.vd{font-weight:650;white-space:nowrap}
+.vd.up{color:var(--good)}.vd.dn{color:var(--bad)}.vd.eq,.vd.na{color:var(--muted)}
+.warns{margin:10px 0 0;padding:10px 14px 10px 30px;background:var(--warn-bg);border-radius:10px;font-size:13px}
+.warns li{margin:2px 0}
+.cmp .src,.all .src{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+.tick{width:16px;height:16px;accent-color:var(--navy);cursor:pointer;margin:2px 0 0}
+.all .pk{width:44px;text-align:center;white-space:nowrap}
 .tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 @media (max-width:760px){
+  .cmp{padding:16px 14px}.pick select{max-width:calc(100vw - 150px)}
   .head{padding:18px}main{padding:16px 12px 48px}.jump{margin:16px -12px 0;padding:10px 12px}
   .entries::before{display:none}.entry{grid-template-columns:1fr}
   .when{text-align:left;padding:0 0 6px;display:flex;gap:8px;align-items:baseline}.when::after{display:none}.when .k{margin-top:0}
@@ -149,6 +168,7 @@ footer{margin-top:28px;color:var(--muted);font-size:12.5px}
   <p class="lead" id="lead"></p>
   <div class="tiles" id="tiles"></div>
   <details class="gloss"><summary>What the arms are</summary><div id="gloss"></div></details>
+  <section class="cmp" id="compare" aria-labelledby="cmp-h"></section>
   <nav class="jump" id="jump" aria-label="Jump to a date"></nav>
   <div class="entries" id="entries"></div>
   <section class="all" id="all-results" aria-labelledby="all-h"></section>
@@ -176,6 +196,63 @@ const legend = items => `<div class="legend">${items.map(([c, n, shape]) =>
   `<span><i class="${shape || ""}" style="background:${color(c)}"></i>${esc(n)}</span>`).join("")}</div>`;
 const isNum = s => typeof s === "string" && /^[−+\-]?[0-9]/.test(s.replace(/\*\*/g, ""));
 const ENTRY = Object.fromEntries(D.entries.map(e => [e.id, e]));
+// --- paired bootstrap: begin ---
+// Python's random.Random(seed).random() (MT19937, init_by_array([seed])), so the intervals equal the doc's.
+function pyRandom(seed) {
+  const N = 624, mt = new Uint32Array(N), key = [seed >>> 0];
+  mt[0] = 19650218;
+  for (let i = 1; i < N; i++) { const p = mt[i - 1] ^ (mt[i - 1] >>> 30); mt[i] = (Math.imul(1812433253, p) + i) >>> 0; }
+  let i = 1, j = 0;
+  for (let k = Math.max(N, key.length); k; k--) {
+    const p = mt[i - 1] ^ (mt[i - 1] >>> 30);
+    mt[i] = ((mt[i] ^ Math.imul(p, 1664525)) + key[j] + j) >>> 0;
+    i++; j++;
+    if (i >= N) { mt[0] = mt[N - 1]; i = 1; }
+    if (j >= key.length) j = 0;
+  }
+  for (let k = N - 1; k; k--) {
+    const p = mt[i - 1] ^ (mt[i - 1] >>> 30);
+    mt[i] = ((mt[i] ^ Math.imul(p, 1566083941)) - i) >>> 0;
+    i++;
+    if (i >= N) { mt[0] = mt[N - 1]; i = 1; }
+  }
+  mt[0] = 0x80000000;
+  let idx = N;
+  const next = () => {
+    if (idx >= N) {
+      for (let k = 0; k < N; k++) {
+        const y = (mt[k] & 0x80000000) | (mt[(k + 1) % N] & 0x7fffffff);
+        mt[k] = mt[(k + 397) % N] ^ (y >>> 1) ^ (y & 1 ? 0x9908b0df : 0);
+      }
+      idx = 0;
+    }
+    let y = mt[idx++];
+    y ^= y >>> 11; y ^= (y << 7) & 0x9d2c5680; y ^= (y << 15) & 0xefc60000; y ^= y >>> 18;
+    return y >>> 0;
+  };
+  return () => { const a = next() >>> 5, b = next() >>> 6; return (a * 67108864 + b) / 9007199254740992; };
+}
+// Paired difference other - ref on the mean of the five tasks; questions resampled within each task, 4,000 draws.
+// A question either run errored on is left out of that task.
+function paired(other, ref, tasks, draws = 4000) {
+  const rnd = pyRandom(7), d = {}, mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
+  for (const t of tasks) d[t] = other[t].flatMap((x, i) => x == null || ref[t][i] == null ? [] : [100 * (x - ref[t][i])]);
+  const s = [];
+  for (let k = 0; k < draws; k++) {
+    let tot = 0;
+    for (const t of tasks) {
+      const xs = d[t], n = xs.length;
+      let sum = 0;
+      for (let q = 0; q < n; q++) sum += xs[Math.floor(rnd() * n)];
+      tot += sum / n;
+    }
+    s.push(tot / tasks.length);
+  }
+  s.sort((x, y) => x - y);
+  return {p: mean(tasks.map(t => mean(d[t]))), lo: s[Math.floor(0.025 * draws)], hi: s[Math.floor(0.975 * draws) - 1], d};
+}
+// --- paired bootstrap: end ---
+
 
 // ---------- tables
 function wrapTable(title, inner, rows, cap) {
@@ -333,6 +410,7 @@ function renderEntries() {
   if (newestFirst) list.reverse();
   $("#entries").innerHTML = list.map(entryHTML).join("");
   $("#jump").innerHTML = `<button type="button" id="order" aria-label="Change the order of the dates">⇅ ${newestFirst ? "Newest first" : "Oldest first"}</button>` +
+    `<a href="#compare"><b>⇄</b>Compare</a>` +
     list.map(e => `<a href="#${esc(e.id)}" class="${e.kind === "event" ? "ev" : ""}"><b>${drange(e.start, e.end)}</b>${esc(e.short)}</a>`).join("");
   $("#order").onclick = () => { newestFirst = !newestFirst; renderEntries(); };
   watch();
@@ -354,15 +432,14 @@ function allRows() {
     for (const b of e.blocks) {
       if (b.type !== "table" || b.text || !b.columns.includes("nq")) continue;
       const len = /32k/.test(b.columns[0] + b.title) ? "32k" : "128k";
-      for (const r of b.rows) {
-        // one row per run: the same run shows up under another name in a later entry (e.g. as the x1 side of a
-        // comparison), so rows with the same five scores at the same length are one run; withdrawn rows keep their name
-        const tasks = r.slice(1, 6), wd = !!(r[1] && r[1].withdrawn);
-        const key = wd ? `${r[0]}|${len}` : `${len}|${tasks.map(num).join()}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push({e, label: r[0], len, tasks, mean: num(r[6]) ?? null, wd});
-      }
+      b.rows.forEach((r, i) => {
+        // one row per run: a run can show up again under another name in a later entry (the x1 side of a comparison)
+        const tasks = r.slice(1, 6), wd = !!(r[1] && r[1].withdrawn), run = (b.runs || [])[i] || null;
+        const id = run || `${e.id}|${r[0]}|${len}`;
+        if (seen.has(id)) return;
+        seen.add(id);
+        out.push({id, run, e, label: r[0], len, tasks, mean: num(r[6]) ?? null, wd});
+      });
     }
   return out;
 }
@@ -380,12 +457,12 @@ function renderAll() {
       return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
     });
   const cols = [["date", "Date"], ["label", "Run"], ["len", "LOFT"], ...T.map(t => [t, t]), ["mean", "mean"]];
-  const head = cols.map(([k, n]) => {
+  const head = `<th scope="col" class="pk">Compare</th>` + cols.map(([k, n]) => {
     const sortable = k !== "len", cls = ["date", "label", "len"].includes(k) ? "" : "num";
     const aria = sortKey === k ? ` aria-sort="${sortDir < 0 ? "descending" : "ascending"}"` : "";
     return `<th scope="col" class="${cls}"${aria}>${sortable ? `<button type="button" data-k="${k}">${esc(n)}</button>` : esc(n)}</th>`;
   }).join("");
-  const body = rows.map(r => `<tr><td class="d">${drange(r.e.end, r.e.end)}</td><th scope="row">${esc(r.label)}<a class="src" href="#${esc(r.e.id)}">${esc(r.e.short)}</a></th><td>${r.len}</td>` +
+  const body = rows.map(r => `<tr><td class="pk">${r.run && !r.wd ? `<input type="checkbox" class="tick" data-id="${esc(r.id)}" aria-label="Compare ${esc(r.label)}"${sel.includes(r.id) ? " checked" : ""}>` : ""}</td><td class="d">${drange(r.e.end, r.e.end)}</td><th scope="row">${esc(r.label)}<a class="src" href="#${esc(r.e.id)}">${esc(r.e.short)}</a></th><td>${r.len}</td>` +
     r.tasks.map(c => scoreCell(c)).join("") +
     (r.wd ? `<td class="num wd">withdrawn</td>` : r.mean == null ? `<td class="num na">–</td>`
           : `<td class="num"><span class="mb" style="width:${r.mean * 0.9}px" aria-hidden="true"></span><b>${f1(r.mean)}</b></td>`) + `</tr>`).join("");
@@ -398,20 +475,113 @@ function renderAll() {
   });
 }
 
+// ---------- compare
+const PICK = ALL.filter(r => r.run && !r.wd), BYID = Object.fromEntries(PICK.map(r => [r.id, r]));
+const SLOT = ["blue", "orange", "aqua", "yellow"], NEWEST = D.entries.slice().sort((a, b) => (b.end + b.start).localeCompare(a.end + a.start));
+let sel = ["c128_abl_A3_rootorder_arch", "c128_abl_A3_rootorder_arch_n25"];
+const signed = x => { const v = x.toFixed(1); return v.startsWith("-") ? "−" + v.slice(1) : "+" + v; };
+const lab = r => r.label + (r.len === "32k" ? " (LOFT-32k)" : "");
+const runName = r => `${lab(r)} (${drange(r.e.start, r.e.end)}, ${r.e.short})`;
+const where = r => { const w = D.runs[r.run]; return w.where === "prajna" ? `Prajna, ${w.gpu}` : "fox"; };
+function options(cur) {
+  return `<option value=""${cur ? "" : " selected"}>Choose a run…</option>` + NEWEST.map(e => {
+    const rs = PICK.filter(r => r.e === e);
+    return rs.length ? `<optgroup label="${esc(`${drange(e.start, e.end)} · ${e.short}`)}">${rs.map(r =>
+      `<option value="${esc(r.id)}"${r.id === cur ? " selected" : ""}>${esc(r.label)} · LOFT-${r.len} · ${f1(r.mean)}%</option>`).join("")}</optgroup>` : "";
+  }).join("");
+}
+function diffRow(o, ref, i) {
+  const sw = `<i class="sw" style="background:${color(SLOT[i])}"></i>`;
+  const name = `<th scope="row">${sw}${esc(lab(o))}<span class="src">${esc(drange(o.e.start, o.e.end) + " · " + o.e.short)}</span></th>`;
+  if (o.len !== ref.len) {
+    return `<tr>${name}${T.map((t, j) => `<td class="num">${signed(num(o.tasks[j]) - num(ref.tasks[j]))}</td>`).join("")}<td class="num"><b>${signed(o.mean - ref.mean)}</b></td><td><span class="vd na">not paired: different questions</span></td></tr>`;
+  }
+  const st = paired(D.runs[o.run].perq, D.runs[ref.run].perq, T);
+  const cells = T.map(t => {
+    const xs = st.d[t], m = xs.reduce((a, x) => a + x, 0) / xs.length;
+    const up = xs.filter(x => x > 1e-9).length, dn = xs.filter(x => x < -1e-9).length;
+    return `<td class="num" data-tip="${esc(`${t}: higher on ${up}, lower on ${dn}, the same on ${xs.length - up - dn} of ${xs.length} questions`)}"><b>${signed(m)}</b><span class="qn">${up}↑ ${dn}↓</span></td>`;
+  }).join("");
+  const vd = st.lo > 0 ? `<span class="vd up">▲ clearly higher</span>` : st.hi < 0 ? `<span class="vd dn">▼ clearly lower</span>` : `<span class="vd eq">≈ within noise</span>`;
+  return `<tr>${name}${cells}<td class="num"><b>${signed(st.p)}</b> <span class="ci">[${signed(st.lo)}, ${signed(st.hi)}]</span></td><td>${vd}</td></tr>`;
+}
+function compareOut() {
+  const picked = sel.map((id, i) => [BYID[id], i]).filter(([r]) => r);
+  if (picked.length < 2) return `<p class="cap">Choose at least two runs.</p>`;
+  const [[ref]] = picked, rest = picked.slice(1);
+  const dhead = `<thead><tr><th scope="col">compared with the reference</th>${T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">mean [95% interval]</th><th scope="col">verdict</th></tr></thead>`;
+  const diff = `<h4>Difference from the reference: ${esc(runName(ref))}</h4><div class="tw"><table>${dhead}<tbody>${rest.map(([o, i]) => diffRow(o, ref, i)).join("")}</tbody></table></div>
+    <p class="cap">Points, the compared run minus the reference. Mean: of the five tasks, each first averaged over its questions. The 95% interval resamples the questions within each task 4,000 times, keeping the pairs (the same question in both runs), as in the findings. <b>Clearly higher / lower</b>: the interval leaves out 0; with 55 questions per task, a gap under about 5 points is usually within noise. ↑ ↓: questions on which the run scored higher / lower than the reference.</p>`;
+  const warns = [];
+  const lens = new Set(picked.map(([r]) => r.len));
+  if (lens.size > 1) warns.push("LOFT-32k and LOFT-128k ask different questions about different documents, so a 32k run and a 128k run are not paired and get no interval.");
+  const ws = new Set(picked.map(([r]) => D.runs[r.run].where));
+  if (ws.size > 1) warns.push("These runs ran on different machines (" + picked.map(([r]) => `${lab(r)}: ${where(r)}`).join("; ") + "), so a difference also includes the machine.");
+  for (const [r] of picked) {
+    const n = D.runs[r.run].note;
+    if (n && /answered/.test(n)) warns.push(`${lab(r)}: ${n}; a pair is compared on the questions both runs answered.`);
+  }
+  const ents = new Set(picked.map(([r]) => r.e.id));
+  if (ents.size > 1) warns.push("The runs come from different campaigns, which can differ in more than the arm (budget, steps, read size): see their setups in the timeline.");
+  const scoresTbl = scoresTable({title: "Scores", columns: ["run", ...T, "mean"], best: true,
+    rows: picked.map(([r]) => [runName(r), ...r.tasks, r.mean])});
+  const chart = grouped({title: "Scores by task", groups: [...T, "mean"], labels: picked.length <= 3,
+    series: picked.map(([r, i]) => ({name: runName(r), color: SLOT[i], values: [...r.tasks.map(num), r.mean]}))});
+  return diff + (warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "") +
+    `<div class="block">${chart}</div><div class="block">${scoresTbl}</div>`;
+}
+function renderCompare(push = true) {
+  $("#picks").innerHTML = sel.map((id, i) => `<div class="pick"><i class="sw" style="background:${color(SLOT[i])}"></i><label for="pk${i}">${i ? "Compare" : "Reference"}</label><select id="pk${i}" data-i="${i}">${options(id)}</select>${sel.length > 2 ? `<button type="button" class="x" data-i="${i}" aria-label="Remove this run">×</button>` : ""}</div>`).join("") +
+    (sel.length < 4 ? `<button type="button" class="add" id="add">+ Add a run</button>` : "") +
+    `<button type="button" class="swap" id="swap" title="Make the next run the reference">⇄ Swap the first two</button>`;
+  $("#cmp-out").innerHTML = compareOut();
+  document.querySelectorAll(".tick").forEach(c => c.checked = sel.includes(c.dataset.id));
+  const ids = sel.filter(Boolean);
+  if (push) history.replaceState(null, "", "#compare=" + ids.map(encodeURIComponent).join(","));
+}
+function tick(id, on) {
+  if (on && !sel.includes(id)) {
+    const k = sel.indexOf("");
+    if (k >= 0) sel[k] = id; else if (sel.length < 4) sel.push(id); else sel[3] = id;
+  } else if (!on && sel.includes(id)) {
+    const k = sel.indexOf(id);
+    if (sel.length > 2) sel.splice(k, 1); else sel[k] = "";
+  }
+  renderCompare();
+}
+$("#compare").innerHTML = `<h2 id="cmp-h">Compare results</h2><p class="cap" style="margin-top:3px">Pick two to four finished runs from any date. The first is the reference; each other run is compared with it question by question. Every run's per-question scores were re-scored from its saved answers and equal its metrics.json.</p><div class="picks" id="picks"></div><div id="cmp-out"></div>`;
+$("#picks").addEventListener("change", e => { const i = +e.target.dataset.i; sel[i] = e.target.value; renderCompare(); });
+$("#picks").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "add") sel.push("");
+  else if (b.id === "swap") [sel[0], sel[1]] = [sel[1], sel[0]];
+  else if (b.classList.contains("x")) sel.splice(+b.dataset.i, 1);
+  renderCompare();
+});
+const fromHash = (location.hash.match(/^#compare=(.*)$/) || [])[1];
+if (fromHash != null) {
+  const ids = fromHash.split(",").map(decodeURIComponent).filter(id => BYID[id]).slice(0, 4);
+  if (ids.length) sel = ids.length > 1 ? ids : [ids[0], ""];
+}
+
 // ---------- page
 $("#sub").textContent = `${D.entries.length} campaigns, Nov 28 – Dec 2, 2026 · updated ${D.updated}`;
 $("#lead").innerHTML = esc(D.scoring) + " Model: Qwen3.5-4B unless named.";
 $("#tiles").innerHTML = D.headline.map(h => `<a class="tile" href="#${esc(h.entry)}"><div class="top"><span class="l">${esc(h.label)}</span><span class="w">${drange(ENTRY[h.entry].end, ENTRY[h.entry].end)}</span></div><div class="v">${f1(h.value)}%</div><div class="x">${esc(h.detail)} · <span style="white-space:nowrap">LOFT-128k</span></div></a>`).join("");
 $("#gloss").innerHTML = textTable({title: "", columns: ["arm", "what it is"], rows: D.glossary}).replace("<h4></h4>", "");
-$("#all-results").innerHTML = `<h2 id="all-h">Every result in one table</h2><p class="cap" style="margin-top:3px">Each row once, from every dated entry above (Qwen3.5-4B; the reproduction pairs are in their own entry). Click a column to sort.</p>
+$("#all-results").innerHTML = `<h2 id="all-h">Every result in one table</h2><p class="cap" style="margin-top:3px">Each row once, from every dated entry above (Qwen3.5-4B; the reproduction pairs are in their own entry). Click a column to sort. Tick up to four rows to compare them <a href="#compare">at the top</a>.</p>
   <div class="bar"><input id="q" type="search" placeholder="Filter, e.g. A3, compression, vanilla" aria-label="Filter the runs"><select id="len" aria-label="LOFT length"><option value="all">LOFT-128k and 32k</option><option value="128k">LOFT-128k</option><option value="32k">LOFT-32k</option></select><span class="count" id="count"></span></div>
   <div class="tw"><table id="all-tbl"></table></div>`;
 $("#q").oninput = renderAll;
+$("#all-tbl").addEventListener("change", e => { if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked); });
 $("#len").onchange = renderAll;
 $("#foot").innerHTML = `Source: ${esc(D.source)}. Data: <a href="../data/skylight_loft_by_date.json">data/skylight_loft_by_date.json</a>; rebuild the page with <code>python3 build_skylight.py</code>.`;
 renderEntries();
 renderAll();
-if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+renderCompare(fromHash != null);
+if (fromHash != null) $("#compare").scrollIntoView();
+else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 // ---------- hover / focus tooltips
 const tip = $("#tip");

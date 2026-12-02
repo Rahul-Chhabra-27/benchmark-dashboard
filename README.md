@@ -14,6 +14,14 @@ with its setup, charts, tables, findings and notes, newest first, and every resu
 It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, and the
 stage 1, stage 2 and 1 GB compression ablations.
 
+**Compare results** (top of the page) puts two to four finished runs side by side: scores by task, and each run's
+difference from the first with a paired 95% interval (the questions resampled within each task, 4,000 times, with
+Python's `random.Random(7)`, so it gives the same intervals as the doc's findings) and how many questions went up or
+down. Tick rows in the bottom table to add them; the choice is kept in the link (`#compare=<run>,<run>`). Runs at
+different LOFT lengths are not paired. The data holds the per-question scores of all 45 finished runs: re-scored from
+their saved answers with the repo's scorer (every task equal to its `metrics.json`), the stage 2 and 1 GB runs from
+the leaderboard files.
+
 The record is `data/skylight_loft_by_date.json`; its numbers were taken from `docs/REPRODUCTION.md` of
 skylight-org/agentic-longcontext (the commit is in its `source` field). The page is that file put into
 `skylight/template.html`; standard-library Python only:
