@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skylight RLM on LOFT: results by date</title>
+<style>
+:root{color-scheme:light;--ink:#17202b;--muted:#697586;--line:#dde2e7;--panel:#fff;--page:#f5f6f4;--navy:#294e6e;--soft:#eef1f4;
+  --warn:#b7791f;--warn-bg:#fff7e6;--grid:#e7e7e7;--axis:#c2c2c2;--miss:#fde8d8;
+  --blue:#257de0;--orange:#f47230;--aqua:#00b894;--yellow:#f2a600;--violet:#6a4ce2;--ref:#9aa3ad;
+  --ramp1:#84b9f3;--ramp2:#338ced;--ramp3:#2370cd;--ramp4:#0f4a96}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6eaef;--muted:#9aa6b4;--line:#2c333b;--panel:#171b20;--page:#0f1215;
+  --navy:#8fb4d6;--soft:#20262d;--warn:#e3b341;--warn-bg:#2a2414;--grid:#2a3036;--axis:#474747;--miss:#4a2a1a;
+  --blue:#338ced;--orange:#e76624;--aqua:#00a888;--yellow:#d28e05;--violet:#9887ef;--ref:#6b7480;
+  --ramp1:#1757ac;--ramp2:#2370cd;--ramp3:#338ced;--ramp4:#84b9f3}}
+*{box-sizing:border-box}
+html{scroll-padding-top:66px}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
+a{color:var(--navy)}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.head{max-width:1200px;margin:0 auto;padding:22px 24px;display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 2px;letter-spacing:-.35px}
+.sub{color:var(--muted);font-size:13px}
+.back{border:1px solid var(--line);background:var(--page);border-radius:9px;padding:9px 14px;font-weight:650;color:var(--ink);text-decoration:none;white-space:nowrap}
+.back:hover{border-color:var(--navy)}
+main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:920px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;display:block}
+.tile:hover{border-color:var(--navy)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile .l{font-weight:650;font-size:13px}
+.tile .w{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px;white-space:nowrap}
+.tile .v{font-size:30px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.tile .x{color:var(--muted);font-size:12.5px}
+details.gloss{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+details.gloss summary{cursor:pointer;font-weight:650}
+details.gloss .tw{margin:10px 0 4px}
+.jump{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line);margin:20px -24px 0;padding:10px 24px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.jump a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px}
+.jump a b{color:var(--navy);margin-right:6px;font-weight:700}
+.jump a.ev b{color:var(--warn)}
+.jump a:hover{border-color:var(--navy)}
+.jump a.on{background:var(--navy);border-color:var(--navy);color:var(--panel)}
+.jump a.on b{color:var(--panel)}
+.jump button{font:inherit;font-size:12.5px;font-weight:650;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.entries{position:relative;margin-top:22px}
+.entries::before{content:"";position:absolute;left:125px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.entry{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:28px;margin-bottom:22px;scroll-margin-top:66px}
+.when{text-align:right;padding-top:18px;position:relative}
+.when::after{content:"";position:absolute;right:-21px;top:23px;width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid var(--page)}
+.entry.event .when::after{background:var(--warn)}
+.when .d{font-weight:750;font-size:15px;line-height:1.25}
+.when .y{color:var(--muted);font-size:12px}
+.when .k{display:inline-block;margin-top:6px;font-size:11px;font-weight:650;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 7px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+.entry.event .card{border-color:var(--warn)}
+h2{font-size:19px;margin:0;letter-spacing:-.2px}
+.meta{color:var(--muted);font-size:12.5px;margin-top:3px}
+.take{border-left:3px solid var(--navy);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;font-weight:600;margin:14px 0 10px}
+.entry.event .take{border-left-color:var(--warn);background:var(--warn-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:12px}
+.block{margin-top:20px}
+h4{margin:0 0 8px;font-size:13.5px}
+.cap{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody tr:last-child>*{border-bottom:0}
+thead th{background:var(--soft);font-size:12px;color:var(--muted);font-weight:650;white-space:nowrap}
+tbody th{font-weight:500;min-width:180px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.best{font-weight:750}
+td.wd,td.na{color:var(--muted);font-style:italic}
+.fn{color:var(--muted);font-size:11px;font-weight:400}
+td.on .o{color:var(--muted)}
+td.on .a{color:var(--muted);margin:0 5px}
+td.miss{background:var(--miss)}
+td.miss .n{font-weight:750}
+details.tdet>summary{cursor:pointer;font-weight:650;font-size:13.5px;margin-bottom:8px}
+details.notes{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+details.notes summary{cursor:pointer;color:var(--muted);font-weight:650;font-size:13px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0}
+.notes li{color:var(--muted);font-size:13px}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:5px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;margin:0 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.dia{transform:rotate(45deg) scale(.85);border-radius:1px}
+.legend i.cir{border-radius:50%}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:560px;height:auto}
+.chart.sq svg{max-width:540px;min-width:340px}
+.sqwrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.sqwrap .chart{flex:1 1 380px;max-width:540px}
+.side{flex:1 1 300px;min-width:0}
+.side table{font-size:12.5px;border:1px solid var(--line);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden}
+.side tbody th{min-width:0;font-weight:500}
+svg text{font-family:inherit}
+.ax{fill:var(--muted);font-size:11px}
+.gl{fill:var(--ink);font-size:12px}
+.vl{fill:var(--ink);font-size:11px;font-weight:650}
+.grid{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.band{fill:var(--soft)}
+.diag{stroke:var(--axis);stroke-dasharray:4 4}
+.hv{outline:none}
+.hv:hover .mk,.hv:focus .mk{opacity:.78}
+.pt{stroke:var(--panel);stroke-width:1.5}
+.hbars{display:grid;grid-template-columns:minmax(120px,300px) minmax(160px,1fr) 56px;gap:5px 12px;align-items:center}
+.hsec{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
+.hsec:first-child{margin-top:0}
+.hrow{display:contents}
+.hl{font-size:13px;text-align:right;line-height:1.25}
+.ht{height:18px;position:relative;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/calc(100% / var(--n)) 100%}
+.hb{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0}
+.hrow:hover .hb{opacity:.8}
+.hv2{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.ht .wdt{position:absolute;left:6px;top:0;line-height:18px;font-size:12px;color:var(--muted);font-style:italic;white-space:nowrap}
+.haxis{position:relative;height:16px;grid-column:2}
+.haxis span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted)}
+.all{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.all .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.all input,.all select{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:9px;padding:7px 10px}
+.all input{min-width:240px;flex:1;max-width:380px}
+.all .count{color:var(--muted);font-size:12.5px}
+.all th button{all:unset;cursor:pointer}
+.all th button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.all th[aria-sort] button::after{content:" ↓";color:var(--navy)}
+.all th[aria-sort=ascending] button::after{content:" ↑"}
+.all td.d{white-space:nowrap;color:var(--muted)}
+.all .src{display:block;color:var(--muted);font-size:11.5px}
+.mb{display:inline-block;height:8px;border-radius:0 3px 3px 0;background:var(--blue);margin-right:8px;vertical-align:0}
+footer{margin-top:28px;color:var(--muted);font-size:12.5px}
+.tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+@media (max-width:760px){
+  .head{padding:18px}main{padding:16px 12px 48px}.jump{margin:16px -12px 0;padding:10px 12px}
+  .entries::before{display:none}.entry{grid-template-columns:1fr}
+  .when{text-align:left;padding:0 0 6px;display:flex;gap:8px;align-items:baseline}.when::after{display:none}.when .k{margin-top:0}
+  .card{padding:16px 14px}.hbars{grid-template-columns:minmax(96px,40%) minmax(0,1fr) 46px;gap:5px 8px}.hl{font-size:12px}
+}
+@media print{.jump,.back{display:none}.card,.all{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
+<main>
+  <p class="lead" id="lead"></p>
+  <div class="tiles" id="tiles"></div>
+  <details class="gloss"><summary>What the arms are</summary><div id="gloss"></div></details>
+  <nav class="jump" id="jump" aria-label="Jump to a date"></nav>
+  <div class="entries" id="entries"></div>
+  <section class="all" id="all-results" aria-labelledby="all-h"></section>
+  <footer id="foot"></footer>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script>const DATA = {"updated":"2026-12-02","source":"skylight-org/agentic-longcontext, docs/REPRODUCTION.md at 6a786c2","tasks":["nq","hotpotqa","musique","qampari","quest"],"scoring":"Share of the 55 test questions answered correctly (nq, hotpotqa, musique: subspan exact match), or the share of each answer list found, averaged over the 55 questions (qampari, quest). One question is 1.8 points. Temperature 0, thinking off.","glossary":[["vanilla","No RLM: the whole document and the question in one call."],["archive RLM, no order (Gautam's base RLM)","Our earlier RLM, frozen in `rlm_hub/rlms/archive_rlm.py`: the model searches the document with code in a REPL and reads slices with sub-calls."],["archive RLM + query / graph order","The same RLM, with the chunks sorted by BM25 relevance to the question (query) or by shared entities (graph)."],["official RLM","The RLM paper's library (`alexzhang13/rlm`), unedited."],["Skylight RLM","Picks the chunk order per question and a compression factor (1, 2, 4 or 8) per read."]],"headline":[{"label":"Best Skylight RLM","value":42.0,"detail":"root picks the order, reads of 25+ chunks, no budget","entry":"stage2"},{"label":"Vanilla (no RLM)","value":62.4,"detail":"whole document and question in one call","entry":"new-results"},{"label":"Official RLM","value":35.2,"detail":"the RLM paper's library, unedited","entry":"new-results"},{"label":"Best with compression","value":33.9,"detail":"1 GB, root picks the factor and read size","entry":"compression-1gb"}],"entries":[{"id":"reproduction","short":"Reproduction check","start":"2026-11-28","end":"2026-11-30","kind":"results","title":"Reproduction: the new setup against earlier results","finished":"Runs Nov 28 – 29; qampari and quest of the ordered arms rerun with the list-answer fix on Nov 30","where":"fox","takeaway":"31 of 32 results match the earlier ones within 10 points (about 5 of 55 questions).","setup":["Qwen3-4B-Instruct-2507 and Qwen3.5-4B","LOFT-128k","temperature 0, thinking off","new code: rlm_hub/ + benchmark/"],"blocks":[{"type":"scatter","title":"Every old / new pair: a dot on the diagonal is an exact match","points":[{"model":"Qwen3-4B-Instruct-2507","arm":"vanilla","task":"nq","old":47.3,"new":49.1},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM, no order (Gautam's base RLM)","task":"nq","old":54.5,"new":49.1},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + query order","task":"nq","old":81.8,"new":76.4},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + graph order","task":"nq","old":70.9,"new":74.5},{"model":"Qwen3-4B-Instruct-2507","arm":"vanilla","task":"hotpotqa","old":49.1,"new":49.1},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM, no order (Gautam's base RLM)","task":"hotpotqa","old":38.2,"new":38.2},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + query order","task":"hotpotqa","old":70.9,"new":67.3},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + graph order","task":"hotpotqa","old":60.0,"new":60.0},{"model":"Qwen3-4B-Instruct-2507","arm":"vanilla","task":"musique","old":23.6,"new":25.5},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM, no order (Gautam's base RLM)","task":"musique","old":10.9,"new":14.5},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + query order","task":"musique","old":29.1,"new":38.2},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + graph order","task":"musique","old":27.3,"new":25.5},{"model":"Qwen3-4B-Instruct-2507","arm":"vanilla","task":"qampari","old":39.6,"new":38.9},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM, no order (Gautam's base RLM)","task":"qampari","old":5.8,"new":7.6},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + query order","task":"qampari","old":36.5,"new":40.1},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + graph order","task":"qampari","old":16.7,"new":20.3},{"model":"Qwen3-4B-Instruct-2507","arm":"vanilla","task":"quest","old":14.5,"new":15.8},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM, no order (Gautam's base RLM)","task":"quest","old":0.6,"new":7.0},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + query order","task":"quest","old":21.2,"new":27.6},{"model":"Qwen3-4B-Instruct-2507","arm":"archive RLM + graph order","task":"quest","old":29.4,"new":31.5},{"model":"Qwen3.5-4B","arm":"vanilla","task":"nq","old":70.9,"new":72.7},{"model":"Qwen3.5-4B","arm":"archive RLM, no order (Gautam's base RLM)","task":"nq","old":52.7,"new":40.0},{"model":"Qwen3.5-4B","arm":"archive RLM + graph order","task":"nq","old":56.4,"new":60.0},{"model":"Qwen3.5-4B","arm":"vanilla","task":"hotpotqa","old":63.6,"new":63.6},{"model":"Qwen3.5-4B","arm":"archive RLM, no order (Gautam's base RLM)","task":"hotpotqa","old":49.1,"new":54.5},{"model":"Qwen3.5-4B","arm":"archive RLM + graph order","task":"hotpotqa","old":40.0,"new":45.5},{"model":"Qwen3.5-4B","arm":"vanilla","task":"musique","old":58.2,"new":54.5},{"model":"Qwen3.5-4B","arm":"archive RLM + graph order","task":"musique","old":29.1,"new":30.9},{"model":"Qwen3.5-4B","arm":"vanilla","task":"qampari","old":75.5,"new":82.0},{"model":"Qwen3.5-4B","arm":"archive RLM + graph order","task":"qampari","old":23.8,"new":22.2},{"model":"Qwen3.5-4B","arm":"vanilla","task":"quest","old":38.2,"new":39.4},{"model":"Qwen3.5-4B","arm":"archive RLM + graph order","task":"quest","old":20.3,"new":12.1}],"band":10,"caption":"x: earlier result, y: the new setup. The shaded band is ±10 points. One dot falls outside: Qwen3.5-4B, archive RLM with no order, nq (52.7% → 40.0%)."},{"type":"oldnew","title":"Qwen3-4B-Instruct-2507, LOFT-128k (old: Gautam s1 and s7)","columns":["task","vanilla","archive RLM, no order (Gautam's base RLM)","archive RLM + query order","archive RLM + graph order"],"rows":[["nq",{"old":47.3,"new":49.1},{"old":54.5,"new":49.1},{"old":81.8,"new":76.4},{"old":70.9,"new":74.5}],["hotpotqa",{"old":49.1,"new":49.1},{"old":38.2,"new":38.2},{"old":70.9,"new":67.3},{"old":60.0,"new":60.0}],["musique",{"old":23.6,"new":25.5},{"old":10.9,"new":14.5},{"old":29.1,"new":38.2},{"old":27.3,"new":25.5}],["qampari",{"old":39.6,"new":38.9},{"old":5.8,"new":7.6},{"old":36.5,"new":40.1},{"old":16.7,"new":20.3}],["quest",{"old":14.5,"new":15.8},{"old":0.6,"new":7.0},{"old":21.2,"new":27.6},{"old":29.4,"new":31.5}]]},{"type":"oldnew","title":"Qwen3.5-4B, LOFT-128k (old: the hard set and Gautam s8)","columns":["task","vanilla","archive RLM, no order (Gautam's base RLM)","archive RLM + graph order"],"rows":[["nq",{"old":70.9,"new":72.7},{"old":52.7,"new":40.0},{"old":56.4,"new":60.0}],["hotpotqa",{"old":63.6,"new":63.6},{"old":49.1,"new":54.5},{"old":40.0,"new":45.5}],["musique",{"old":58.2,"new":54.5},{"old":null,"new":20.0},{"old":29.1,"new":30.9}],["qampari",{"old":75.5,"new":82.0},{"old":null,"new":12.6},{"old":23.8,"new":22.2}],["quest",{"old":38.2,"new":39.4},{"old":null,"new":23.0},{"old":20.3,"new":12.1}]]},{"type":"notes","items":["Old results: Gautam s1, s7, s8 are docs/CAMPAIGNS.md on gautam-dev. The hard set is benchmark_artifacts/results/loft/32k/matrices/rlm/hard_set_qwen35_4b, run with the pre-restructure code.","List-answer fix: Gautam's harness tells an ordered RLM on qampari and quest that the answer is a list. Ours never set that line (structured_answer_list), so the root stopped at one item. Found by diffing the requests both harnesses send; benchmark/run_benchmark.py now sets it per task. Graph order on quest (2507), 15.8% before the fix against Gautam's 29.4%, is now 31.5%.","Quest on Qwen3.5 (archive RLM): with the fix qampari rises in every ordered arm but quest falls by 5 to 16 points, in part a format effect (items written as 'ID: 38, TITLE: …', which the scorer does not credit).","No order, nq (Qwen3.5): 7 questions apart. Hotpotqa, run the same way, goes the other way (+5.4 points)."]}]},{"id":"new-results","short":"Qwen3.5 baselines","start":"2026-11-28","end":"2026-11-30","kind":"results","title":"Qwen3.5-4B: official RLM, archive RLM orders, 32k and 128k","finished":"Runs Nov 28 – 29; list-answer-fix reruns of qampari and quest on Nov 30","where":"fox","takeaway":"Vanilla, with the whole document in one call, is far ahead at both lengths (62.4% at 128k, 69.6% at 32k). Every RLM scores 34% to 44%.","setup":["Qwen3.5-4B","LOFT-128k and LOFT-32k","55 questions per task","archive RLM: 50 steps unless named"],"blocks":[{"type":"hbars","title":"Mean of the five tasks","sections":[{"name":"LOFT-128k","rows":[{"label":"vanilla","value":62.4,"color":"ref","withdrawn":false},{"label":"archive RLM + query order","value":35.6,"color":"blue","withdrawn":false},{"label":"archive RLM + graph order","value":34.1,"color":"blue","withdrawn":false},{"label":"official RLM","value":35.2,"color":"violet","withdrawn":false},{"label":"Skylight RLM","value":null,"color":"none","withdrawn":true},{"label":"Skylight RLM, 1 GB budget","value":null,"color":"none","withdrawn":true},{"label":"Skylight RLM, graph order only","value":null,"color":"none","withdrawn":true},{"label":"Skylight RLM, query order only","value":null,"color":"none","withdrawn":true}]},{"name":"LOFT-32k","rows":[{"label":"vanilla","value":69.6,"color":"ref","withdrawn":false},{"label":"archive RLM, no order (Gautam's base RLM)","value":42.5,"color":"blue","withdrawn":false},{"label":"archive RLM + query order","value":43.9,"color":"blue","withdrawn":false},{"label":"archive RLM + graph order (50 steps)","value":39.9,"color":"blue","withdrawn":false},{"label":"archive RLM + graph order (30 steps)","value":37.0,"color":"blue","withdrawn":false},{"label":"official RLM","value":35.2,"color":"violet","withdrawn":false},{"label":"Skylight RLM","value":null,"color":"none","withdrawn":true}]}],"legend":[["ref","vanilla (no RLM)"],["blue","archive RLM"],["violet","official RLM"]]},{"type":"table","title":"What the follow-up arms change","columns":["arm","what changes"],"rows":[["Skylight RLM, 1 GB budget","B = 1 GB (31,250 tokens) instead of 256 MB"],["Skylight RLM, graph / query order only","one fixed order (`order_choice: first`) instead of the root's choice"],["archive RLM + query order","the archive RLM with query-ordered chunks, 50 steps"],["archive RLM at 32k","all three orders with 50 steps (the 32k graph run above used 30)"],["fixed factor xF","the archive RLM + graph order, B = 256 MB, every read compressed F times"]],"best":false,"text":true},{"type":"table","title":"LOFT-128k","columns":["arm (LOFT-128k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["vanilla",72.7,63.6,54.5,82.0,39.4,62.4],["archive RLM + query order",52.7,40.0,25.5,37.1,22.7,35.6],["archive RLM + graph order",60.0,45.5,30.9,22.2,12.1,34.1],["official RLM",49.1,67.3,{"v":18.9,"note":"53/55 answered"},29.8,10.9,35.2],["Skylight RLM",{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},null],["Skylight RLM, 1 GB budget",{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},null],["Skylight RLM, graph order only",{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},null],["Skylight RLM, query order only",{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},null]],"best":true,"note":null},{"type":"table","title":"LOFT-32k","columns":["arm (LOFT-32k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["vanilla",76.4,63.6,65.5,84.1,58.5,69.6],["archive RLM, no order (Gautam's base RLM)",47.3,58.2,49.1,26.7,31.2,42.5],["archive RLM + query order",58.2,56.4,34.5,48.4,22.1,43.9],["archive RLM + graph order (50 steps)",54.5,60.0,32.7,34.3,17.9,39.9],["archive RLM + graph order (30 steps)",45.5,58.2,36.4,32.8,12.1,37.0],["official RLM",49.1,50.9,38.2,26.5,11.5,35.2],["Skylight RLM",{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},{"withdrawn":true},null]],"best":true,"note":null},{"type":"oldnew","title":"Fixed compression factor (archive RLM + graph order, 256 MB). Old: the hard set's in-process KVzip runs; new: kvpress servers (x2 to x8 withdrawn, see Nov 30)","columns":["task (LOFT-128k, old / new)","x1","x2","x4","x8"],"rows":[["nq",{"old":56.4,"new":60.0},{"old":61.8,"new":{"withdrawn":true}},{"old":49.1,"new":{"withdrawn":true}},{"old":40.0,"new":{"withdrawn":true}}],["hotpotqa",{"old":40.0,"new":45.5},{"old":45.5,"new":{"withdrawn":true}},{"old":38.2,"new":{"withdrawn":true}},{"old":23.6,"new":{"withdrawn":true}}],["musique",{"old":29.1,"new":30.9},{"old":29.1,"new":{"withdrawn":true}},{"old":20.0,"new":{"withdrawn":true}},{"old":32.7,"new":{"withdrawn":true}}],["qampari",{"old":23.8,"new":22.2},{"old":17.0,"new":{"withdrawn":true}},{"old":10.9,"new":{"withdrawn":true}},{"old":8.7,"new":{"withdrawn":true}}],["quest",{"old":20.3,"new":12.1},{"old":14.8,"new":{"withdrawn":true}},{"old":10.6,"new":{"withdrawn":true}},{"old":13.9,"new":{"withdrawn":true}}]]},{"type":"notes","items":["(53/55 answered): the score is over the questions answered; the rest hit a request error.","Skylight RLM cells, and the x2, x4 and x8 fixed-factor cells, were withdrawn on Nov 30 (next entry)."]}]},{"id":"withdrawn","short":"Compressed results withdrawn","start":"2026-11-30","end":"2026-11-30","kind":"event","title":"Compressed results withdrawn: a kvpress server bug","finished":"Found and fixed Nov 30","where":"kvpress servers on fox","takeaway":"Every Skylight RLM result and the x2, x4 and x8 fixed-factor results read through the kvpress servers, and those results were wrong.","setup":[],"blocks":[{"type":"bullets","items":["The server compressed the KV cache only after the answer had been generated, so no read was actually compressed. The same question to the x2, x4 and x8 servers gave the same answer.","About half of the server's requests ran out of GPU memory (the GPU was shared with another server). The client retried them, so nearly every read went through in the end (2 of 275 questions in the x8 run saw a read fail), but a read that did fail reached the RLM as a failed read, not as an error.","Fixed on Nov 30: compress the document before the answer, compress only document text (never the question or the system prompt), fail a question on a failed read, and change and restore the shared press under a lock. Every compressed result below (Dec 1 and Dec 2) uses the fixed server.","Unaffected: vanilla, the archive RLM without compression, the official RLM, and every old / new comparison. Reruns of the withdrawn cells with the fixed server are not written up yet."]}]},{"id":"stage1","short":"Stage 1: order and read size","start":"2026-11-30","end":"2026-12-01","kind":"results","title":"Skylight RLM ablation, stage 1: order, read size and compression at 2 GB","finished":"Runs Nov 30 – Dec 1 (A0 to A4 finished Dec 1, 11:04 – 11:21 IST)","where":"fox","takeaway":"Compression is what costs accuracy (5 to 11 points). Without it, the root's choice of order gives the best mean of A0 to A3 (38.2%), and reads filled to 100 chunks score 43.8%.","setup":["Qwen3.5-4B","LOFT-128k","2 GB memory budget","30 steps","x1 unless named","code 03eaafb"],"blocks":[{"type":"table","title":"Arms","columns":["arm","what changes"],"rows":[["A0 document order","the chunks in document order: no ordering"],["A1 graph order","the chunks ordered by shared entities (`bm25-graph`)"],["A2 query order","the chunks ranked by BM25 relevance to the question (`bm25-query`)"],["A3 root picks the order","all three orders offered; the root picks one for each read"],["A4 root picks the order and the read size","as A3, and the root is told to choose each read's size N from a menu (`loop.read_sizes`) and pass `chunks[i:i+N]`; a read of fewer chunks is filled up to the next size with the next unread chunks of the same order. The menu holds only the sizes that fit the memory budget: 10, 25, 50, 100 at 2 GB; 10, 25, 50 at 1 GB; 10, 25 at 512 MB; 10 at 256 MB"]],"best":false,"text":true},{"type":"hbars","title":"Mean of the five tasks","sections":[{"name":"Order and read size, compression off","rows":[{"label":"A0 document order","value":35.8,"color":"blue"},{"label":"A1 graph order","value":37.8,"color":"blue"},{"label":"A2 query order","value":35.4,"color":"blue"},{"label":"A3 root picks the order","value":38.2,"color":"blue"},{"label":"A4 root picks order and size, 2 GB","value":38.3,"color":"blue"},{"label":"A4, 1 GB","value":37.6,"color":"blue"},{"label":"A4, 512 MB","value":37.6,"color":"blue"},{"label":"A4, 256 MB","value":36.7,"color":"blue"}]},{"name":"At 2 GB with compression, wide reads, references","rows":[{"label":"graph order + compression","value":30.0,"color":"orange"},{"label":"query order + compression","value":24.7,"color":"orange"},{"label":"root picks the order + compression","value":33.3,"color":"orange"},{"label":"wide reads, 50 chunks (x1)","value":40.6,"color":"aqua"},{"label":"wide reads, 100 chunks (x1)","value":43.8,"color":"aqua"},{"label":"official RLM","value":35.2,"color":"violet"},{"label":"vanilla","value":62.4,"color":"ref"}]}],"legend":[["blue","x1, root's own read size"],["orange","root picks a factor x1 to x8"],["aqua","reads filled to 50 or 100 chunks (x1)"],["violet","official RLM"],["ref","vanilla (no RLM)"]]},{"type":"table","title":"A0 to A4","columns":["arm (LOFT-128k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["A0 document order",58.2,40.0,27.3,30.7,23.0,35.8],["A1 graph order",58.2,45.5,30.9,36.2,18.2,37.8],["A2 query order",58.2,58.2,16.4,23.1,20.9,35.4],["A3 root picks the order",65.5,49.1,20.0,32.4,23.9,38.2],["A4 root picks order and size, 2 GB",56.4,52.7,27.3,35.2,19.7,38.3],["A4, 1 GB",60.0,50.9,23.6,30.5,23.0,37.6],["A4, 512 MB",61.8,45.5,25.5,34.8,20.3,37.6],["A4, 256 MB",60.0,52.7,14.5,35.5,20.9,36.7]],"best":true,"note":null},{"type":"table","title":"Read sizes the root chose in A4 (share of its chunk reads)","columns":["A4","10 chunks","25 chunks","50 chunks","100 chunks","other"],"rows":[["2 GB","64%","23%","6%","2%","4%"],["1 GB","63%","30%","4%","not offered","3%"],["512 MB","80%","16%","not offered","not offered","3%"],["256 MB","93%","not offered","not offered","not offered","7%"]],"best":false,"text":true},{"type":"table","title":"With compression, wide reads, and the references","columns":["arm (LOFT-128k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["graph order + compression",47.3,34.5,23.6,27.7,17.0,30.0],["query order + compression",38.2,40.0,12.7,16.7,16.1,24.7],["root picks the order + compression",50.9,41.8,14.5,31.0,28.5,33.3],["wide reads, 50 chunks (x1)",65.5,50.9,30.9,28.4,27.3,40.6],["wide reads, 100 chunks (x1)",69.1,56.4,30.9,32.1,30.3,43.8],["official RLM",49.1,67.3,{"v":18.9,"note":"53/55 answered"},29.8,10.9,35.2],["vanilla",72.7,63.6,54.5,82.0,39.4,62.4]],"best":true,"note":null},{"type":"bullets","items":["**Compression is what costs the Skylight RLM accuracy.** With the root also picking a compression factor, the same orders score 5 to 11 points lower: graph order 37.8% → 30.0%, query order 35.4% → 24.7%, the root's order 38.2% → 33.3%. Reads at x8 almost never found the answer.","**No order wins every task.** Query order is best on hotpotqa (58.2%) and worst on musique and qampari, where graph order is best. Letting the root pick the order (A3) gives the best mean of A0 to A3.","**Bigger reads help most, but the root does not choose them.** Every read filled up to 100 chunks scores 43.8%. Offered 10, 25, 50 or 100 chunks (A4 at 2 GB), the root takes 10 for 64% of its reads and 100 for 2%, so A4 is no better than A3, and the budget barely changes A4 (36.7% to 38.3%).","Vanilla, with the whole document in one call, stays far ahead (62.4%)."]},{"type":"notes","items":["68 stage 1 questions ran out of the per-question time limit while 40 runs shared one root server. They were rerun with fewer runs per server, and none of the 2,200 stage 1 questions ends on the time limit.","In the compression runs some x8 reads were compressed less than asked (a race in the kvpress server, since fixed): 23, 13 and 75 questions of the root-order, graph-order and query-order runs. Those reads kept more of the document, so the cost of compression is, if anything, larger than shown.","Checked for every A0 to A4 run and task: 55 answered questions, no errors, none on the time limit; scores recomputed from the saved answers equal metrics.json; every read ran at x1; A0, A1 and A2 used only their one order. One code version: skylight-wide-reads at 03eaafb (126 tests passing)."]}]},{"id":"stage2","short":"Stage 2: bigger reads","start":"2026-12-01","end":"2026-12-02","kind":"results","title":"Skylight RLM ablation, stage 2: bigger reads with no memory budget","finished":"Runs Dec 1 – 2: A0 to A3 on fox (Dec 1, 22:41 – Dec 2, 01:06 IST); N = 25 / 50 / 100, A4 and A5 on Prajna (Dec 1 – 2)","where":"fox and Prajna","takeaway":"Filling every read to at least 25 chunks lifts the root's order from 35.3% to 42.0%, the best Skylight result so far. Letting the root choose the read size itself does not help.","setup":["Qwen3.5-4B","LOFT-128k","no memory budget (archive)","50 steps","x1","reads up to 61,440 tokens","code 03eaafb"],"blocks":[{"type":"table","title":"Arms","columns":["arm","what changes"],"rows":[["A0 to A3, root's own size","as in stage 1: the root's code picks each read's chunks, up to 8,192 tokens (median 4,400)"],["A0 to A3, N = 25, 50, 100","every chunk read is filled up to at least N chunks with the next unread chunks of the same order (`loop.min_read_chunks`): a median of 13,300, 26,100 and 51,500 tokens per read"],["A4 root picks the order and the size","the menu 10, 25, 50 or 100 chunks (`loop.read_sizes`), as in stage 1"],["A5 root picks the order and any size","no menu and no filling: any read up to 61,440 tokens"]],"best":false,"text":true},{"type":"grouped","title":"Mean of the five tasks, by order and read size","groups":["A0 document order","A1 graph order","A2 query order","A3 root picks the order"],"series":[{"name":"root's own size (up to 8,192 tokens)","color":"ramp1","values":[34.7,37.2,33.6,35.3]},{"name":"reads of 25+ chunks","color":"ramp2","values":[36.4,36.5,35.7,42.0]},{"name":"reads of 50+ chunks","color":"ramp3","values":[38.5,35.2,36.0,41.2]},{"name":"reads of 100+ chunks","color":"ramp4","values":[39.1,41.4,41.0,41.9]}],"labels":true,"caption":"A4 (the root picks the size from 10/25/50/100 chunks) scores 37.7% and A5 (any size) 39.2%."},{"type":"table","title":"Mean of the five tasks","columns":["arm (LOFT-128k, mean of the five tasks)","root's own size, up to 8,192 tokens","N = 25","N = 50","N = 100"],"rows":[["A0 document order",34.7,36.4,38.5,39.1],["A1 graph order",37.2,36.5,35.2,41.4],["A2 query order",33.6,35.7,36.0,41.0],["A3 root picks the order",35.3,42.0,41.2,41.9]],"best":"all"},{"type":"grouped","title":"Who picks the read size (A3 order), by task","groups":["nq","hotpotqa","musique","qampari","quest"],"series":[{"name":"A3, root's own size","color":"blue","values":[60.0,47.3,21.8,28.5,19.1]},{"name":"A3, reads of 25+ chunks","color":"orange","values":[65.5,52.7,29.1,33.5,29.1]},{"name":"A4 root picks the size (10/25/50/100)","color":"aqua","values":[63.6,52.7,18.2,28.1,25.8]},{"name":"A5 root picks any size","color":"yellow","values":[61.8,56.4,25.5,26.2,26.1]}],"labels":false},{"type":"table","title":"Every run, by task","columns":["arm (LOFT-128k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["A0 document order, root's own size",58.2,41.8,21.8,26.1,25.8,34.7],["A0 document order, N = 25",67.3,40.0,20.0,33.3,21.2,36.4],["A0 document order, N = 50",65.5,45.5,30.9,28.4,22.1,38.5],["A0 document order, N = 100",61.8,47.3,29.1,29.6,27.9,39.1],["A1 graph order, root's own size",56.4,50.9,23.6,32.3,23.0,37.2],["A1 graph order, N = 25",49.1,52.7,32.7,34.8,13.3,36.5],["A1 graph order, N = 50",40.0,56.4,27.3,34.4,17.9,35.2],["A1 graph order, N = 100",58.2,58.2,40.0,32.2,18.5,41.4],["A2 query order, root's own size",63.6,40.0,21.8,15.0,27.6,33.6],["A2 query order, N = 25",56.4,45.5,25.5,29.5,21.8,35.7],["A2 query order, N = 50",60.0,38.2,23.6,32.4,25.8,36.0],["A2 query order, N = 100",70.9,56.4,29.1,29.0,19.7,41.0],["A3 root picks the order, root's own size",60.0,47.3,21.8,28.5,19.1,35.3],["A3 root picks the order, N = 25",65.5,52.7,29.1,33.5,29.1,42.0],["A3 root picks the order, N = 50",70.9,52.7,25.5,31.0,25.8,41.2],["A3 root picks the order, N = 100",72.7,52.7,25.5,31.5,27.3,41.9],["A4 root picks the order and the size (10/25/50/100)",63.6,52.7,18.2,28.1,25.8,37.7],["A5 root picks the order and any size",61.8,56.4,25.5,26.2,26.1,39.2]],"best":true,"note":null},{"type":"bullets","intro":"Paired differences: the same questions in both runs, on the mean of the five tasks, with a 95% interval from 4,000 resamples of the questions within each task. With 55 questions per task, a difference under about 5 points is usually within noise.","items":["**Filling reads helps the root's order most.** A3 gains 6.6 points at N = 25 (95% interval +2.1 to +11.3), 5.8 at N = 50 (+0.9 to +10.7) and 6.6 at N = 100 (+1.6 to +11.6), and all five tasks improve at every N. Of the fixed orders only query order at N = 100 gains clearly (+7.4, +2.3 to +12.7).","**At N = 25 the root's order beats every fixed order**, by 5.6, 5.4 and 6.3 points over A0, A1 and A2 (each interval at or above zero). By N = 100 the fixed orders catch up (41.4% and 41.0% against 41.9%): a read of 100 chunks holds about 40% of the document, so the order matters less.","**For the root's order, 25 chunks are enough.** N = 100 adds nothing over N = 25 (−0.0, −4.8 to +4.4) for reads four times bigger.","**Choosing the size itself does not help.** A4 takes 10 chunks for 61% of its reads, 25 for 20%, 50 for 10% and 100 for 3%, and A5's reads have a median of about 5,100 tokens. Both score below A3 with N = 25: A4 by 4.3 points (−9.0 to +0.4), A5 by 2.8 (−7.2 to +1.6)."]},{"type":"notes","items":["The root's-own-size runs (A0 to A3) ran on fox: the root on an RTX 6000 Ada and the reader on an RTX A6000, shared with other runs. The N, A4 and A5 runs ran on the Prajna cluster as one Slurm job per run with its own two GPUs (A40 for N = 25, L40S for N = 50 and A4, A100 for N = 100 and A5), with the same vLLM 0.19.0, package versions and greedy decoding. A fox-to-Prajna comparison also changes the machine; the comparisons among the Prajna runs point the same way.","21 of the 1,100 fox questions and 11 of the 3,850 Prajna questions ended on the 900 s per-question time limit; they are scored as they ended.","Checked for every run and task: 55 answered questions and no errors; scores recomputed from the saved answers equal metrics.json; every read ran at x1; no read went over the reader's 65,536-token window; a filled read carried its N chunks except once the question had read the whole document."]}]},{"id":"compression-1gb","short":"Compression at 1 GB","start":"2026-12-02","end":"2026-12-02","kind":"results","title":"Compression at 1 GB, the root picking the factor","finished":"Runs Dec 2, 04:12 – 06:34 IST","where":"fox","takeaway":"Compression still costs accuracy: 4 to 12 points below the same reads uncompressed. The root uses only x1 or x8, never x2 or x4.","setup":["Qwen3.5-4B","LOFT-128k","A3 order","1 GB budget with offload","root picks x1/x2/x4/x8 per read","root shown each read's cost","50 steps","fixed kvpress servers","code 03eaafb"],"blocks":[{"type":"grouped","title":"Mean of the five tasks: the same reads at x1 and at 1 GB","groups":["reads of 25+ chunks","reads of 50+ chunks","root picks size 10–100","root picks any size"],"series":[{"name":"x1, no memory budget","color":"blue","values":[42.0,41.2,37.7,39.2]},{"name":"1 GB, root picks x1/x2/x4/x8","color":"orange","values":[30.5,33.1,33.9,28.7]}],"labels":true},{"type":"table","title":"Each setup against its x1 run (paired difference, 95% interval)","columns":["1 GB, root picks the factor (A3 order)","x1, no budget","1 GB","difference [95%]","reads at x8","median read"],"rows":[["reads filled to 25 chunks","42.0% (A3, N = 25)","30.5%","−11.5 [−16.8, −6.3]","66%","13,400 tokens"],["reads filled to 50 chunks","41.2% (A3, N = 50)","33.1%","−8.1 [−13.8, −2.7]","61%","26,600 tokens"],["root picks the size (10/25/50/100)","37.7% (A4)","33.9%","−3.8 [−9.3, +1.6]","53%","5,500 tokens"],["root picks any size","39.2% (A5)","28.7%","−10.5 [−15.8, −5.1]","63%","3,600 tokens"]],"best":false,"text":true},{"type":"table","title":"By task","columns":["run (LOFT-128k)","nq","hotpotqa","musique","qampari","quest","mean"],"rows":[["reads of 25+ chunks, x1 (A3, N = 25)",65.5,52.7,29.1,33.5,29.1,42.0],["reads of 25+ chunks, 1 GB",49.1,38.2,18.2,29.6,17.3,30.5],["reads of 50+ chunks, x1 (A3, N = 50)",70.9,52.7,25.5,31.0,25.8,41.2],["reads of 50+ chunks, 1 GB",50.9,41.8,20.0,25.3,27.3,33.1],["root picks the size, x1 (A4)",63.6,52.7,18.2,28.1,25.8,37.7],["root picks the size, 1 GB",50.9,38.2,18.2,31.4,30.9,33.9],["root picks any size, x1 (A5)",61.8,56.4,25.5,26.2,26.1,39.2],["root picks any size, 1 GB",47.3,32.7,10.9,30.8,21.8,28.7]],"best":true,"note":null},{"type":"bullets","items":["**Compression still costs accuracy.** Three of the four setups lose 8 to 12 points against the same reads at x1, each interval below zero; with the size menu the loss is 3.8 points (−9.3 to +1.6). The root picks x8 for 53% to 66% of its reads and x1 for the rest, never x2 or x4.","**Even the best compressed run is below the x1 baseline**: 33.9% against 35.3% for A3 with the root's own size, on the same machine (−1.4, −7.2 to +4.2).","**Under compression the size menu helps.** The root picks 10 chunks for 76% of its reads and beats the free-size run by 5.2 points (+0.4 to +10.0).","Not tested yet: a fixed milder factor (every read at x2 or x4), which the root never chose."]},{"type":"notes","items":["fox: the root on an RTX 6000 Ada, the x1 reader on an RTX A6000, x2, x4 and x8 on the kvpress servers with the race fix, shared with other runs.","19 of the 1,100 questions ended on the 900 s per-question time limit; they are scored as they ended.","Checked for every run and task: 55 answered questions and no errors; scores recomputed from the saved answers equal metrics.json."]}]}]};</script>
+<script>
+(() => {
+const D = DATA, T = D.tasks;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dp = s => { const [y, m, d] = s.split("-").map(Number); return {y, m, d}; };
+function drange(a, b) {
+  const A = dp(a), B = dp(b);
+  if (a === b) return `${MON[A.m - 1]} ${A.d}`;
+  return A.m === B.m ? `${MON[A.m - 1]} ${A.d} – ${B.d}` : `${MON[A.m - 1]} ${A.d} – ${MON[B.m - 1]} ${B.d}`;
+}
+const num = c => typeof c === "number" ? c : (c && typeof c === "object" && "v" in c ? c.v : null);
+const f1 = v => v.toFixed(1);
+const color = c => `var(--${c})`;
+const legend = items => `<div class="legend">${items.map(([c, n, shape]) =>
+  `<span><i class="${shape || ""}" style="background:${color(c)}"></i>${esc(n)}</span>`).join("")}</div>`;
+const isNum = s => typeof s === "string" && /^[−+\-]?[0-9]/.test(s.replace(/\*\*/g, ""));
+const ENTRY = Object.fromEntries(D.entries.map(e => [e.id, e]));
+
+// ---------- tables
+function wrapTable(title, inner, rows, cap) {
+  const t = `<div class="tw"><table>${inner}</table></div>${cap ? `<p class="cap">${cap}</p>` : ""}`;
+  return rows > 8 ? `<details class="tdet"><summary>${esc(title)} (${rows} rows)</summary>${t}</details>`
+                  : `<h4>${esc(title)}</h4>${t}`;
+}
+function scoreCell(c, best) {
+  if (c && c.withdrawn) return `<td class="num wd">withdrawn</td>`;
+  const v = num(c);
+  if (v == null) return `<td class="num na">–</td>`;
+  const note = c && c.note ? ` <span class="fn">(${esc(c.note)})</span>` : "";
+  return `<td class="num${best ? " best" : ""}">${f1(v)}${note}</td>`;
+}
+function scoresTable(b) {
+  const n = b.columns.length, best = {};
+  if (b.best === "all") {
+    const m = Math.max(...b.rows.flatMap(r => r.slice(1).map(num)).filter(v => v != null));
+    for (let j = 1; j < n; j++) best[j] = m;
+  } else if (b.best) {
+    for (let j = 1; j < n; j++) {
+      const vs = b.rows.map(r => num(r[j])).filter(v => v != null);
+      if (vs.length > 1) best[j] = Math.max(...vs);
+    }
+  }
+  const head = `<thead><tr>${b.columns.map((c, j) => `<th class="${j ? "num" : ""}" scope="col">${esc(c)}</th>`).join("")}</tr></thead>`;
+  const body = b.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((c, j) =>
+    scoreCell(c, best[j + 1] != null && num(c) === best[j + 1])).join("")}</tr>`).join("");
+  return wrapTable(b.title, head + `<tbody>${body}</tbody>`, b.rows.length,
+    "Scores in %. " + (b.best ? "Bold: the best in each column." : ""));
+}
+function oldNewTable(b) {
+  const side = c => c == null ? "–" : c.withdrawn ? "withdrawn" : f1(num(c));
+  const cellOf = c => {
+    if (c == null) return `<td class="num na">–</td>`;
+    if (typeof c !== "object" || !("old" in c)) return scoreCell(c);
+    const o = num(c.old), n = num(c.new), miss = o != null && n != null && Math.abs(n - o) > 10;
+    return `<td class="num on${miss ? " miss" : ""}"${miss ? ' title="more than 10 points apart"' : ""}><span class="o">${side(c.old)}</span><span class="a">→</span><span class="n">${side(c.new)}</span></td>`;
+  };
+  const head = `<thead><tr>${b.columns.map((c, j) => `<th class="${j ? "num" : ""}" scope="col">${esc(c)}</th>`).join("")}</tr></thead>`;
+  const body = b.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map(cellOf).join("")}</tr>`).join("");
+  return wrapTable(b.title, head + `<tbody>${body}</tbody>`, b.rows.length,
+    "Each cell: earlier result → new setup, in %. Shaded: more than 10 points apart.");
+}
+function textTable(b) {
+  const numCol = b.columns.map((_, j) => j > 0 && b.rows.some(r => isNum(r[j])));
+  const head = `<thead><tr>${b.columns.map((c, j) => `<th scope="col" class="${numCol[j] ? "num" : ""}">${esc(c)}</th>`).join("")}</tr></thead>`;
+  const body = b.rows.map(r => `<tr>${r.map((c, j) => j === 0 ? `<th scope="row">${md(c)}</th>`
+    : `<td class="${numCol[j] ? "num" : ""}${isNum(c) || !numCol[j] ? "" : " na"}">${md(c)}</td>`).join("")}</tr>`).join("");
+  return wrapTable(b.title, head + `<tbody>${body}</tbody>`, b.rows.length);
+}
+
+// ---------- charts
+function wrapWords(s, max) {
+  const out = [""];
+  for (const w of s.split(" ")) {
+    const cur = out[out.length - 1];
+    if (cur && (cur + " " + w).length > max) out.push(w); else out[out.length - 1] = cur ? cur + " " + w : w;
+  }
+  return out;
+}
+function barPath(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function grouped(b) {
+  const W = 880, H = 310, ml = 40, mr = 6, mt = 22, mb = 46;
+  const vals = b.series.flatMap(s => s.values).filter(v => v != null);
+  const top = Math.ceil(Math.max(...vals) / 10) * 10, pw = W - ml - mr, ph = H - mt - mb;
+  const G = b.groups.length, S = b.series.length, gw = pw / G, gap = 2;
+  const bw = Math.min(54, (gw * 0.8 - (S - 1) * gap) / S), y = v => mt + ph - v / top * ph;
+  let s = "";
+  for (let t = 0; t <= top; t += 10)
+    s += `<line class="${t ? "grid" : "base"}" x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${ml - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
+  b.groups.forEach((g, gi) => {
+    const x0 = ml + gi * gw + (gw - (S * bw + (S - 1) * gap)) / 2;
+    b.series.forEach((se, si) => {
+      const v = se.values[gi];
+      if (v == null) return;
+      const x = x0 + si * (bw + gap), h = v / top * ph;
+      s += `<g class="hv" tabindex="0" data-tip="${esc(`${g} · ${se.name}: ${f1(v)}%`)}"><rect x="${x}" y="${mt}" width="${bw}" height="${ph}" fill="transparent"/><path class="mk" d="${barPath(x, y(v), bw, h, 4)}" style="fill:${color(se.color)}"/></g>`;
+      if (b.labels) s += `<text class="vl" x="${x + bw / 2}" y="${y(v) - 5}" text-anchor="middle">${f1(v)}</text>`;
+    });
+    wrapWords(g, Math.max(10, Math.floor(gw / 7))).slice(0, 2).forEach((line, li) =>
+      s += `<text class="gl" x="${ml + gi * gw + gw / 2}" y="${mt + ph + 18 + li * 15}" text-anchor="middle">${esc(line)}</text>`);
+  });
+  const aria = `${b.title}. ` + b.groups.map((g, gi) => `${g}: ` + b.series.map(se => `${se.name} ${se.values[gi] == null ? "none" : f1(se.values[gi]) + "%"}`).join(", ")).join("; ");
+  return `<h4>${esc(b.title)}</h4>${legend(b.series.map(se => [se.color, se.name]))}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg></div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
+}
+function hbars(b) {
+  const vals = b.sections.flatMap(s => s.rows.map(r => r.value)).filter(v => v != null);
+  const top = Math.ceil(Math.max(...vals) / 10) * 10, n = top / 10;
+  let s = "";
+  for (const sec of b.sections) {
+    s += `<div class="hsec">${esc(sec.name)}</div>`;
+    for (const r of sec.rows) {
+      const tip = r.value == null ? `${r.label}: withdrawn` : `${sec.name} · ${r.label}: ${f1(r.value)}%`;
+      s += `<div class="hrow" tabindex="0" data-tip="${esc(tip)}"><div class="hl">${esc(r.label)}</div><div class="ht" style="--n:${n}">${
+        r.value == null ? `<span class="wdt">withdrawn (see Nov 30)</span>`
+                        : `<div class="hb" style="width:${r.value / top * 100}%;background:${color(r.color)}"></div>`}</div><div class="hv2">${r.value == null ? "" : f1(r.value) + "%"}</div></div>`;
+    }
+  }
+  let ax = "";
+  for (let t = 0; t <= top; t += 10) ax += `<span style="left:${t / top * 100}%">${t}%</span>`;
+  s += `<div></div><div class="haxis">${ax}</div><div></div>`;
+  return `<h4>${esc(b.title)}</h4>${b.legend ? legend(b.legend) : ""}<div class="hbars">${s}</div>`;
+}
+function scatter(b) {
+  const W = 540, H = 470, ml = 48, mr = 14, mt = 12, mb = 44, top = 90;
+  const pw = W - ml - mr, ph = H - mt - mb, X = v => ml + v / top * pw, Y = v => mt + ph - v / top * ph;
+  const models = [...new Set(b.points.map(p => p.model))], cols = ["blue", "orange"], shapes = ["cir", "dia"];
+  let s = `<polygon class="band" points="${[[0, 0], [0, b.band], [top - b.band, top], [top, top], [top, top - b.band], [b.band, 0]].map(([a, c]) => `${X(a)},${Y(c)}`).join(" ")}"/>`;
+  for (let t = 0; t <= top; t += 10)
+    s += `<line class="${t ? "grid" : "base"}" x1="${ml}" x2="${W - mr}" y1="${Y(t)}" y2="${Y(t)}"/><text class="ax" x="${ml - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>` +
+         `<line class="${t ? "grid" : "base"}" y1="${mt}" y2="${mt + ph}" x1="${X(t)}" x2="${X(t)}"/><text class="ax" x="${X(t)}" y="${mt + ph + 16}" text-anchor="middle">${t}</text>`;
+  s += `<line class="diag" x1="${X(0)}" y1="${Y(0)}" x2="${X(top)}" y2="${Y(top)}"/>`;
+  s += `<text class="ax" x="${ml + pw / 2}" y="${H - 6}" text-anchor="middle">earlier result (%)</text><text class="ax" transform="translate(12 ${mt + ph / 2}) rotate(-90)" text-anchor="middle">new setup (%)</text>`;
+  for (const p of b.points) {
+    const mi = models.indexOf(p.model), x = X(p.old), y = Y(p.new), d = p.new - p.old, miss = Math.abs(d) > b.band;
+    const tip = `${p.model} · ${p.arm} · ${p.task}: earlier ${f1(p.old)}%, new ${f1(p.new)}% (${d >= 0 ? "+" : "−"}${f1(Math.abs(d))})`;
+    const mk = mi ? `<path class="mk pt" d="M${x},${y - 6.5}L${x + 6.5},${y}L${x},${y + 6.5}L${x - 6.5},${y}Z" style="fill:${color(cols[mi])}"/>`
+                  : `<circle class="mk pt" cx="${x}" cy="${y}" r="5.5" style="fill:${color(cols[mi])}"/>`;
+    s += `<g class="hv" tabindex="0" data-tip="${esc(tip)}"><circle cx="${x}" cy="${y}" r="11" fill="transparent"/>${mk}</g>`;
+    if (miss) s += `<text class="vl" x="${x + 10}" y="${y + 4}">${esc(`${p.task}, ${p.arm.split(" (")[0].replace("archive RLM, ", "")}`)}</text>`;
+  }
+  const leg = models.map((m, i) => [cols[i], m, shapes[i]]).concat([["soft", `within ±${b.band} points`]]);
+  const gaps = b.points.slice().sort((p, q) => Math.abs(q.new - q.old) - Math.abs(p.new - p.old)).slice(0, 6);
+  const side = `<div class="side"><h4>Largest differences</h4><table><thead><tr><th scope="col">model · arm · task</th><th scope="col" class="num">earlier → new</th></tr></thead><tbody>${
+    gaps.map(p => `<tr><th scope="row">${esc(p.model.replace("-Instruct", ""))} · ${esc(p.arm.split(" (")[0])} · ${esc(p.task)}</th><td class="num${Math.abs(p.new - p.old) > b.band ? " miss" : ""}">${f1(p.old)} → <b>${f1(p.new)}</b></td></tr>`).join("")
+  }</tbody></table><p class="cap">${b.points.filter(p => Math.abs(p.new - p.old) <= b.band).length} of ${b.points.length} pairs are within ±${b.band} points.</p></div>`;
+  return `<h4>${esc(b.title)}</h4>${legend(leg)}<div class="sqwrap"><div class="chart sq"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title + ". " + b.caption)}">${s}</svg></div>${side}</div><p class="cap">${esc(b.caption)}</p>`;
+}
+
+// ---------- entries
+function block(b) {
+  const inner = {
+    table: () => b.text ? textTable(b) : scoresTable(b),
+    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), scatter: () => scatter(b),
+    bullets: () => `${b.intro ? `<p class="cap" style="margin:0 0 4px">${md(b.intro)}</p>` : ""}<ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul>`,
+    notes: () => `<details class="notes"><summary>Notes and checks</summary><ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`,
+  }[b.type];
+  return b.type === "notes" ? inner() : `<div class="block">${inner()}</div>`;
+}
+function entryHTML(e) {
+  return `<article class="entry ${e.kind}" id="${esc(e.id)}" aria-labelledby="h-${esc(e.id)}">
+    <div class="when"><div class="d">${drange(e.start, e.end)}</div><div class="y">${dp(e.end).y}</div>${e.kind === "event" ? '<span class="k">event</span>' : ""}</div>
+    <div class="card"><h2 id="h-${esc(e.id)}">${esc(e.title)}</h2><div class="meta">${esc(e.finished)} · ${esc(e.where)}</div>
+      <p class="take">${md(e.takeaway)}</p>
+      ${e.setup.length ? `<div class="chips">${e.setup.map(s => `<span class="chip">${esc(s)}</span>`).join("")}</div>` : ""}
+      ${e.blocks.map(block).join("")}</div></article>`;
+}
+let newestFirst = true;
+function renderEntries() {
+  const list = D.entries.slice().sort((a, b) => (a.end + a.start).localeCompare(b.end + b.start));
+  if (newestFirst) list.reverse();
+  $("#entries").innerHTML = list.map(entryHTML).join("");
+  $("#jump").innerHTML = `<button type="button" id="order" aria-label="Change the order of the dates">⇅ ${newestFirst ? "Newest first" : "Oldest first"}</button>` +
+    list.map(e => `<a href="#${esc(e.id)}" class="${e.kind === "event" ? "ev" : ""}"><b>${drange(e.start, e.end)}</b>${esc(e.short)}</a>`).join("");
+  $("#order").onclick = () => { newestFirst = !newestFirst; renderEntries(); };
+  watch();
+}
+let io;
+function watch() {
+  if (io) io.disconnect();
+  io = new IntersectionObserver(xs => {
+    for (const x of xs) if (x.isIntersecting)
+      document.querySelectorAll(".jump a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + x.target.id));
+  }, {rootMargin: "-70px 0px -70% 0px"});
+  document.querySelectorAll(".entry").forEach(el => io.observe(el));
+}
+
+// ---------- every result in one table
+function allRows() {
+  const out = [], seen = new Set();
+  for (const e of D.entries.slice().sort((a, b) => a.end.localeCompare(b.end)))
+    for (const b of e.blocks) {
+      if (b.type !== "table" || b.text || !b.columns.includes("nq")) continue;
+      const len = /32k/.test(b.columns[0] + b.title) ? "32k" : "128k";
+      for (const r of b.rows) {
+        // one row per run: the same run shows up under another name in a later entry (e.g. as the x1 side of a
+        // comparison), so rows with the same five scores at the same length are one run; withdrawn rows keep their name
+        const tasks = r.slice(1, 6), wd = !!(r[1] && r[1].withdrawn);
+        const key = wd ? `${r[0]}|${len}` : `${len}|${tasks.map(num).join()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({e, label: r[0], len, tasks, mean: num(r[6]) ?? null, wd});
+      }
+    }
+  return out;
+}
+const ALL = allRows();
+let sortKey = "mean", sortDir = -1;
+function renderAll() {
+  const q = ($("#q")?.value || "").toLowerCase(), len = $("#len")?.value || "all";
+  const val = (r, k) => k === "date" ? r.e.end + r.e.start : k === "label" ? r.label.toLowerCase() : k === "mean" ? r.mean : num(r.tasks[T.indexOf(k)]);
+  const rows = ALL.filter(r => (len === "all" || r.len === len) && (!q || (r.label + " " + r.e.title + " " + r.e.short).toLowerCase().includes(q)))
+    .sort((a, b) => {
+      const x = val(a, sortKey), y = val(b, sortKey);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+    });
+  const cols = [["date", "Date"], ["label", "Run"], ["len", "LOFT"], ...T.map(t => [t, t]), ["mean", "mean"]];
+  const head = cols.map(([k, n]) => {
+    const sortable = k !== "len", cls = ["date", "label", "len"].includes(k) ? "" : "num";
+    const aria = sortKey === k ? ` aria-sort="${sortDir < 0 ? "descending" : "ascending"}"` : "";
+    return `<th scope="col" class="${cls}"${aria}>${sortable ? `<button type="button" data-k="${k}">${esc(n)}</button>` : esc(n)}</th>`;
+  }).join("");
+  const body = rows.map(r => `<tr><td class="d">${drange(r.e.end, r.e.end)}</td><th scope="row">${esc(r.label)}<a class="src" href="#${esc(r.e.id)}">${esc(r.e.short)}</a></th><td>${r.len}</td>` +
+    r.tasks.map(c => scoreCell(c)).join("") +
+    (r.wd ? `<td class="num wd">withdrawn</td>` : r.mean == null ? `<td class="num na">–</td>`
+          : `<td class="num"><span class="mb" style="width:${r.mean * 0.9}px" aria-hidden="true"></span><b>${f1(r.mean)}</b></td>`) + `</tr>`).join("");
+  $("#all-tbl").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  $("#count").textContent = `${rows.length} of ${ALL.length} rows`;
+  $("#all-tbl").querySelectorAll("th button").forEach(btn => btn.onclick = () => {
+    const k = btn.dataset.k;
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ["label"].includes(k) ? 1 : -1; }
+    renderAll();
+  });
+}
+
+// ---------- page
+$("#sub").textContent = `${D.entries.length} campaigns, Nov 28 – Dec 2, 2026 · updated ${D.updated}`;
+$("#lead").innerHTML = esc(D.scoring) + " Model: Qwen3.5-4B unless named.";
+$("#tiles").innerHTML = D.headline.map(h => `<a class="tile" href="#${esc(h.entry)}"><div class="top"><span class="l">${esc(h.label)}</span><span class="w">${drange(ENTRY[h.entry].end, ENTRY[h.entry].end)}</span></div><div class="v">${f1(h.value)}%</div><div class="x">${esc(h.detail)} · <span style="white-space:nowrap">LOFT-128k</span></div></a>`).join("");
+$("#gloss").innerHTML = textTable({title: "", columns: ["arm", "what it is"], rows: D.glossary}).replace("<h4></h4>", "");
+$("#all-results").innerHTML = `<h2 id="all-h">Every result in one table</h2><p class="cap" style="margin-top:3px">Each row once, from every dated entry above (Qwen3.5-4B; the reproduction pairs are in their own entry). Click a column to sort.</p>
+  <div class="bar"><input id="q" type="search" placeholder="Filter, e.g. A3, compression, vanilla" aria-label="Filter the runs"><select id="len" aria-label="LOFT length"><option value="all">LOFT-128k and 32k</option><option value="128k">LOFT-128k</option><option value="32k">LOFT-32k</option></select><span class="count" id="count"></span></div>
+  <div class="tw"><table id="all-tbl"></table></div>`;
+$("#q").oninput = renderAll;
+$("#len").onchange = renderAll;
+$("#foot").innerHTML = `Source: ${esc(D.source)}. Data: <a href="../data/skylight_loft_by_date.json">data/skylight_loft_by_date.json</a>; rebuild the page with <code>python3 build_skylight.py</code>.`;
+renderEntries();
+renderAll();
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+
+// ---------- hover / focus tooltips
+const tip = $("#tip");
+const show = (t, x, y) => {
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + "px";
+  tip.style.top = (y + 18 + h > innerHeight ? y - h - 12 : y + 18) + "px";
+};
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (t) show(t, e.clientX, e.clientY); else tip.hidden = true;
+});
+document.addEventListener("focusin", e => {
+  const t = e.target.closest && e.target.closest("[data-tip]");
+  if (!t) return;
+  const r = t.getBoundingClientRect();
+  show(t, r.left + r.width / 2, r.top - 4);
+});
+document.addEventListener("focusout", () => tip.hidden = true);
+addEventListener("scroll", () => tip.hidden = true, {passive: true});
+})();
+</script>
+</body>
+</html>

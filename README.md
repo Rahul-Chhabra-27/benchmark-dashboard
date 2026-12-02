@@ -6,6 +6,26 @@ shows true no-compression baselines where available and omits the older KVzip
 1%-pruned reference. It also shows the positional configuration used by each
 result.
 
+## Skylight RLM on LOFT: results by date
+
+[`skylight/`](https://rahul-chhabra-27.github.io/benchmark-dashboard/skylight/) (linked from the header of the main
+page) lays out the Skylight RLM campaigns on LOFT, Nov 28 to Dec 2, 2026, as a timeline: one dated entry per campaign
+with its setup, charts, tables, findings and notes, newest first, and every result in one sortable table at the end.
+It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, and the
+stage 1, stage 2 and 1 GB compression ablations.
+
+The record is `data/skylight_loft_by_date.json`; its numbers were taken from `docs/REPRODUCTION.md` of
+skylight-org/agentic-longcontext (the commit is in its `source` field). The page is that file put into
+`skylight/template.html`; standard-library Python only:
+
+```bash
+python3 build_skylight.py          # rebuild skylight/index.html
+python3 build_skylight.py --check  # fail if skylight/index.html is out of date
+```
+
+To add a campaign, append an entry to the data file with the same block types (`table`, `oldnew`, `grouped`,
+`hbars`, `scatter`, `bullets`, `notes`) and rebuild.
+
 LOFT provenance is displayed directly in the dashboard:
 
 - All canonical non-quantized LOFT 32K results use YaRN-4 and full
