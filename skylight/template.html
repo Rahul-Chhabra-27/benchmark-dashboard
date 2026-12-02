@@ -9,10 +9,6 @@
   --warn:#b7791f;--warn-bg:#fff7e6;--grid:#e7e7e7;--axis:#c2c2c2;--miss:#fde8d8;
   --blue:#257de0;--orange:#f47230;--aqua:#00b894;--yellow:#f2a600;--violet:#6a4ce2;--ref:#9aa3ad;
   --ramp1:#84b9f3;--ramp2:#338ced;--ramp3:#2370cd;--ramp4:#0f4a96;--good:#006c10;--bad:#b42318}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#e6eaef;--muted:#9aa6b4;--line:#2c333b;--panel:#171b20;--page:#0f1215;
-  --navy:#8fb4d6;--soft:#20262d;--warn:#e3b341;--warn-bg:#2a2414;--grid:#2a3036;--axis:#474747;--miss:#4a2a1a;
-  --blue:#338ced;--orange:#e76624;--aqua:#00a888;--yellow:#d28e05;--violet:#9887ef;--ref:#6b7480;
-  --ramp1:#1757ac;--ramp2:#2370cd;--ramp3:#338ced;--ramp4:#84b9f3;--good:#53c556;--bad:#f97066}}
 *{box-sizing:border-box}
 html{scroll-padding-top:66px}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased}
@@ -151,9 +147,42 @@ th .sw{margin-right:7px}
 .cmp .src,.all .src{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
 .tick{width:16px;height:16px;accent-color:var(--navy);cursor:pointer;margin:2px 0 0}
 .all .pk{width:44px;text-align:center;white-space:nowrap}
+/* results explorer: the main dashboard's controls, chips, views, chart and table, in its colours */
+.orig .cardtop{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:14px;flex-wrap:wrap}
+.orig .cardtop h2{font-size:19px;margin:0}
+.oviews{display:flex;gap:7px}
+.oview{font:inherit;font-size:13px;border:1px solid #d6dce1;background:#fafafa;border-radius:9px;padding:7px 13px;font-weight:650;color:#596271;cursor:pointer}
+.oview:hover{background:#f0f4f7}
+.oview.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.controls{background:#f8f8f6;border:1px solid var(--line);border-radius:11px;padding:14px 16px;display:grid;grid-template-columns:minmax(170px,240px) minmax(0,1fr);gap:18px}
+.task-filter{grid-column:1/-1;border-top:1px solid var(--line);padding-top:13px}
+.olabel{display:block;color:#69717e;text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:750;margin-bottom:8px}
+.controls select{width:100%;border:1px solid #d3d8dc;background:#fff;border-radius:8px;padding:9px 11px;font:inherit;color:var(--ink)}
+.ochips{display:flex;gap:7px;flex-wrap:wrap}
+.ochip{font:inherit;font-size:13px;border:0;background:#fafafa;border-radius:20px;padding:7px 12px;font-weight:650;color:#596271;cursor:pointer}
+.ochip:hover{background:#f0f4f7}
+.ochip.active{background:var(--navy);color:#fff}
+.ochip:disabled{opacity:.35;cursor:not-allowed}
+.ochip:focus-visible,.oview:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.provenance{margin:14px 0 0;padding:11px 13px;border-radius:9px;background:#fff7e8;border:1px solid #ead9ad;color:#684f21}
+.osum{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:#edf2f5;color:#344a5c;padding:6px 10px;border-radius:20px;font-size:12px}.pill .swatch{vertical-align:-1px}
+.pill.ex{background:#fff2e8;color:#8d421f}
+.chart-title{font-size:16px;margin:20px 0 10px}
+.chart-wrap{width:100%;overflow-x:auto;border:1px solid #e7eaed;border-radius:11px;background:linear-gradient(180deg,#fff 0%,#fbfcfd 100%);padding:8px 4px 0}
+.ochart{display:block;width:100%;min-width:760px;height:auto}
+.ochart .og{stroke:#e7eaed;stroke-width:1}.ochart .oa{fill:#4f5966;font-size:12px}.ochart .ox{fill:#2d3743;font-size:12px;font-weight:600}
+.ochart .bar{transition:opacity .15s,filter .15s;filter:drop-shadow(0 1px 1px #17202b18)}.ochart .bar:hover{opacity:.82;filter:brightness(1.06) drop-shadow(0 2px 2px #17202b28)}
+.olegend{display:flex;justify-content:center;gap:10px 19px;flex-wrap:wrap;margin-top:10px;color:#46505d;font-size:13px}
+.olegend span{display:flex;align-items:center}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;flex:none}
+.onote{color:var(--muted);margin:12px 0 0}
+.otable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#69717e;background:#fafafa}
+.otable td.d{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 @media (max-width:760px){
   .cmp{padding:16px 14px}.pick select{max-width:calc(100vw - 150px)}
+  .controls{grid-template-columns:1fr}
   .head{padding:18px}main{padding:16px 12px 48px}.jump{margin:16px -12px 0;padding:10px 12px}
   .entries::before{display:none}.entry{grid-template-columns:1fr}
   .when{text-align:left;padding:0 0 6px;display:flex;gap:8px;align-items:baseline}.when::after{display:none}.when .k{margin-top:0}
@@ -168,6 +197,7 @@ th .sw{margin-right:7px}
   <p class="lead" id="lead"></p>
   <div class="tiles" id="tiles"></div>
   <details class="gloss"><summary>What the arms are</summary><div id="gloss"></div></details>
+  <section class="cmp orig" id="settings" aria-labelledby="set-h"></section>
   <section class="cmp" id="compare" aria-labelledby="cmp-h"></section>
   <nav class="jump" id="jump" aria-label="Jump to a date"></nav>
   <div class="entries" id="entries"></div>
@@ -410,7 +440,7 @@ function renderEntries() {
   if (newestFirst) list.reverse();
   $("#entries").innerHTML = list.map(entryHTML).join("");
   $("#jump").innerHTML = `<button type="button" id="order" aria-label="Change the order of the dates">⇅ ${newestFirst ? "Newest first" : "Oldest first"}</button>` +
-    `<a href="#compare"><b>⇄</b>Compare</a>` +
+    `<a href="#settings"><b>⚙</b>Results explorer</a><a href="#compare"><b>⇄</b>Compare</a>` +
     list.map(e => `<a href="#${esc(e.id)}" class="${e.kind === "event" ? "ev" : ""}"><b>${drange(e.start, e.end)}</b>${esc(e.short)}</a>`).join("");
   $("#order").onclick = () => { newestFirst = !newestFirst; renderEntries(); };
   watch();
@@ -565,6 +595,176 @@ if (fromHash != null) {
   if (ids.length) sel = ids.length > 1 ? ids : [ids[0], ""];
 }
 
+// ---------- results explorer, built like the main dashboard: chips you click on and off, By task / Budget sweep, bars per task
+// Each run's setting is read from its saved config (data: runs[id].setting); missing combinations are left out, never estimated.
+const COLORS = ["#a7441d", "#2c5578", "#df9b76", "#8fbd88", "#37783a", "#76569c", "#d4a82f", "#397f89", "#c5668a", "#61748a"];  // the main dashboard's colours, in its order
+const RUNSET = PICK.map(r => ({r, s: D.runs[r.run].setting}));
+const LENS = ["32k", "128k", "1m"];
+const bkey = s => s.budget_mb == null ? "none" : String(s.budget_mb);
+const bTxt = k => k === "none" ? "No budget" : +k >= 1024 ? `${+k / 1024} GB` : `${k} MB`;
+const ORDERS = [
+  ["document", "No ordering", "The chunks in document order"],
+  ["bm25-graph", "Graph order", "BM25 graph order, built without looking at the question"],
+  ["bm25-query", "Query order", "Chunks ranked by BM25 against the question"],
+  ["root", "Root picks", "The root picks graph, query or document order"]];
+const FACTORS = [
+  ["x1", "×1 (no compression)", "Every read at full size"],
+  ["root", "Root picks ×1–×8", "The root picks ×1, ×2, ×4 or ×8 for each read (fixed kvpress servers)"],
+  ["smallest", "Smallest that fits", "Each read at the smallest of ×1, ×2, ×4, ×8 that fits the budget"],
+  ["x2", "×2", "Every read at ×2"], ["x4", "×4", "Every read at ×4"], ["x8", "×8", "Every read at ×8"]];
+const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
+const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)"};
+const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "root's own read size",
+  menu: `root picks ${(s.read_sizes || []).join("/")} chunks per read`}[s.read] || `${s.read} chunks per read`);
+function otherText(s) {
+  const p = [METHOD[s.rlm], readShort(s)];
+  if (s.steps) p.push(`${s.steps} steps`);
+  if (s.read_limit) p.push(`reads cut at ${s.read_limit.toLocaleString("en-US")} tokens`);
+  if (s.cost_shown != null) p.push(s.cost_shown ? "root sees the cost" : "root does not see the cost");
+  return p.join(" · ");
+}
+const VAL = {budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor};
+const FACETS = ["budget", "order", "factor"];
+const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T)};
+const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
+const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
+const passes = (x, skip) => FACETS.every(k => k === skip || !facetOn(k) || EX.f[k].has(VAL[k](x)));
+const budgetsAt = () => [...new Set(inLen().map(VAL.budget))].sort((a, b) => (a === "none") - (b === "none") || +a - +b);
+function resetFilters() {
+  const xs = inLen(), bs = budgetsAt(), b = bs.includes("2048") ? "2048" : bs[0];
+  EX.f = {budget: new Set([b]), order: new Set(xs.some(x => bkey(x.s) === b && x.s.order === "root") ? ["root"] : xs.map(VAL.order)),
+          factor: new Set(xs.map(VAL.factor))};
+}
+// Keep the chosen values some run has with the other choices; a choice left empty takes every value that has one.
+function settle() {
+  for (let i = 0; i < 3; i++) for (const k of FACETS) {
+    const have = new Set(inLen().filter(x => passes(x, k)).map(VAL[k]));
+    const keep = [...EX.f[k]].filter(v => have.has(v));
+    EX.f[k] = new Set(keep.length ? keep : have);
+  }
+}
+const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); if (!set.size) set.add(v); };
+function chips(k, items) {
+  return items.filter(([v]) => inLen().some(x => VAL[k](x) === v)).map(([v, text, tip]) => {
+    const ok = inLen().some(x => passes(x, k) && VAL[k](x) === v), on = EX.f[k].has(v);
+    return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${ok ? "" : " disabled"} title="${esc(ok ? tip : `${tip}: no finished run with the other choices`)}">${esc(text)}</button>`;
+  }).join("");
+}
+function renderControls() {
+  const lens = LENS.filter(l => RUNSET.some(x => x.s.len === l));
+  $("#ex-ctl").innerHTML =
+    `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
+      `<option value="${l}"${l === EX.len ? " selected" : ""}>LOFT ${l.toUpperCase()}</option>`).join("")}</select></div>` +
+    `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">${chips("budget",
+      budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (vanilla and the official RLM have none)" : `A ${bTxt(b)} KV memory budget`]))}</div></div>` +
+    `<div class="task-filter"><span class="olabel">Ordering (multi-select)</span><div class="ochips">${chips("order", ORDERS)}</div></div>` +
+    `<div class="task-filter"><span class="olabel">Compression factor (multi-select)</span><div class="ochips">${chips("factor", FACTORS)}</div></div>` +
+    `<div class="task-filter"><span class="olabel">Tasks (multi-select)</span><div class="ochips">${T.map(t =>
+      `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join("")}</div></div>`;
+}
+const shownTasks = () => T.filter(t => EX.tasks.has(t));
+const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[T.indexOf(t)]), 0) / shownTasks().length;
+const selected = () => inLen().filter(x => passes(x, null)).sort((a, b) => meanOf(b) - meanOf(a));
+const seriesName = x => { const b = bTxt(bkey(x.s)); return x.r.label.includes(b) ? x.r.label : `${x.r.label} · ${b}`; };
+const meanName = () => shownTasks().length === T.length ? "mean" : `mean of ${shownTasks().length}`;
+// One bar per run in each task and in the mean, as in the main dashboard's chart
+function svgTask(ss) {
+  const groups = [...shownTasks(), "mean"], val = (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[T.indexOf(g)]);
+  const W = Math.max(860, groups.length * 140 + 90), H = 400, L = 62, R = 16, Tp = 22, B = 44, ph = H - Tp - B;
+  const yMax = Math.min(100, Math.max(10, Math.ceil(Math.max(...ss.flatMap(x => groups.map(g => val(x, g)))) / 10) * 10));
+  let s = "";
+  for (let v = 0; v <= yMax; v += 10) {
+    const y = Tp + ph - v / yMax * ph;
+    s += `<line class="og" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="oa" x="${L - 10}" y="${y + 4}" text-anchor="end">${v}%</text>`;
+  }
+  const gw = (W - L - R) / groups.length, bw = Math.max(4, Math.min(30, gw * 0.8 / ss.length));
+  groups.forEach((g, gi) => {
+    const start = L + gi * gw + (gw - bw * ss.length) / 2;
+    ss.forEach((x, si) => {
+      const v = val(x, g), h = v / yMax * ph;
+      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${v.toFixed(1)}%`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${COLORS[si]}"/>`;
+    });
+    s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : g}</text>`;
+  });
+  const aria = groups.map(g => `${g === "mean" ? meanName() : g}: ` + ss.map(x => `${seriesName(x)} ${val(x, g).toFixed(1)}%`).join(", ")).join("; ");
+  return {W, H, s, aria};
+}
+function tableHTML(ms) {
+  const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th>${
+    T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
+  const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
+    `<th scope="row">${i < COLORS.length ? `<i class="swatch" style="background:${COLORS[i]}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
+    `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td>` +
+    x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
+  return head + `<tbody>${body || `<tr><td colspan="${T.length + 7}" class="na">No completed results for this selection.</td></tr>`}</tbody>`;
+}
+function renderExplorer(push = true) {
+  settle();
+  renderControls();
+  const sweep = EX.view === "sweep", ms = selected(), ss = ms.slice(0, COLORS.length);
+  document.querySelectorAll("#settings .oview[data-view]").forEach(b => {
+    const on = b.dataset.view === EX.view;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+  $("#ex-sum").innerHTML = ss.map((x, i) => `<span class="pill"><i class="swatch" style="background:${COLORS[i]}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
+    (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
+  $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (score)`;
+  const svg = $("#ex-chart");
+  if (ss.length) {
+    const c = svgTask(ss);
+    svg.setAttribute("viewBox", `0 0 ${c.W} ${c.H}`);
+    svg.setAttribute("aria-label", `${$("#ex-title").textContent}. ${c.aria}`);
+    svg.innerHTML = c.s;
+  } else svg.innerHTML = "";
+  $("#ex-legend").innerHTML = ss.map((x, i) => `<span><i class="swatch" style="background:${COLORS[i]}"></i>${esc(seriesName(x))}</span>`).join("");
+  $("#ex-go").textContent = ms.length > 1 ? `Compare the top ${Math.min(4, ms.length)} →` : "Open it in Compare →";
+  $("#ex-tbl").innerHTML = tableHTML(ms);
+  if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...FACETS.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(",")]
+    .map(encodeURIComponent).join("/"));
+}
+$("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer</h2>
+  <div class="oviews" role="group" aria-label="Chart view"><button type="button" class="oview" data-view="task">By task</button><button type="button" class="oview" data-view="sweep">Budget sweep</button></div></div>
+  <div class="controls" id="ex-ctl"></div>
+  <div class="provenance"><b>Skylight RLM · Qwen3.5-4B:</b> each run's budget, ordering and compression factor are read from its saved config (config.yaml on fox, the leaderboard file for Prajna runs). The compressed results withdrawn on Nov 30 (kvpress server bug) are not included.</div>
+  <div class="osum" id="ex-sum"></div>
+  <h3 class="chart-title" id="ex-title"></h3>
+  <div class="chart-wrap"><svg class="ochart" id="ex-chart" role="img"></svg></div>
+  <div class="olegend" id="ex-legend"></div>
+  <p class="onote">Hover over a bar for exact values. Missing budget / ordering / compression combinations are omitted rather than estimated.</p>
+  <div class="cardtop" style="margin:22px 0 4px"><h3 class="chart-title" style="margin:0">Completed runs in this selection</h3><button type="button" class="oview" id="ex-go"></button></div>
+  <div class="tw"><table class="otable" id="ex-tbl"></table></div>`;
+$("#settings").addEventListener("click", e => {
+  const v = e.target.closest(".oview[data-view]");
+  if (v) { EX.view = v.dataset.view; renderExplorer(); return; }
+  const c = e.target.closest(".ochip");
+  if (c) {
+    if (c.disabled) return;
+    if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t); else toggleSet(EX.f[c.dataset.k], c.dataset.v);
+    renderExplorer();
+    return;
+  }
+  if (e.target.closest("#ex-go")) {
+    const ids = selected().slice(0, 4).map(x => x.r.id);
+    sel = ids.length > 1 ? ids : [ids[0], ""];
+    renderCompare();
+    $("#compare").scrollIntoView();
+  }
+});
+$("#settings").addEventListener("change", e => {
+  if (e.target.id === "ex-len") { EX.len = e.target.value; resetFilters(); renderExplorer(); }
+  else if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked);
+});
+resetFilters();
+const setHash = (location.hash.match(/^#setting=(.*)$/) || [])[1];
+if (setHash != null) {
+  const [l, view, ...rest] = setHash.split("/").map(decodeURIComponent);
+  if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; resetFilters(); }
+  if (view === "sweep" || view === "task") EX.view = view;
+  FACETS.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
+  if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
+}
+
 // ---------- page
 $("#sub").textContent = `${D.entries.length} campaigns, Nov 28 – Dec 2, 2026 · updated ${D.updated}`;
 $("#lead").innerHTML = esc(D.scoring) + " Model: Qwen3.5-4B unless named.";
@@ -580,7 +780,9 @@ $("#foot").innerHTML = `Source: ${esc(D.source)}. Data: <a href="../data/skyligh
 renderEntries();
 renderAll();
 renderCompare(fromHash != null);
+renderExplorer(setHash != null);
 if (fromHash != null) $("#compare").scrollIntoView();
+else if (setHash != null) $("#settings").scrollIntoView();
 else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 // ---------- hover / focus tooltips

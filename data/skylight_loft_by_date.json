@@ -2448,6 +2448,16 @@
      0.0,
      0.666667
     ]
+   },
+   "setting": {
+    "rlm": "vanilla",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": false,
+    "order": "document",
+    "factor": "x1",
+    "read": "whole",
+    "steps": null
    }
   },
   "c128_archive_query50": {
@@ -2739,6 +2749,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "archive",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    },
    "note": "qampari and quest from the list-answer-fix rerun"
   },
@@ -3032,6 +3053,17 @@
      0.0
     ]
    },
+   "setting": {
+    "rlm": "archive",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
+   },
    "note": "qampari and quest from the list-answer-fix rerun"
   },
   "c128_official": {
@@ -3324,6 +3356,16 @@
      0.0
     ]
    },
+   "setting": {
+    "rlm": "official",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": false,
+    "order": "document",
+    "factor": "x1",
+    "read": "library",
+    "steps": 30
+   },
    "note": "musique: 53 of 55 answered"
   },
   "c32_vanilla_docfirst": {
@@ -3615,6 +3657,16 @@
      1.0,
      1.0
     ]
+   },
+   "setting": {
+    "rlm": "vanilla",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": false,
+    "order": "document",
+    "factor": "x1",
+    "read": "whole",
+    "steps": null
    }
   },
   "c32_base50": {
@@ -3906,6 +3958,17 @@
      1.0,
      0.5
     ]
+   },
+   "setting": {
+    "rlm": "archive",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   },
   "c32_archive_query50": {
@@ -4197,6 +4260,17 @@
      1.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "archive",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    },
    "note": "qampari and quest from the list-answer-fix rerun"
   },
@@ -4490,6 +4564,17 @@
      0.0
     ]
    },
+   "setting": {
+    "rlm": "archive",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
+   },
    "note": "qampari and quest from the list-answer-fix rerun"
   },
   "c32_archive_graph": {
@@ -4782,6 +4867,17 @@
      0.0
     ]
    },
+   "setting": {
+    "rlm": "archive",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "own",
+    "steps": 30,
+    "read_limit": 8192
+   },
    "note": "qampari and quest from the list-answer-fix rerun"
   },
   "c32_official": {
@@ -5073,6 +5169,16 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "official",
+    "len": "32k",
+    "budget_mb": null,
+    "budget_applies": false,
+    "order": "document",
+    "factor": "x1",
+    "read": "library",
+    "steps": 30
    }
   },
   "c128_abl_A0_doc_2gb": {
@@ -5364,6 +5470,17 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": false
    }
   },
   "c128_abl_A1_graph_2gb": {
@@ -5655,6 +5772,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": false
    }
   },
   "c128_abl_A2_query_2gb": {
@@ -5946,6 +6074,17 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": false
    }
   },
   "c128_abl_A3_rootorder_2gb": {
@@ -6237,6 +6376,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": false
    }
   },
   "c128_abl_A4_rootN_2gb": {
@@ -6528,6 +6678,23 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "menu",
+    "steps": 30,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "cost_shown": false
    }
   },
   "c128_abl_A4_rootN_1gb": {
@@ -6819,6 +6986,23 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "menu",
+    "steps": 30,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "cost_shown": false
    }
   },
   "c128_abl_A4_rootN_512mb": {
@@ -7110,6 +7294,23 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 512,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "menu",
+    "steps": 30,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "cost_shown": false
    }
   },
   "c128_abl_A4_rootN_256mb": {
@@ -7401,6 +7602,23 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 256,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "menu",
+    "steps": 30,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "cost_shown": false
    }
   },
   "c128_skylight_graph_2gb_kvfix": {
@@ -7692,6 +7910,17 @@
      0.5,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "root",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": true
    }
   },
   "c128_skylight_query_2gb_kvfix": {
@@ -7983,6 +8212,17 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "root",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": true
    }
   },
   "c128_skylight_2gb_kvfix": {
@@ -8274,6 +8514,17 @@
      1.0,
      0.666667
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "root",
+    "read": "own",
+    "steps": 30,
+    "cost_shown": true
    }
   },
   "c128_skylight_2gb_wide50": {
@@ -8565,6 +8816,17 @@
      1.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "smallest",
+    "read": "50+",
+    "steps": 30,
+    "cost_shown": true
    }
   },
   "c128_skylight_2gb_wide100": {
@@ -8856,6 +9118,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "smallest",
+    "read": "100+",
+    "steps": 30,
+    "cost_shown": true
    }
   },
   "c128_abl_A0_doc_arch": {
@@ -9147,6 +9420,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   },
   "c128_abl_A0_doc_arch_n25": {
@@ -9438,6 +9722,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "25+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A0_doc_arch_n50": {
@@ -9729,6 +10024,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "50+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A0_doc_arch_n100": {
@@ -10020,6 +10326,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "document",
+    "factor": "x1",
+    "read": "100+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A1_graph_arch": {
@@ -10311,6 +10628,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   },
   "c128_abl_A1_graph_arch_n25": {
@@ -10602,6 +10930,17 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "25+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A1_graph_arch_n50": {
@@ -10893,6 +11232,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "50+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A1_graph_arch_n100": {
@@ -11184,6 +11534,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-graph",
+    "factor": "x1",
+    "read": "100+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A2_query_arch": {
@@ -11475,6 +11836,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   },
   "c128_abl_A2_query_arch_n25": {
@@ -11766,6 +12138,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "25+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A2_query_arch_n50": {
@@ -12057,6 +12440,17 @@
      0.5,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "50+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A2_query_arch_n100": {
@@ -12348,6 +12742,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "bm25-query",
+    "factor": "x1",
+    "read": "100+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A3_rootorder_arch": {
@@ -12639,6 +13044,17 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   },
   "c128_abl_A3_rootorder_arch_n25": {
@@ -12930,6 +13346,17 @@
      0.5,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "25+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A3_rootorder_arch_n50": {
@@ -13221,6 +13648,17 @@
      0.5,
      0.666667
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "50+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A3_rootorder_arch_n100": {
@@ -13512,6 +13950,17 @@
      0.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "100+",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_A4_rootN_arch": {
@@ -13803,6 +14252,23 @@
      0.0,
      0.333333
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "menu",
+    "steps": 50,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "read_limit": 61440
    }
   },
   "c128_abl_A5_rootfree_arch": {
@@ -14094,6 +14560,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 61440
    }
   },
   "c128_abl_C_rootfactor_1gb_n25": {
@@ -14385,6 +14862,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "root",
+    "read": "25+",
+    "steps": 50,
+    "cost_shown": true
    }
   },
   "c128_abl_C_rootfactor_1gb_n50": {
@@ -14676,6 +15164,17 @@
      0.5,
      1.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "root",
+    "read": "50+",
+    "steps": 50,
+    "cost_shown": true
    }
   },
   "c128_abl_C_rootN_1gb": {
@@ -14967,6 +15466,23 @@
      1.0,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "root",
+    "read": "menu",
+    "steps": 50,
+    "read_sizes": [
+     10,
+     25,
+     50,
+     100
+    ],
+    "cost_shown": true
    }
   },
   "c128_abl_C_rootfree_1gb": {
@@ -15258,6 +15774,17 @@
      0.5,
      0.0
     ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "root",
+    "factor": "root",
+    "read": "own",
+    "steps": 50,
+    "cost_shown": true
    }
   }
  },

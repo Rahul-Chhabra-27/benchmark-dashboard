@@ -14,7 +14,14 @@ with its setup, charts, tables, findings and notes, newest first, and every resu
 It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, and the
 stage 1, stage 2 and 1 GB compression ablations.
 
-**Compare results** (top of the page) puts two to four finished runs side by side: scores by task, and each run's
+**Results explorer** (top of the page) is laid out like the main page: pick the benchmark (LOFT 128K or 32K), then
+KV memory budgets, orderings (no ordering, graph, query, root picks), compression factors (×1, root picks ×1–×8,
+smallest that fits) and tasks, as chips you click on and off; the bar chart and the table show every finished run
+with that setting, and "Budget sweep" shows every budget. Each run's setting (`runs[id].setting` in the data) was
+read from its saved config: the `config.yaml` beside each task's results on fox, or the leaderboard file's `setting`
+for the Prajna runs; a run in both agrees in both. The choice is kept in the link (`#setting=...`).
+
+**Compare results** puts two to four finished runs side by side: scores by task, and each run's
 difference from the first with a paired 95% interval (the questions resampled within each task, 4,000 times, with
 Python's `random.Random(7)`, so it gives the same intervals as the doc's findings) and how many questions went up or
 down. Tick rows in the bottom table to add them; the choice is kept in the link (`#compare=<run>,<run>`). Runs at
