@@ -9,12 +9,14 @@ result.
 ## Skylight RLM on LOFT: results by date
 
 [`skylight/`](https://rahul-chhabra-27.github.io/benchmark-dashboard/skylight/) (linked from the header of the main
-page) lays out the Skylight RLM campaigns on LOFT, Nov 28 to Dec 2, 2026, as a timeline: one dated entry per campaign
+page) lays out the Skylight RLM campaigns on LOFT, Nov 28 to Dec 4, 2026, as a timeline: one dated entry per campaign
 with its setup, charts, tables, findings and notes, newest first, and every result in one sortable table at the end.
-It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, and the
-stage 1, stage 2 and 1 GB compression ablations.
+It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, the
+stage 1, stage 2 and 1 GB compression ablations, every 2 GB setting at 256 MB, and LOFT-1M at five memory budgets.
+The last two (Dec 3 - 4) are not in the doc yet: `make_skylight_data.py` builds their tables from the runs'
+per-question scores and reads on fox, and asserts every claim in their text.
 
-**Results explorer** (top of the page) is laid out like the main page: pick the benchmark (LOFT 128K or 32K), then
+**Results explorer** (top of the page) is laid out like the main page: pick the benchmark (LOFT 128K, 32K or 1M), then
 KV memory budgets, orderings (no ordering, graph, query, root picks), compression factors (×1, root picks ×1–×8,
 smallest that fits) and tasks, as chips you click on and off; the bar chart and the table show every finished run
 with that setting, and "Budget sweep" shows every budget. Each run's setting (`runs[id].setting` in the data) was
@@ -25,7 +27,7 @@ for the Prajna runs; a run in both agrees in both. The choice is kept in the lin
 difference from the first with a paired 95% interval (the questions resampled within each task, 4,000 times, with
 Python's `random.Random(7)`, so it gives the same intervals as the doc's findings) and how many questions went up or
 down. Tick rows in the bottom table to add them; the choice is kept in the link (`#compare=<run>,<run>`). Runs at
-different LOFT lengths are not paired. The data holds the per-question scores of all 45 finished runs: re-scored from
+different LOFT lengths are not paired. The data holds the per-question scores of all 59 finished runs: re-scored from
 their saved answers with the repo's scorer (every task equal to its `metrics.json`), the stage 2 and 1 GB runs from
 the leaderboard files.
 

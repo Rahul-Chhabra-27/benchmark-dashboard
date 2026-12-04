@@ -461,10 +461,11 @@ function allRows() {
   for (const e of D.entries.slice().sort((a, b) => a.end.localeCompare(b.end)))
     for (const b of e.blocks) {
       if (b.type !== "table" || b.text || !b.columns.includes("nq")) continue;
-      const len = /32k/.test(b.columns[0] + b.title) ? "32k" : "128k";
+      const len0 = /32k/.test(b.columns[0] + b.title) ? "32k" : "128k";
       b.rows.forEach((r, i) => {
         // one row per run: a run can show up again under another name in a later entry (the x1 side of a comparison)
         const tasks = r.slice(1, 6), wd = !!(r[1] && r[1].withdrawn), run = (b.runs || [])[i] || null;
+        const len = run ? D.runs[run].setting.len : len0;  // a run's own length, from its saved config
         const id = run || `${e.id}|${r[0]}|${len}`;
         if (seen.has(id)) return;
         seen.add(id);
@@ -766,12 +767,13 @@ if (setHash != null) {
 }
 
 // ---------- page
-$("#sub").textContent = `${D.entries.length} campaigns, Nov 28 – Dec 2, 2026 · updated ${D.updated}`;
+{ const s = D.entries.map(e => e.start).sort()[0], t = D.entries.map(e => e.end).sort().at(-1);
+  $("#sub").textContent = `${D.entries.length} campaigns, ${drange(s, t)}, ${dp(t).y} · updated ${D.updated}`; }
 $("#lead").innerHTML = esc(D.scoring) + " Model: Qwen3.5-4B unless named.";
 $("#tiles").innerHTML = D.headline.map(h => `<a class="tile" href="#${esc(h.entry)}"><div class="top"><span class="l">${esc(h.label)}</span><span class="w">${drange(ENTRY[h.entry].end, ENTRY[h.entry].end)}</span></div><div class="v">${f1(h.value)}%</div><div class="x">${esc(h.detail)} · <span style="white-space:nowrap">LOFT-128k</span></div></a>`).join("");
 $("#gloss").innerHTML = textTable({title: "", columns: ["arm", "what it is"], rows: D.glossary}).replace("<h4></h4>", "");
 $("#all-results").innerHTML = `<h2 id="all-h">Every result in one table</h2><p class="cap" style="margin-top:3px">Each row once, from every dated entry above (Qwen3.5-4B; the reproduction pairs are in their own entry). Click a column to sort. Tick up to four rows to compare them <a href="#compare">at the top</a>.</p>
-  <div class="bar"><input id="q" type="search" placeholder="Filter, e.g. A3, compression, vanilla" aria-label="Filter the runs"><select id="len" aria-label="LOFT length"><option value="all">LOFT-128k and 32k</option><option value="128k">LOFT-128k</option><option value="32k">LOFT-32k</option></select><span class="count" id="count"></span></div>
+  <div class="bar"><input id="q" type="search" placeholder="Filter, e.g. A3, compression, vanilla" aria-label="Filter the runs"><select id="len" aria-label="LOFT length"><option value="all">Every LOFT length</option><option value="128k">LOFT-128k</option><option value="32k">LOFT-32k</option><option value="1m">LOFT-1M</option></select><span class="count" id="count"></span></div>
   <div class="tw"><table id="all-tbl"></table></div>`;
 $("#q").oninput = renderAll;
 $("#all-tbl").addEventListener("change", e => { if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked); });
