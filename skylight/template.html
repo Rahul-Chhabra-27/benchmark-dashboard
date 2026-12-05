@@ -21,7 +21,7 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.35px}
 .back:hover{border-color:var(--navy)}
 main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
 .lead{color:var(--muted);margin:0 0 14px;max-width:920px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;display:block}
 .tile:hover{border-color:var(--navy)}
 .tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -607,15 +607,18 @@ const ORDERS = [
   ["document", "No ordering", "The chunks in document order"],
   ["bm25-graph", "Graph order", "BM25 graph order, built without looking at the question"],
   ["bm25-query", "Query order", "Chunks ranked by BM25 against the question"],
-  ["root", "Root picks", "The root picks graph, query or document order"]];
+  ["root", "Root picks", "The root picks graph, query or document order"],
+  ["every", "Every part", "No order and no root: every part of the document is read, the same parts for every question"]];
 const FACTORS = [
   ["x1", "×1 (no compression)", "Every read at full size"],
   ["root", "Root picks ×1–×8", "The root picks ×1, ×2, ×4 or ×8 for each read (fixed kvpress servers)"],
   ["smallest", "Smallest that fits", "Each read at the smallest of ×1, ×2, ×4, ×8 that fits the budget"],
   ["x2", "×2", "Every read at ×2"], ["x4", "×4", "Every read at ×4"], ["x8", "×8", "Every read at ×8"]];
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
-const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)"};
+const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)",
+  readall: "read-all (no RLM)", readall2: "read-all 2 (no RLM)"};
 const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "root's own read size",
+  every: "every part, 8,000 characters at a time",
   menu: `root picks ${(s.read_sizes || []).join("/")} chunks per read`}[s.read] || `${s.read} chunks per read`);
 function otherText(s) {
   const p = [METHOD[s.rlm], readShort(s)];

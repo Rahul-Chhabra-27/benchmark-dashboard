@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-04",
- "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at 6a786c2; the Dec 3 – 4 entries (256 MB, LOFT-1M) from the runs' saved results on fox, not yet in the doc",
+ "updated": "2026-12-05",
+ "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at 6a786c2; the Dec 3 – 5 entries (256 MB, LOFT-1M, reading orders, read-all) from the runs' saved results on fox, not yet in the doc",
  "tasks": [
   "nq",
   "hotpotqa",
@@ -32,6 +32,12 @@
   ]
  ],
  "headline": [
+  {
+   "label": "Best at 256 MB",
+   "value": 59.9,
+   "detail": "read-all 2: every part of the document, no RLM",
+   "entry": "read-all"
+  },
   {
    "label": "Best Skylight RLM",
    "value": 42.0,
@@ -2716,6 +2722,447 @@
       "fox: the root on an RTX 6000 Ada (131,072-token window), the x1 reader on an RTX A6000 (262,144), x2, x4 and x8 on the kvpress servers with the race fix; the 2 GB and 4 GB runs on Dec 2, the others on Dec 4, up to ten runs sharing the servers.",
       "900 s per-question time limit (scored as they ended): 5 to 9 of the 275 questions per budget. 52 to 66 per budget ran out of the 30 steps.",
       "Checked for every run and task: 55 answered questions and no errors, the same question ids at every budget; every compressed read ran after the race fix; each run's saved settings equal the 4 GB run's but for the budget."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "order-eval",
+   "short": "Which order finds the passages",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "kind": "results",
+   "title": "Which reading order reaches the gold passages within the budget",
+   "finished": "Dec 5 (CPU and one GPU on fox; no model answers)",
+   "where": "fox",
+   "takeaway": "Cutting the document at its passage boundaries and ranking the passages with a small reranker reaches every gold passage within 256 MB for 90.5% of held-out questions, against 52.1% for the RLM's query order (BM25 over 2,000-character chunks) and 1.9% for its graph order.",
+   "setup": [
+    "LOFT-128k",
+    "no model answers: only where each gold passage sits in each order",
+    "chosen on nq + hotpotqa, reported on held-out questions",
+    "420 held-out questions",
+    "budget = tokens read at x1 (32,768 bytes per token)",
+    "not yet in the doc"
+   ],
+   "blocks": [
+    {
+     "type": "hbars",
+     "title": "Held-out questions with every gold passage reached within 256 MB",
+     "sections": [
+      {
+       "name": "LOFT-128k, held out",
+       "rows": [
+        {
+         "label": "passages, reranked (Qwen3-Reranker-0.6B on the top 100)",
+         "value": 90.5,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "passages, two-round search (Qwen3-Embedding-4B + BM25)",
+         "value": 88.6,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "passages, embedding search (Qwen3-Embedding-4B)",
+         "value": 87.1,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "passages, BM25",
+         "value": 71.7,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "2,000-character chunks, reranked (Qwen3-Reranker-0.6B)",
+         "value": 66.0,
+         "color": "ref",
+         "withdrawn": false
+        },
+        {
+         "label": "2,000-character chunks, BM25 (the RLM's query order)",
+         "value": 52.1,
+         "color": "ref",
+         "withdrawn": false
+        },
+        {
+         "label": "2,000-character chunks, graph order (the RLM's)",
+         "value": 1.9,
+         "color": "ref",
+         "withdrawn": false
+        },
+        {
+         "label": "2,000-character chunks, document order",
+         "value": 0.7,
+         "color": "ref",
+         "withdrawn": false
+        }
+       ]
+      }
+     ],
+     "legend": [
+      [
+       "blue",
+       "cut at passage boundaries"
+      ],
+      [
+       "ref",
+       "cut every 2,000 characters (the RLM's chunks)"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Held-out questions: share of gold passages reached / questions with all of them reached",
+     "columns": [
+      "order",
+      "256 MB",
+      "512 MB",
+      "1 GB",
+      "2 GB"
+     ],
+     "rows": [
+      [
+       "passages, reranked (Qwen3-Reranker-0.6B on the top 100)",
+       "96.5% / 90.5%",
+       "97.9% / 94.0%",
+       "98.8% / 96.7%",
+       "99.7% / 99.3%"
+      ],
+      [
+       "passages, two-round search (Qwen3-Embedding-4B + BM25)",
+       "95.3% / 88.6%",
+       "98.5% / 96.2%",
+       "99.0% / 97.6%",
+       "99.6% / 99.0%"
+      ],
+      [
+       "passages, embedding search (Qwen3-Embedding-4B)",
+       "93.5% / 87.1%",
+       "97.5% / 95.2%",
+       "98.5% / 96.7%",
+       "99.7% / 99.3%"
+      ],
+      [
+       "passages, BM25",
+       "87.8% / 71.7%",
+       "90.7% / 77.4%",
+       "93.1% / 82.4%",
+       "96.3% / 88.6%"
+      ],
+      [
+       "2,000-character chunks, reranked (Qwen3-Reranker-0.6B)",
+       "85.4% / 66.0%",
+       "90.1% / 73.6%",
+       "93.8% / 82.4%",
+       "97.0% / 91.7%"
+      ],
+      [
+       "2,000-character chunks, BM25 (the RLM's query order)",
+       "76.0% / 52.1%",
+       "82.5% / 60.7%",
+       "87.8% / 70.5%",
+       "93.1% / 81.9%"
+      ],
+      [
+       "2,000-character chunks, graph order (the RLM's)",
+       "6.0% / 1.9%",
+       "11.9% / 4.0%",
+       "24.3% / 8.8%",
+       "51.2% / 25.0%"
+      ],
+      [
+       "2,000-character chunks, document order",
+       "6.1% / 0.7%",
+       "11.8% / 1.4%",
+       "25.9% / 5.2%",
+       "50.3% / 18.8%"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Cut at passage boundaries.** The same ranking reaches more when the document is cut where its passages end: BM25 71.7% against 52.1% of held-out questions with every gold passage within 256 MB. Fixed 2,000-character chunks cut through passages, so one passage can land in two chunks.",
+      "**A small reranker ranks best**: 90.5% at 256 MB, 99.3% at 2 GB. Embedding search, alone or in two rounds, is within a few points.",
+      "**The RLM's graph and document orders almost never reach every gold passage within 256 MB** (1.9% and 0.7%): they do not look at the question.",
+      "On nq and hotpotqa's own questions every passage-cut order is near 100%, so they cannot pick between orders; the held-out tasks can."
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Each question's gold passages come from LOFT's qrels; a passage counts as reached once the order has read the unit it sits in (a passage split across two chunks: the later one).",
+      "Held out: nq and hotpotqa test questions not used in the RLM runs, and every musique, qampari and quest question (test and dev).",
+      "These orders are not in any RLM run yet; only the rows marked as the RLM's are what it uses."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "read-all",
+   "short": "Read-all at 256 MB",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "kind": "results",
+   "title": "Read-all: every part of the document, the same parts for every question, at 256 MB",
+   "finished": "Read-all Dec 5, 16:04 – 17:15 IST; read-all 2 Dec 5, 19:33 – 21:06 IST",
+   "where": "fox",
+   "takeaway": "Reading every part of the document 8,000 characters at a time, with no order and no root, scores 59.9% at 256 MB (read-all 2), −2.6 points from reading the whole document in one call with about 4 GB, an interval that includes zero, and +18.1 over the best Skylight RLM at 256 MB.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "256 MB: every call's prompt and reply within 7,812 tokens, no compression",
+    "the document cut at line breaks without the question",
+    "one prompt and one setting for every task",
+    "read-all 2 checked on dev questions before its one test run",
+    "not yet in the doc"
+   ],
+   "blocks": [
+    {
+     "type": "hbars",
+     "title": "Mean of the five tasks",
+     "sections": [
+      {
+       "name": "LOFT-128k, 256 MB",
+       "rows": [
+        {
+         "label": "read-all 2: plan, read every part, check, read again",
+         "value": 59.9,
+         "color": "aqua",
+         "withdrawn": false
+        },
+        {
+         "label": "read-all: read every part once",
+         "value": 50.7,
+         "color": "aqua",
+         "withdrawn": false
+        },
+        {
+         "label": "Skylight RLM, wide reads of 100 chunks",
+         "value": 41.8,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "Skylight RLM, root picks order and factor",
+         "value": 31.9,
+         "color": "orange",
+         "withdrawn": false
+        }
+       ]
+      },
+      {
+       "name": "No budget",
+       "rows": [
+        {
+         "label": "vanilla: whole document in one call (about 4 GB)",
+         "value": 62.5,
+         "color": "ref",
+         "withdrawn": false
+        }
+       ]
+      }
+     ],
+     "legend": [
+      [
+       "aqua",
+       "read-all (no RLM)"
+      ],
+      [
+       "orange",
+       "Skylight RLM"
+      ],
+      [
+       "ref",
+       "vanilla"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "title": "By task, read-all",
+     "columns": [
+      "method (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "read-all 2: plan, read every part, check, read again",
+       67.3,
+       67.3,
+       41.8,
+       72.1,
+       50.9,
+       59.9
+      ],
+      [
+       "read-all: read every part once",
+       67.3,
+       58.2,
+       21.8,
+       70.1,
+       36.4,
+       50.7
+      ],
+      [
+       "Skylight RLM, wide reads of 100 chunks",
+       63.6,
+       50.9,
+       38.2,
+       32.4,
+       23.9,
+       41.8
+      ],
+      [
+       "Skylight RLM, root picks order and factor",
+       50.9,
+       36.4,
+       14.5,
+       32.7,
+       25.2,
+       31.9
+      ],
+      [
+       "vanilla: whole document in one call (about 4 GB)",
+       72.7,
+       63.6,
+       54.5,
+       82.0,
+       39.4,
+       62.5
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "c128_readall2_256mb",
+      "c128_readall_256mb",
+      "c128_skylight_256mb_wide100",
+      "c128_skylight_256mb_kvfix2",
+      "c128_vanilla_docfirst"
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Paired differences on the same 275 questions (95% interval)",
+     "columns": [
+      "comparison",
+      "difference",
+      "questions up / down"
+     ],
+     "rows": [
+      [
+       "read-all 2 − read-all",
+       "+9.1 (+3.8 to +14.6)",
+       "68 / 35"
+      ],
+      [
+       "read-all 2 − vanilla",
+       "−2.6 (−7.9 to +2.9)",
+       "54 / 53"
+      ],
+      [
+       "read-all 2 − wide reads",
+       "+18.1 (+11.9 to +24.2)",
+       "98 / 31"
+      ],
+      [
+       "read-all 2 − Skylight, root picks",
+       "+27.9 (+21.6 to +34.1)",
+       "116 / 27"
+      ],
+      [
+       "read-all − vanilla",
+       "−11.7 (−17.4 to −6.0)",
+       "39 / 76"
+      ],
+      [
+       "read-all − wide reads",
+       "+8.9 (+2.9 to +15.0)",
+       "81 / 45"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "What one question costs",
+     "columns": [
+      "",
+      "read-all",
+      "read-all 2"
+     ],
+     "rows": [
+      [
+       "model calls (median)",
+       "62",
+       "123"
+      ],
+      [
+       "prompt tokens read (mean)",
+       "137,463",
+       "246,063"
+      ],
+      [
+       "largest call, of 7,812 tokens",
+       "5,248",
+       "7,148"
+      ],
+      [
+       "calls over the budget",
+       "0",
+       "0"
+      ],
+      [
+       "seconds (median)",
+       "51",
+       "61"
+      ],
+      [
+       "questions that read the document twice",
+       "0",
+       "196"
+      ],
+      [
+       "replies cut at their length cap",
+       "25 of 16,995",
+       "124 of 29,497"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "bullets",
+     "items": [
+      "**Read-all 2 is level with the whole document at 256 MB.** 59.9% against 62.5% for vanilla, which keeps all of the document's about 4 GB of memory: −2.6 (−7.9 to +2.9), 54 questions up and 53 down. It beats vanilla on quest (50.9% against 39.4%) and trails on musique (41.8% against 54.5%) and qampari.",
+      "**Far above the Skylight RLM at the same budget**: +18.1 (+11.9 to +24.2) over wide reads, the best Skylight setting at 256 MB, and +27.9 (+21.6 to +34.1) over the root picking order and factor.",
+      "**Read-all reads each part with the question once**; notes of what each part says about the question go to one answer call. It scores 50.7%: clearly below vanilla (−11.7 (−17.4 to −6.0)) and clearly above wide reads (+8.9 (+2.9 to +15.0)). Multi-hop musique is its weak spot (21.8%): no single part holds an answer, so most parts say nothing.",
+      "**Read-all 2 adds a plan and a second reading.** One call first lists what has to be found, step by step; every part is read against that list; one call then says what is known and what is missing, and if something is, every part is read again for it. musique rises to 41.8% and quest to 50.9%: +9.1 (+3.8 to +14.6) over read-all.",
+      "**The cost is many small calls**: about 123 per question and 246k prompt tokens, roughly the document read twice, against one call for vanilla. No call is over 256 MB."
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Not yet in docs/REPRODUCTION.md: the numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
+      "Means here average the five tasks' exact scores; the doc averages the rounded task scores, so vanilla is 62.5% here and 62.4% in the doc and the tile at the top.",
+      "Parts: the document cut at line breaks into pieces of at most 8,000 characters (median 61 per document), without looking at the question. Each part's notes give the passage TITLE and ID they come from; notes longer than 4,500 tokens are condensed with the same prompt before the answer call. The answer call also sees the document's first 1,000 and last 3,000 characters (read-all: 3,000 and 3,000), for its instructions and answer format.",
+      "How the test questions were used: read-all was piloted on 10 test questions per task, then run on all 55 with no setting changed. Read-all 2 was built after read-all's test results showed musique weak; its prompts and settings were checked on the 10 dev questions per task (positions 0 – 9, not among the 55: read-all 48.3%, read-all 2 55.0%) and it was run on the test questions once.",
+      "Reply caps: read-all 512 tokens per note and 1,024 for the answer; read-all 2 1,024 and 1,536 (raised after the dev run cut many notes). Every call's prompt plus its cap is checked against 7,812 tokens before it is sent, and the server's real token counts are logged per call.",
+      "fox: Qwen3.5-4B on vLLM, three servers (RTX 6000 Ada and RTX A6000), temperature 0, thinking off. Code: `skylight-readall`, branch from `skylight-wide-reads` at `03eaafb`, readall.py and readall2.py, not committed yet."
      ]
     }
    ]
@@ -20576,6 +21023,608 @@
     "read": "own",
     "steps": 30,
     "cost_shown": true
+   }
+  },
+  "c128_readall2_256mb": {
+   "where": "fox",
+   "gpu": "RTX 6000 Ada (root) + RTX A6000 (reader)",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    "qampari": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.4,
+     0.6,
+     1.0,
+     0.8,
+     0.4,
+     0.8,
+     1.0,
+     0.2,
+     0.8,
+     0.833333,
+     1.0,
+     1.0,
+     1.0,
+     0.8,
+     1.0,
+     0.8,
+     1.0,
+     0.2,
+     0.0,
+     0.2,
+     0.8,
+     1.0,
+     0.4,
+     1.0,
+     1.0,
+     0.6,
+     1.0,
+     0.2,
+     0.8,
+     0.6,
+     1.0,
+     1.0,
+     0.6,
+     0.2,
+     0.8,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.2,
+     0.8,
+     0.8,
+     1.0,
+     1.0,
+     0.6,
+     0.6,
+     1.0,
+     0.8,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "quest": [
+     1.0,
+     0.333333,
+     1.0,
+     1.0,
+     0.333333,
+     0.0,
+     1.0,
+     0.5,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.666667,
+     0.666667,
+     0.0,
+     1.0,
+     0.333333,
+     1.0,
+     0.333333,
+     0.666667,
+     0.5,
+     1.0,
+     0.333333,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.333333,
+     0.0,
+     1.0,
+     0.0,
+     0.666667,
+     0.5,
+     0.666667,
+     0.333333,
+     1.0,
+     1.0,
+     0.666667,
+     0.0,
+     0.666667,
+     0.666667,
+     0.0,
+     0.666667,
+     1.0,
+     0.5,
+     0.666667
+    ]
+   },
+   "setting": {
+    "rlm": "readall2",
+    "len": "128k",
+    "budget_mb": 256,
+    "budget_applies": true,
+    "order": "every",
+    "factor": "x1",
+    "read": "every",
+    "steps": null
+   }
+  },
+  "c128_readall_256mb": {
+   "where": "fox",
+   "gpu": "RTX 6000 Ada (root) + RTX A6000 (reader)",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "qampari": [
+     1.0,
+     1.0,
+     0.6,
+     0.8,
+     0.6,
+     1.0,
+     0.6,
+     1.0,
+     0.8,
+     0.4,
+     0.6,
+     0.2,
+     0.6,
+     0.833333,
+     1.0,
+     0.2,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.6,
+     0.8,
+     0.0,
+     1.0,
+     1.0,
+     0.8,
+     1.0,
+     0.6,
+     1.0,
+     0.4,
+     0.8,
+     0.8,
+     1.0,
+     0.8,
+     0.4,
+     0.0,
+     0.6,
+     0.8,
+     1.0,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     0.8,
+     1.0,
+     0.2,
+     0.4,
+     0.2,
+     0.8,
+     1.0,
+     0.5,
+     0.0
+    ],
+    "quest": [
+     0.0,
+     0.333333,
+     0.666667,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.333333,
+     0.5,
+     0.0,
+     0.333333,
+     0.333333,
+     0.0,
+     1.0,
+     0.333333,
+     1.0,
+     0.333333,
+     0.0,
+     1.0,
+     0.0,
+     0.666667,
+     1.0,
+     0.0,
+     0.5,
+     0.0,
+     0.333333,
+     0.0,
+     0.0,
+     0.666667,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.333333,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.333333,
+     0.666667,
+     0.5,
+     0.666667,
+     0.0,
+     0.333333,
+     0.0,
+     0.0,
+     0.666667,
+     1.0,
+     0.5,
+     0.666667
+    ]
+   },
+   "setting": {
+    "rlm": "readall",
+    "len": "128k",
+    "budget_mb": 256,
+    "budget_applies": true,
+    "order": "every",
+    "factor": "x1",
+    "read": "every",
+    "steps": null
    }
   }
  },
