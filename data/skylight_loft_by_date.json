@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08",
- "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at 6a786c2; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) from the runs' saved results on fox, not yet in the doc",
+ "updated": "2026-12-10",
+ "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox",
  "tasks": [
   "nq",
   "hotpotqa",
@@ -2181,7 +2181,7 @@
     "root shown each read's cost",
     "30 steps",
     "fixed kvpress servers",
-    "not yet in the doc"
+    "in the doc since Dec 10"
    ],
    "blocks": [
     {
@@ -2451,7 +2451,7 @@
     {
      "type": "notes",
      "items": [
-      "Not yet in docs/REPRODUCTION.md: the numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
+      "In docs/REPRODUCTION.md since Dec 10 (b551632). The doc's means average the rounded task scores, so one can be 0.1 off this page's. The numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
       "fox: the root on an RTX 6000 Ada, the x1 reader on an RTX A6000, x2, x4 and x8 on the kvpress servers with the race fix (Nov 30, 20:35), up to ten runs sharing them.",
       "All three 256 MB compression runs are reruns: the root's order (Dec 3 – 4; the first, on Nov 30, made all its compressed reads before the race fix), graph and query order (Dec 4; the first, on Dec 1, lost many questions to the time limit). The 2 GB compression runs they are compared with ran before that fix, when some x8 reads kept more of the document than asked (see Stage 1), so those three comparisons mix the two.",
       "900 s per-question time limit (scored as they ended): 0 to 6 of 275 questions per 256 MB run; the three 2 GB compression runs 3 to 5.",
@@ -2482,7 +2482,7 @@
     "30 steps",
     "fixed kvpress servers",
     "code 03eaafb",
-    "not yet in the doc"
+    "in the doc since Dec 10"
    ],
    "blocks": [
     {
@@ -2718,7 +2718,7 @@
     {
      "type": "notes",
      "items": [
-      "Not yet in docs/REPRODUCTION.md: the numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
+      "In docs/REPRODUCTION.md since Dec 10 (b551632). The doc's means average the rounded task scores, so one can be 0.1 off this page's. The numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
       "fox: the root on an RTX 6000 Ada (131,072-token window), the x1 reader on an RTX A6000 (262,144), x2, x4 and x8 on the kvpress servers with the race fix; the 2 GB and 4 GB runs on Dec 2, the others on Dec 4, up to ten runs sharing the servers.",
       "900 s per-question time limit (scored as they ended): 5 to 9 of the 275 questions per budget. 52 to 66 per budget ran out of the 30 steps.",
       "Checked for every run and task: 55 answered questions and no errors, the same question ids at every budget; every compressed read ran after the race fix; each run's saved settings equal the 4 GB run's but for the budget."
@@ -2742,7 +2742,7 @@
     "chosen on nq + hotpotqa, reported on held-out questions",
     "420 held-out questions",
     "budget = tokens read at x1 (32,768 bytes per token)",
-    "not yet in the doc"
+    "in the doc since Dec 10"
    ],
    "blocks": [
     {
@@ -2921,7 +2921,7 @@
     "the document cut at line breaks without the question",
     "one prompt and one setting for every task",
     "read-all 2 checked on dev questions before its one test run",
-    "not yet in the doc"
+    "in the doc since Dec 10"
    ],
    "blocks": [
     {
@@ -3157,7 +3157,7 @@
     {
      "type": "notes",
      "items": [
-      "Not yet in docs/REPRODUCTION.md: the numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
+      "In docs/REPRODUCTION.md since Dec 10 (b551632). The numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
       "Means here average the five tasks' exact scores; the doc averages the rounded task scores, so vanilla is 62.5% here and 62.4% in the doc and the tile at the top.",
       "Parts: the document cut at line breaks into pieces of at most 8,000 characters (median 61 per document), without looking at the question. Each part's notes give the passage TITLE and ID they come from; notes longer than 4,500 tokens are condensed with the same prompt before the answer call. The answer call also sees the document's first 1,000 and last 3,000 characters (read-all: 3,000 and 3,000), for its instructions and answer format.",
       "How the test questions were used: read-all was piloted on 10 test questions per task, then run on all 55 with no setting changed. Read-all 2 was built after read-all's test results showed musique weak; its prompts and settings were checked on the 10 dev questions per task (positions 0 – 9, not among the 55: read-all 48.3%, read-all 2 55.0%) and it was run on the test questions once.",
@@ -3187,7 +3187,7 @@
     "paired on the same 275 questions",
     "1 h per-question limit",
     "code 03eaafb",
-    "not yet in the doc"
+    "in the doc since Dec 10"
    ],
    "blocks": [
     {
@@ -3808,7 +3808,7 @@
     {
      "type": "notes",
      "items": [
-      "Not yet in docs/REPRODUCTION.md: the numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
+      "In docs/REPRODUCTION.md since Dec 10 (b551632). The doc's means average the rounded task scores, so one can be 0.1 off this page's. The numbers are the runs' saved results on fox, re-scored question by question (every task equal to its metrics.json).",
       "×1 is the A4 run at each budget (the Stage 1 entry). Each compression run is its config with only the offered factors changed: ×2, ×4 or ×8 alone (every read at that factor), all four with the root choosing per read, or all four with each read sent at the smallest that fits (factor_rule smallest; the root's own pick is ignored). Checked against every run's saved settings: nothing else differs.",
       "A read at factor F may hold F times the budget in tokens (256 MB = 7,812 tokens). The root's reads are at most 100 chunks, so at 2 GB compression can add almost no text (1 of 1,656 reads in the fixed-factor runs was larger than ×1 allows), and at 1 GB no read was larger than ×2 allows, so ×4 and ×8 add nothing over ×2 there. Those cells show what compression costs.",
       "Per-question time limit 3,600 s for the compression runs (the kvpress servers serve one read at a time and up to ten runs shared them) against 900 s for ×1, which no ×1 question reached. 10 compression runs had questions that hit it (1 to 8 of 275), scored as they ended. Leaving them out of both sides changes one conclusion: the root's pick at 1 GB becomes −4.7 (−9.6 to +0.7).",
