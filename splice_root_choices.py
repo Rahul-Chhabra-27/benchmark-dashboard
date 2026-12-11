@@ -242,7 +242,7 @@ FACETS = [
     ("len", "Benchmark", [("128k", "LOFT-128k"), ("1m", "LOFT-1M")]),
     ("budget", "Memory budget", [("none", "No budget"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
     ("order", "Ordering", [("root", "Root picks"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
-    ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks ×1–×8"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
+    ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
     ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks")]),
 ]
 

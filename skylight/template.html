@@ -721,7 +721,7 @@ const ORDERS = [
   ["every", "Every part", "No order and no root: every part of the document is read, the same parts for every question"]];
 const FACTORS = [
   ["x1", "×1 (no compression)", "Every read at full size"],
-  ["root", "Root picks ×1–×8", "The root picks ×1, ×2, ×4 or ×8 for each read (fixed kvpress servers)"],
+  ["root", "Root picks", "The root picks ×1 (none), ×2, ×4 or ×8 for each read (fixed kvpress servers)"],
   ["smallest", "Smallest that fits", "Each read at the smallest of ×1, ×2, ×4, ×8 that fits the budget"],
   ["x2", "×2", "Every read at ×2"], ["x4", "×4", "Every read at ×4"], ["x8", "×8", "Every read at ×8"]];
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));

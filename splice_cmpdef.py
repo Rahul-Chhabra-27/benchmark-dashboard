@@ -56,9 +56,9 @@ diffs = {b: paired(NEW[b], X1[b]) for b in X1}
 fmt = lambda d: f"{d[0]:+.1f} ({d[1]:+.1f} to {d[2]:+.1f})"
 rows, runs = [], []
 for b, lab in BUDGETS:
-    rows.append([f"root picks ×1–×8 · {lab}"] + [cell(NEW[b], t) for t in T] + [round(mean(NEW[b]), 1)]); runs.append(NEW[b])
+    rows.append([f"root picks the order and the compression, default read size · {lab}"] + [cell(NEW[b], t) for t in T] + [round(mean(NEW[b]), 1)]); runs.append(NEW[b])
     if b in X1:
-        rows.append([f"×1, no compression · {lab}"] + [cell(X1[b], t) for t in T] + [round(mean(X1[b]), 1)]); runs.append(X1[b])
+        rows.append([f"A3 root picks the order, no compression, default read size · {lab}"] + [cell(X1[b], t) for t in T] + [round(mean(X1[b]), 1)]); runs.append(X1[b])
 
 entry = {
     "id": "compression-default-read", "short": "Compression, default read", "start": "2026-12-11", "end": "2026-12-11",
@@ -70,12 +70,12 @@ entry = {
     "setup": ["Qwen3.5-4B", "LOFT-128k", "root picks the order", "default read size", "256 MB – 2 GB"],
     "blocks": [
         {"type": "grouped", "title": "Mean of the five tasks", "groups": [lab for _, lab in BUDGETS],
-         "series": [{"name": "×1, no compression", "color": "blue", "values": [round(mean(X1[b]), 1) if b in X1 else None for b, _ in BUDGETS]},
-                    {"name": "root picks ×1–×8", "color": "orange", "values": [round(mean(NEW[b]), 1) for b, _ in BUDGETS]}],
-         "labels": True, "caption": "×1 was run at 256 MB and 2 GB only."},
+         "series": [{"name": "no compression", "color": "blue", "values": [round(mean(X1[b]), 1) if b in X1 else None for b, _ in BUDGETS]},
+                    {"name": "root picks the compression", "color": "orange", "values": [round(mean(NEW[b]), 1) for b, _ in BUDGETS]}],
+         "labels": True, "caption": "No compression was run at 256 MB and 2 GB only. Root picks the compression: for each read the root picks ×1 (none), ×2, ×4 or ×8."},
         {"type": "table", "title": "By task", "columns": ["run (LOFT-128k)"] + T + ["mean"], "rows": rows, "best": True,
          "note": None, "runs": runs},
-        {"type": "table", "title": "Root picks ×1–×8 against ×1, same questions (points, 95% interval)",
+        {"type": "table", "title": "Root picks the compression against no compression, same questions (points, 95% interval)",
          "columns": ["budget", "difference"], "rows": [[lab, fmt(diffs[b])] for b, lab in BUDGETS if b in X1],
          "best": False, "text": True},
         {"type": "notes", "items": [
