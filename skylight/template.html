@@ -484,7 +484,10 @@ function allRows() {
     }
   return out;
 }
-const ALL = allRows();
+// Hidden for now (Dec 11): the ordering runs A0 to A3 at 256 MB and 2 GB (ordering is compared without a budget).
+// They stay in their dated entries; they are left out of the explorer, the all-results table and Compare.
+const HIDDEN_RUNS = new Set(["A0_doc", "A1_graph", "A2_query", "A3_rootorder"].flatMap(a => ["256mb", "2gb"].map(b => `c128_abl_${a}_${b}`)));
+const ALL = allRows().filter(r => !HIDDEN_RUNS.has(r.run));
 let sortKey = "mean", sortDir = -1;
 function renderAll() {
   const q = ($("#q")?.value || "").toLowerCase(), len = $("#len")?.value || "all";
