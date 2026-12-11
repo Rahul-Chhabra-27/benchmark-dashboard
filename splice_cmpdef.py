@@ -21,6 +21,7 @@ X1 = {"256mb": "c128_abl_A3_rootorder_256mb", "2gb": "c128_abl_A3_rootorder_2gb"
 GPU = D["runs"]["c128_abl_A3_rootorder_2gb"]["gpu"]
 
 scratch = json.loads(json.dumps({k: D[k] for k in ("runs", "qids", "tasks", "entries", "headline", "updated")}))
+scratch["runs"] = {k: v for k, v in scratch["runs"].items() if k not in NEW.values()}  # rerunning: replace them
 merge(scratch, PULLED)  # raises if a run is unfinished or its scores do not match metrics.json
 for run in NEW.values():
     r = scratch["runs"][run]

@@ -33,7 +33,7 @@ main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
 details.gloss{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
 details.gloss summary{cursor:pointer;font-weight:650}
 details.gloss .tw{margin:10px 0 4px}
-.jump{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line);margin:20px -24px 0;padding:10px 24px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.jump{position:sticky;top:57px;z-index:5;background:var(--page);border-bottom:1px solid var(--line);margin:20px -24px 0;padding:10px 24px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
 .jump a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px}
 .jump a b{color:var(--navy);margin-right:6px;font-weight:700}
 .jump a.ev b{color:var(--warn)}
@@ -43,7 +43,7 @@ details.gloss .tw{margin:10px 0 4px}
 .jump button{font:inherit;font-size:12.5px;font-weight:650;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:5px 10px;cursor:pointer;white-space:nowrap}
 .entries{position:relative;margin-top:22px}
 .entries::before{content:"";position:absolute;left:125px;top:10px;bottom:10px;width:2px;background:var(--line)}
-.entry{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:28px;margin-bottom:22px;scroll-margin-top:66px}
+.entry{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:28px;margin-bottom:22px;scroll-margin-top:124px}
 .when{text-align:right;padding-top:18px;position:relative}
 .when::after{content:"";position:absolute;right:-21px;top:23px;width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid var(--page)}
 .entry.event .when::after{background:var(--warn)}
@@ -109,15 +109,23 @@ svg text{font-family:inherit}
 .hsec{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
 .hsec:first-child{margin-top:0}
 .hrow{display:contents}
-.chc{display:grid;grid-template-columns:minmax(220px,1.2fr) 2fr;gap:14px 22px;background:#f6f7f8;border-radius:12px;padding:14px 16px;margin:2px 0 10px}
-.chc select{width:100%;border:1px solid #d3d8dc;background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink)}
-.chc .olabel{margin-bottom:6px}
+[data-panel][hidden]{display:none!important}
+.tabs{position:sticky;top:0;z-index:6;background:var(--page);border-bottom:1px solid var(--line);margin:-4px -24px 4px;padding:10px 24px;display:flex;gap:6px;overflow-x:auto}
+.tabs button{font:inherit;font-size:14px;font-weight:650;border:0;background:transparent;color:#596271;padding:8px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:#eceff2}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+.tabs button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.controls.an-ctl{grid-template-columns:minmax(170px,auto) 1fr}
+.controls.an-show{margin-top:12px;grid-template-columns:auto auto auto;justify-content:start;column-gap:40px}
+.an-run{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:18px 0 6px}
+.an-run b{font-size:16px}
+.an-run span{color:var(--muted);font-size:13px}
 .chpie{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .chpie svg{width:230px;height:230px;flex:none}
 .chleg{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}
 .chleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .chleg b{margin-left:6px}
-@media (max-width:700px){.chc{grid-template-columns:1fr}}
+@media (max-width:700px){.controls.an-ctl,.controls.an-show{grid-template-columns:1fr}.tabs{margin:-4px -12px 4px;padding:10px 12px}}
 .hl{font-size:13px;text-align:right;line-height:1.25}
 .ht{height:18px;position:relative;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/calc(100% / var(--n)) 100%}
 .hb{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0}
@@ -207,15 +215,17 @@ th .sw{margin-right:7px}
 <body>
 <header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
 <main>
+  <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results">Results explorer</button><button type="button" data-tab="analysis">What the root chose</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="timeline">Results by date</button></nav>
   <!-- hidden for now (Dec 11): the scoring note and the five best-result cards; remove `hidden` to show them again -->
   <p class="lead" id="lead" hidden></p>
   <div class="tiles" id="tiles" hidden></div>
-  <details class="gloss"><summary>What the arms are</summary><div id="gloss"></div></details>
-  <section class="cmp orig" id="settings" aria-labelledby="set-h"></section>
-  <section class="cmp" id="compare" aria-labelledby="cmp-h"></section>
-  <nav class="jump" id="jump" aria-label="Jump to a date"></nav>
-  <div class="entries" id="entries"></div>
-  <section class="all" id="all-results" aria-labelledby="all-h"></section>
+  <details class="gloss" data-panel="results"><summary>What the arms are</summary><div id="gloss"></div></details>
+  <section class="cmp orig" id="settings" data-panel="results" aria-labelledby="set-h"></section>
+  <section class="all" id="all-results" data-panel="results" aria-labelledby="all-h"></section>
+  <section class="cmp" id="analysis" data-panel="analysis" aria-labelledby="an-h"></section>
+  <section class="cmp" id="compare" data-panel="compare" aria-labelledby="cmp-h"></section>
+  <nav class="jump" id="jump" data-panel="timeline" aria-label="Jump to a date"></nav>
+  <div class="entries" id="entries" data-panel="timeline"></div>
   <footer id="foot"></footer>
 </main>
 <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -227,6 +237,9 @@ const D = DATA, T = D.tasks;
 const HIDDEN_ENTRIES = new Set(["read-all"]);
 D.entries = D.entries.filter(e => !HIDDEN_ENTRIES.has(e.id));
 D.headline = D.headline.filter(h => !HIDDEN_ENTRIES.has(h.entry));
+// "What the root chose" has its own tab, not a place in the timeline.
+const ANALYSIS = D.entries.find(e => e.id === "root-choices");
+D.entries = D.entries.filter(e => e.id !== "root-choices");
 // Hidden for now (Dec 11): the ordering results A0 to A3 at 256 MB and 2 GB (ordering is compared without a budget).
 // Their rows are left out of the two dated entries that hold them; the arms' definitions stay. Empty to show them again.
 const HIDE_ORDER_ROWS = new Set(["stage1", "budget-256mb"]), ORDER_ROW = /^A[0-3] /;
@@ -410,14 +423,9 @@ function grouped(b) {
   const aria = `${b.title}. ` + b.groups.map((g, gi) => `${g}: ` + b.series.map(se => `${se.name} ${se.values[gi] == null ? "none" : f1(se.values[gi]) + "%"}`).join(", ")).join("; ");
   return `<h4>${esc(b.title)}</h4>${legend(b.series.map(se => [se.color, se.name]))}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg></div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
 }
-// ---------- "What the root chose": pick a setting, a task and what to show; one bar or pie chart of the shares.
-const CHB = [];
+// ---------- "What the root chose": bar and pie charts of the shares (the panel itself is renderAnalysis)
 const cc = c => c.startsWith("#") ? c : `var(--${c})`;
 const pc = v => v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`;
-function choices(b) {
-  const i = CHB.push({b, run: b.start, task: "all", show: "order", kind: "bar"}) - 1;
-  return `<div data-chw="${i}">${chBody(i)}</div>`;
-}
 function chBar(dist, sh) {
   const W = 720, H = 250, ml = 40, mr = 8, mt = 22, mb = 34, n = sh.length, pw = W - ml - mr, ph = H - mt - mb;
   const top = Math.min(100, Math.max(10, Math.ceil(Math.max(...sh) / 10) * 10)), step = top > 50 ? 20 : 10;
@@ -448,39 +456,6 @@ function chPie(dist, sh) {
   const leg = dist.labels.map((l, k) => `<li><i style="background:${cc(dist.colors[k])}"></i>${esc(l)}<b>${pc(sh[k])}</b></li>`).join("");
   return `<div class="chpie"><svg viewBox="0 0 230 230" role="img" aria-label="${esc(dist.labels.map((l, k) => `${l} ${pc(sh[k])}`).join(", "))}">${s}</svg><ul class="chleg">${leg}</ul></div>`;
 }
-function chBody(i) {
-  const st = CHB[i], b = st.b, r = b.runs.find(x => x.id === st.run) || b.runs[0], dist = b.dists[st.show];
-  const groups = [...new Set(b.runs.map(x => x.group))];
-  const sel = `<select data-ch="${i}" data-k="run" aria-label="Setting">${groups.map(g => `<optgroup label="${esc(g)}">${
-    b.runs.filter(x => x.group === g).map(x => `<option value="${esc(x.id)}"${x.id === r.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</optgroup>`).join("")}</select>`;
-  const chipsOf = (k, items) => `<div class="ochips">${items.map(([v, t]) =>
-    `<button type="button" class="ochip${st[k] === v ? " active" : ""}" aria-pressed="${st[k] === v}" data-ch="${i}" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`).join("")}</div>`;
-  const counts = r.d[st.show][st.task] || [], tot = counts.reduce((a, v) => a + v, 0), sh = counts.map(v => tot ? 100 * v / tot : 0);
-  const chart = !tot ? `<p class="cap">Nothing to count for this setting and task.</p>` : st.kind === "pie" ? chPie(dist, sh) : chBar(dist, sh);
-  return `<div class="chc"><div><span class="olabel">Setting</span>${sel}</div>` +
-    `<div><span class="olabel">Distribution</span>${chipsOf("show", Object.entries(b.dists).map(([k, d]) => [k, d.name]))}</div>` +
-    `<div><span class="olabel">Task</span>${chipsOf("task", [["all", "All tasks"], ...T.map(t => [t, t])])}</div>` +
-    `<div><span class="olabel">Chart</span>${chipsOf("kind", [["bar", "Bar"], ["pie", "Pie"]])}</div></div>` +
-    (st.kind === "pie" ? chart : `<div class="chart">${chart}</div>`) + `<p class="cap">${tot.toLocaleString()} ${esc(dist.unit)}${r.fixed.includes(st.show) ? " · set by this run, not picked by the root" : ""}</p>`;
-}
-function chRedraw(i, focus) {
-  const w = document.querySelector(`[data-chw="${i}"]`);
-  if (!w) return;
-  w.innerHTML = chBody(i);
-  if (focus) w.querySelector(focus)?.focus();
-}
-document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("button[data-ch]");
-  if (!t) return;
-  CHB[+t.dataset.ch][t.dataset.k] = t.dataset.v;
-  chRedraw(+t.dataset.ch, `button[data-k="${t.dataset.k}"][data-v="${CSS.escape(t.dataset.v)}"]`);
-});
-document.addEventListener("change", e => {
-  const t = e.target.closest && e.target.closest("select[data-ch]");
-  if (!t) return;
-  CHB[+t.dataset.ch].run = t.value;
-  chRedraw(+t.dataset.ch, "select[data-ch]");
-});
 function hbars(b) {
   const vals = b.sections.flatMap(s => s.rows.map(r => r.value)).filter(v => v != null);
   const top = Math.ceil(Math.max(...vals) / 10) * 10, n = top / 10;
@@ -529,7 +504,7 @@ function scatter(b) {
 function block(b) {
   const inner = {
     table: () => b.text ? textTable(b) : scoresTable(b),
-    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), choices: () => choices(b), scatter: () => scatter(b),
+    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), scatter: () => scatter(b),
     bullets: () => `${b.intro ? `<p class="cap" style="margin:0 0 4px">${md(b.intro)}</p>` : ""}<ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul>`,
     notes: () => `<details class="notes"><summary>Notes and checks</summary><ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`,
   }[b.type];
@@ -549,7 +524,6 @@ function renderEntries() {
   if (newestFirst) list.reverse();
   $("#entries").innerHTML = list.map(entryHTML).join("");
   $("#jump").innerHTML = `<button type="button" id="order" aria-label="Change the order of the dates">⇅ ${newestFirst ? "Newest first" : "Oldest first"}</button>` +
-    `<a href="#settings"><b>⚙</b>Results explorer</a><a href="#compare"><b>⇄</b>Compare</a>` +
     list.map(e => `<a href="#${esc(e.id)}" class="${e.kind === "event" ? "ev" : ""}"><b>${drange(e.start, e.end)}</b>${esc(e.short)}</a>`).join("");
   $("#order").onclick = () => { newestFirst = !newestFirst; renderEntries(); };
   watch();
@@ -913,7 +887,7 @@ $("#settings").addEventListener("click", e => {
     const ids = selected().slice(0, 4).map(x => x.r.id);
     sel = ids.length > 1 ? ids : [ids[0], ""];
     renderCompare();
-    $("#compare").scrollIntoView();
+    showTab("compare", false); window.scrollTo(0, 0);
   }
 });
 $("#settings").addEventListener("change", e => {
@@ -945,13 +919,77 @@ $("#q").oninput = renderAll;
 $("#all-tbl").addEventListener("change", e => { if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked); });
 $("#len").onchange = renderAll;
 $("#foot").innerHTML = `Source: ${esc(D.source)}. Data: <a href="../data/skylight_loft_by_date.json">data/skylight_loft_by_date.json</a>; rebuild the page with <code>python3 build_skylight.py</code>.`;
+// ---------- "What the root chose" tab: click a setting, see how the root split its reads
+const ANB = ANALYSIS && ANALYSIS.blocks.find(b => b.type === "choices");
+const AN = {run: ANB ? ANB.start : null, show: "order", task: "all", kind: "bar"};
+const AN_W = {len: 16, budget: 8, order: 4, factor: 2, read: 1};  // which facets to keep when a click needs another run
+function anPick(k, v) {
+  const cur = ANB.runs.find(r => r.id === AN.run).cfg;
+  const score = r => Object.keys(AN_W).reduce((a, f) => a + (f !== k && r.cfg[f] === cur[f] ? AN_W[f] : 0), 0);
+  const cands = ANB.runs.filter(r => r.cfg[k] === v);
+  if (cands.length) AN.run = cands.reduce((best, r) => score(r) > score(best) ? r : best).id;
+}
+function renderAnalysis() {
+  if (!ANB) { $("#analysis").innerHTML = ""; return; }
+  const r = ANB.runs.find(x => x.id === AN.run) || ANB.runs[0], dist = ANB.dists[AN.show];
+  const chip = (k, v, t, on) => `<button type="button" class="ochip${on ? " active" : ""}" aria-pressed="${on}" data-an="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
+  const facet = f => `<span class="olabel">${esc(f.name)}</span><div class="ochips">${f.values.map(([v, t]) => chip(f.key, v, t, r.cfg[f.key] === v)).join("")}</div>`;
+  const [fl, fb, ...rest] = ANB.facets;
+  const twins = ANB.runs.filter(x => Object.keys(AN_W).every(k => x.cfg[k] === r.cfg[k]));
+  const counts = r.d[AN.show][AN.task] || [], tot = counts.reduce((a, v) => a + v, 0), sh = counts.map(v => tot ? 100 * v / tot : 0);
+  const chart = !tot ? `<p class="cap">Nothing to count for this setting and task.</p>` : AN.kind === "pie" ? chPie(dist, sh) : `<div class="chart">${chBar(dist, sh)}</div>`;
+  $("#analysis").innerHTML = `<div class="cardtop"><h2 id="an-h">What the root chose</h2></div>` +
+    `<p class="cap" style="margin:2px 0 12px">${esc(ANALYSIS.takeaway)}</p>` +
+    `<div class="controls an-ctl"><div>${facet(fl)}</div><div>${facet(fb)}</div>` +
+    rest.map(f => `<div class="task-filter">${facet(f)}</div>`).join("") +
+    (twins.length > 1 ? `<div class="task-filter"><span class="olabel">Run (two with this setting)</span><div class="ochips">${
+      twins.map(x => chip("run", x.id, x.src, x.id === r.id)).join("")}</div></div>` : "") + `</div>` +
+    `<div class="controls an-show"><div><span class="olabel">Show</span><div class="ochips">${
+      Object.entries(ANB.dists).map(([k, d]) => chip("show", k, d.name, AN.show === k)).join("")}</div></div>` +
+    `<div><span class="olabel">Task</span><div class="ochips">${[["all", "All"], ...T.map(t => [t, t])].map(([v, t]) => chip("task", v, t, AN.task === v)).join("")}</div></div>` +
+    `<div><span class="olabel">Chart</span><div class="ochips">${chip("kind", "bar", "Bar", AN.kind === "bar")}${chip("kind", "pie", "Pie", AN.kind === "pie")}</div></div></div>` +
+    `<div class="an-run"><b>${esc(r.label)}</b><span>mean score ${f1(r.mean)}% · ${tot.toLocaleString()} ${esc(dist.unit)}${
+      r.fixed.includes(AN.show) ? " · set by this run, not picked by the root" : ""}</span></div>${chart}` +
+    `<details class="notes"><summary>How this is counted</summary><ul>${(ANALYSIS.blocks.find(b => b.type === "notes")?.items || []).map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`;
+}
+$("#analysis").addEventListener("click", e => {
+  const t = e.target.closest("button[data-an]");
+  if (!t) return;
+  const k = t.dataset.an, v = t.dataset.v;
+  if (k in AN_W) anPick(k, v); else AN[k] = v;
+  renderAnalysis();
+  $(`#analysis button[data-an="${k}"][data-v="${CSS.escape(v)}"]`)?.focus();
+});
+
+// ---------- tabs: one section at a time
+const TABS = ["results", "analysis", "compare", "timeline"];
+function showTab(t, push) {
+  document.querySelectorAll("[data-panel]").forEach(el => { el.hidden = el.dataset.panel !== t; });
+  document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  if (push) history.replaceState(null, "", "#" + t);
+}
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]");
+  if (b) { showTab(b.dataset.tab, true); window.scrollTo(0, 0); }
+});
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("compare=")) showTab("compare");
+  else if (h.startsWith("setting=")) showTab("results");
+  else if (TABS.includes(h)) showTab(h);
+  else if (h === "root-choices") showTab("analysis");
+  else if (h === "all-results") { showTab("results"); $("#all-results").scrollIntoView(); }
+  else if (h && D.entries.some(e => e.id === h)) { showTab("timeline"); document.getElementById(h)?.scrollIntoView(); }
+  else showTab("results");
+}
+window.addEventListener("hashchange", route);
+
 renderEntries();
+renderAnalysis();
 renderAll();
 renderCompare(fromHash != null);
 renderExplorer(setHash != null);
-if (fromHash != null) $("#compare").scrollIntoView();
-else if (setHash != null) $("#settings").scrollIntoView();
-else if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+route();
 
 // ---------- hover / focus tooltips
 const tip = $("#tip");

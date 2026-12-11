@@ -237,13 +237,43 @@ def group_of(r):
 
 GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "1m") for b in ("No budget", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
 picker_runs = sorted(ORDER_OF_RUNS, key=lambda r: (GROUP_ORDER.index(group_of(r)), name(r)))
-picker = {"type": "choices", "start": "c128_abl_A3_rootorder_arch" if "c128_abl_A3_rootorder_arch" in C else picker_runs[0],
+# The run's setting as clickable facets, where it first appeared, and its mean score.
+FACETS = [
+    ("len", "Benchmark", [("128k", "LOFT-128k"), ("1m", "LOFT-1M")]),
+    ("budget", "Memory budget", [("none", "No budget"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
+    ("order", "Ordering", [("root", "Root picks"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
+    ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks ×1–×8"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
+    ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks")]),
+]
+
+
+def cfg_of(r):
+    s = R[r]["setting"]
+    return {"len": s["len"], "budget": "none" if s.get("budget_mb") is None else str(s["budget_mb"]), "order": s["order"],
+            "factor": s["factor"], "read": s["read"]}
+
+
+def src_of(r):
+    for e in sorted(D["entries"], key=lambda e: e["start"]):
+        if any(r in (b.get("runs") or []) for b in e["blocks"] if b["type"] == "table"):
+            return e["short"]
+    return ""
+
+
+def mean_of(r):
+    ms = [[x for x in R[r]["perq"][t] if x is not None] for t in T]
+    return round(100 * sum(sum(m) / len(m) for m in ms) / len(T), 1)
+
+
+used = {k: {cfg_of(r)[k] for r in picker_runs} for k, _, _ in FACETS}
+picker = {"type": "choices", "facets": [{"key": k, "name": n, "values": [list(v) for v in vals if v[0] in used[k]]} for k, n, vals in FACETS], "start": "c128_abl_A3_rootorder_arch" if "c128_abl_A3_rootorder_arch" in C else picker_runs[0],
           "dists": {"order": {"name": "Order", "unit": "reads", "labels": [l for _, l in OLEG], "colors": [c for c, _ in OLEG]},
                     "factor": {"name": "Compression factor", "unit": "reads", "labels": [l for _, l in FLEG], "colors": [c for c, _ in FLEG]},
                     "size": {"name": "Read size (tokens)", "unit": "reads of ordered chunks", "labels": [l for _, _, l in SIZE_BINS], "colors": RAMP},
                     "reads": {"name": "Reads per question", "unit": "questions", "labels": ["no read", "1", "2", "3", "4 or more"],
                               "colors": ["ref"] + RAMP[2:6]}},
-          "runs": [{"id": r, "label": f"{name(r)} · {budget(r)}", "group": group_of(r), "fixed": fixed_of(r), "d": dists_of(r)} for r in picker_runs]}
+          "runs": [{"id": r, "label": f"{name(r)} · {budget(r)}", "group": group_of(r), "fixed": fixed_of(r), "d": dists_of(r),
+                    "cfg": cfg_of(r), "src": src_of(r), "mean": mean_of(r)} for r in picker_runs]}
 
 entry = {
     "id": "root-choices", "short": "What the root chose", "start": "2026-12-11", "end": "2026-12-11", "kind": "results",

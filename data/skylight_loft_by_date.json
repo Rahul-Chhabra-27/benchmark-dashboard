@@ -3995,6 +3995,130 @@
    "blocks": [
     {
      "type": "choices",
+     "facets": [
+      {
+       "key": "len",
+       "name": "Benchmark",
+       "values": [
+        [
+         "128k",
+         "LOFT-128k"
+        ],
+        [
+         "1m",
+         "LOFT-1M"
+        ]
+       ]
+      },
+      {
+       "key": "budget",
+       "name": "Memory budget",
+       "values": [
+        [
+         "none",
+         "No budget"
+        ],
+        [
+         "256",
+         "256 MB"
+        ],
+        [
+         "512",
+         "512 MB"
+        ],
+        [
+         "1024",
+         "1 GB"
+        ],
+        [
+         "2048",
+         "2 GB"
+        ],
+        [
+         "4096",
+         "4 GB"
+        ]
+       ]
+      },
+      {
+       "key": "order",
+       "name": "Ordering",
+       "values": [
+        [
+         "root",
+         "Root picks"
+        ],
+        [
+         "bm25-graph",
+         "Graph order"
+        ],
+        [
+         "bm25-query",
+         "Query order"
+        ]
+       ]
+      },
+      {
+       "key": "factor",
+       "name": "Compression",
+       "values": [
+        [
+         "x1",
+         "×1 (none)"
+        ],
+        [
+         "root",
+         "Root picks ×1–×8"
+        ],
+        [
+         "x2",
+         "×2"
+        ],
+        [
+         "x4",
+         "×4"
+        ],
+        [
+         "x8",
+         "×8"
+        ],
+        [
+         "smallest",
+         "Only when needed"
+        ]
+       ]
+      },
+      {
+       "key": "read",
+       "name": "Read size",
+       "values": [
+        [
+         "own",
+         "Default"
+        ],
+        [
+         "free",
+         "Root picks"
+        ],
+        [
+         "menu",
+         "Root picks from a list"
+        ],
+        [
+         "25+",
+         "25+ chunks"
+        ],
+        [
+         "50+",
+         "50+ chunks"
+        ],
+        [
+         "100+",
+         "100+ chunks"
+        ]
+       ]
+      }
+     ],
      "start": "c128_abl_A3_rootorder_arch",
      "dists": {
       "order": {
@@ -4256,7 +4380,16 @@
           34
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "root",
+        "factor": "x1",
+        "read": "own"
+       },
+       "src": "Stage 2: bigger reads",
+       "mean": 35.3
       },
       {
        "id": "c128_cmp_need_256mb",
@@ -4442,7 +4575,16 @@
           11
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "smallest",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 37.5
       },
       {
        "id": "c128_cmp_x2_256mb",
@@ -4628,7 +4770,16 @@
           24
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "x2",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 29.9
       },
       {
        "id": "c128_cmp_x4_256mb",
@@ -4814,7 +4965,16 @@
           37
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "x4",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 26.4
       },
       {
        "id": "c128_cmp_x8_256mb",
@@ -5000,7 +5160,16 @@
           41
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "x8",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 27.0
       },
       {
        "id": "c128_cmp_root_256mb",
@@ -5184,7 +5353,16 @@
           30
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "root",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 33.9
       },
       {
        "id": "c128_cmpdef_root_256mb",
@@ -5370,7 +5548,16 @@
           26
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "root",
+        "read": "own"
+       },
+       "src": "Compression, default read",
+       "mean": 32.2
       },
       {
        "id": "c128_skylight_graph_256mb_kvfix2",
@@ -5556,7 +5743,16 @@
           13
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "bm25-graph",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "256 MB: every setting",
+       "mean": 31.9
       },
       {
        "id": "c128_skylight_query_256mb_kvfix2",
@@ -5742,7 +5938,16 @@
           23
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "bm25-query",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "256 MB: every setting",
+       "mean": 29.8
       },
       {
        "id": "c128_skylight_256mb_kvfix2",
@@ -5926,7 +6131,16 @@
           28
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "256 MB: every setting",
+       "mean": 31.9
       },
       {
        "id": "c128_skylight_256mb_wide100",
@@ -6113,7 +6327,16 @@
           13
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "smallest",
+        "read": "100+"
+       },
+       "src": "256 MB: every setting",
+       "mean": 41.8
       },
       {
        "id": "c128_skylight_256mb_wide50",
@@ -6300,7 +6523,16 @@
           14
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "smallest",
+        "read": "50+"
+       },
+       "src": "256 MB: every setting",
+       "mean": 39.7
       },
       {
        "id": "c128_cmp_need_512mb",
@@ -6486,7 +6718,16 @@
           12
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "smallest",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 35.1
       },
       {
        "id": "c128_cmp_x2_512mb",
@@ -6672,7 +6913,16 @@
           21
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "x2",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 31.9
       },
       {
        "id": "c128_cmp_x4_512mb",
@@ -6858,7 +7108,16 @@
           37
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "x4",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 26.9
       },
       {
        "id": "c128_cmp_x8_512mb",
@@ -7044,7 +7303,16 @@
           44
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "x8",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 27.6
       },
       {
        "id": "c128_cmp_root_512mb",
@@ -7228,7 +7496,16 @@
           23
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "root",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 29.3
       },
       {
        "id": "c128_cmpdef_root_512mb",
@@ -7414,7 +7691,16 @@
           26
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "root",
+        "read": "own"
+       },
+       "src": "Compression, default read",
+       "mean": 30.6
       },
       {
        "id": "c128_abl_C_rootfree_1gb",
@@ -7598,7 +7884,16 @@
           24
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Compression at 1 GB",
+       "mean": 28.7
       },
       {
        "id": "c128_abl_C_rootN_1gb",
@@ -7782,7 +8077,16 @@
           17
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "menu"
+       },
+       "src": "Compression at 1 GB",
+       "mean": 33.9
       },
       {
        "id": "c128_abl_C_rootfactor_1gb_n25",
@@ -7968,7 +8272,16 @@
           27
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "25+"
+       },
+       "src": "Compression at 1 GB",
+       "mean": 30.5
       },
       {
        "id": "c128_abl_C_rootfactor_1gb_n50",
@@ -8154,7 +8467,16 @@
           20
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "50+"
+       },
+       "src": "Compression at 1 GB",
+       "mean": 33.1
       },
       {
        "id": "c128_cmp_need_1gb",
@@ -8340,7 +8662,16 @@
           11
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "smallest",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 34.9
       },
       {
        "id": "c128_cmp_x2_1gb",
@@ -8526,7 +8857,16 @@
           29
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "x2",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 32.6
       },
       {
        "id": "c128_cmp_x4_1gb",
@@ -8712,7 +9052,16 @@
           43
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "x4",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 27.0
       },
       {
        "id": "c128_cmp_x8_1gb",
@@ -8898,7 +9247,16 @@
           41
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "x8",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 26.0
       },
       {
        "id": "c128_cmp_root_1gb",
@@ -9082,7 +9440,16 @@
           18
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 32.5
       },
       {
        "id": "c128_cmpdef_root_1gb",
@@ -9268,7 +9635,16 @@
           22
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "own"
+       },
+       "src": "Compression, default read",
+       "mean": 29.8
       },
       {
        "id": "c128_cmp_x2_2gb",
@@ -9454,7 +9830,16 @@
           30
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "x2",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 35.0
       },
       {
        "id": "c128_cmp_x4_2gb",
@@ -9640,7 +10025,16 @@
           46
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "x4",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 29.1
       },
       {
        "id": "c128_cmp_x8_2gb",
@@ -9826,7 +10220,16 @@
           41
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "x8",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 27.2
       },
       {
        "id": "c128_cmp_root_2gb",
@@ -10010,7 +10413,16 @@
           32
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "root",
+        "read": "menu"
+       },
+       "src": "Does compression help?",
+       "mean": 28.7
       },
       {
        "id": "c128_cmpdef_root_2gb",
@@ -10196,7 +10608,16 @@
           29
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "root",
+        "read": "own"
+       },
+       "src": "Compression, default read",
+       "mean": 32.7
       },
       {
        "id": "c128_skylight_graph_2gb_kvfix",
@@ -10382,7 +10803,16 @@
           24
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "bm25-graph",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Stage 1: order and read size",
+       "mean": 30.0
       },
       {
        "id": "c128_skylight_query_2gb_kvfix",
@@ -10568,7 +10998,16 @@
           14
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "bm25-query",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Stage 1: order and read size",
+       "mean": 24.7
       },
       {
        "id": "c128_skylight_2gb_kvfix",
@@ -10752,7 +11191,16 @@
           21
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Stage 1: order and read size",
+       "mean": 33.3
       },
       {
        "id": "c128_skylight_2gb_wide100",
@@ -10939,7 +11387,16 @@
           18
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "smallest",
+        "read": "100+"
+       },
+       "src": "Stage 1: order and read size",
+       "mean": 43.8
       },
       {
        "id": "c128_skylight_2gb_wide50",
@@ -11126,7 +11583,16 @@
           8
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "root",
+        "factor": "smallest",
+        "read": "50+"
+       },
+       "src": "Stage 1: order and read size",
+       "mean": 40.6
       },
       {
        "id": "c1m_skylight_256mb",
@@ -11310,7 +11776,16 @@
           50
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "1m",
+        "budget": "256",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "LOFT-1M budgets",
+       "mean": 27.3
       },
       {
        "id": "c1m_skylight_512mb",
@@ -11494,7 +11969,16 @@
           45
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "1m",
+        "budget": "512",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "LOFT-1M budgets",
+       "mean": 30.3
       },
       {
        "id": "c1m_skylight_1gb",
@@ -11678,7 +12162,16 @@
           37
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "1m",
+        "budget": "1024",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "LOFT-1M budgets",
+       "mean": 29.4
       },
       {
        "id": "c1m_skylight_2gb",
@@ -11862,7 +12355,16 @@
           46
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "1m",
+        "budget": "2048",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "LOFT-1M budgets",
+       "mean": 28.7
       },
       {
        "id": "c1m_skylight_4gb",
@@ -12046,7 +12548,16 @@
           51
          ]
         }
-       }
+       },
+       "cfg": {
+        "len": "1m",
+        "budget": "4096",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "LOFT-1M budgets",
+       "mean": 31.1
       }
      ]
     },
