@@ -649,9 +649,9 @@ const FACTORS = [
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
 const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)",
   readall: "read-all (no RLM)", readall2: "read-all 2 (no RLM)"};
-const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "default read size", free: "root picks any read size",
+const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "default read size", free: "root picks the read size",
   every: "every part, 8,000 characters at a time",
-  menu: `root picks ${(s.read_sizes || []).join("/")} chunks per read`}[s.read] || `${s.read} chunks per read`);
+  menu: "root picks the read size"}[s.read] || `${s.read} chunks per read`);
 function otherText(s) {
   const p = [METHOD[s.rlm], readShort(s)];
   if (s.steps) p.push(`${s.steps} steps`);
@@ -670,8 +670,11 @@ const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s
   // Two read settings for now (Dec 11): the default cut, or the root picks the size (from a menu or any size). Runs with
   // a minimum per read (25+/50+/100+ chunks) are left out of the explorer; they stay in their dated entries.
   read: x => x.s.read === "own" ? "own" : (x.s.read === "menu" || x.s.read === "free") ? "root" : "other"};
-const readDetail = x => x.s.read === "own" ? "Default" : x.s.read === "free" ? "Root picks any size"
-  : x.s.read === "menu" ? `Root picks ${(x.s.read_sizes || []).join("/")} chunks` : `${x.s.read} chunks per read`;
+const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" || x.s.read === "menu") ? "Root picks" : `${x.s.read} chunks per read`;
+// Run names say only "root picks the size"; which way it picked (a menu or any size) is added only when two runs
+// shown together would otherwise have the same name.
+const plainName = l => l.replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size");
+let SAME_NAME = new Set();
 const FACETS = ["model", "method", "budget", "order", "factor", "read"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
 // Arms with no ordering, compression, budget or read-size choice: like the main dashboard's "No compression"
@@ -680,7 +683,7 @@ const BASE = new Set(["vanilla", "official", "readall"]), BASE_FREE = new Set(["
 const isBase = x => BASE.has(VAL.method(x));
 const READS = ["own", "root"];
 const readItem = v => v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget × factor, or 8,192 tokens without a budget"]
-  : [v, "Root picks", "The root decides how much each read carries: from 10/25/50/100 chunks, or any size"];
+  : [v, "Root picks", "The root decides how much each read carries"];
 const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), color: new Map()};
 // Colours follow the run, not its rank: a run keeps its colour while it stays shown, and a newly added run takes the
 // first colour no shown run is using (so adding a setting never repaints the ones already there).
@@ -740,7 +743,9 @@ function renderControls() {
 const shownTasks = () => T.filter(t => EX.tasks.has(t));
 const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[T.indexOf(t)]), 0) / shownTasks().length;
 const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(a));
-const seriesName = x => { const b = bTxt(bkey(x.s)); return x.r.label.includes(b) ? x.r.label : `${x.r.label} · ${b}`; };
+const baseName = x => { const b = bTxt(bkey(x.s)), l = plainName(x.r.label); return l.includes(b) ? l : `${l} · ${b}`; };
+const seriesName = x => SAME_NAME.has(baseName(x))
+  ? `${baseName(x)} (${x.s.read === "menu" ? `from ${(x.s.read_sizes || []).join("/")} chunks` : x.s.read === "free" ? "any size" : drange(x.r.e.end, x.r.e.end)})` : baseName(x);
 const meanName = () => shownTasks().length === T.length ? "mean" : `mean of ${shownTasks().length}`;
 // One bar per run in each task and in the mean, as in the main dashboard's chart
 function svgTask(ss) {
@@ -768,7 +773,7 @@ function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
     T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
-    `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
+    `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(plainName(x.r.label))}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
   return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
@@ -776,6 +781,7 @@ function tableHTML(ms) {
 function renderExplorer(push = true) {
   renderControls();
   const sweep = EX.view === "sweep", ms = selected(), ss = assignColours(ms.slice(0, COLORS.length));
+  const names = ms.map(baseName); SAME_NAME = new Set(names.filter((n, i) => names.indexOf(n) !== i));
   document.querySelectorAll("#settings .oview[data-view]").forEach(b => {
     const on = b.dataset.view === EX.view;
     b.classList.toggle("active", on);
