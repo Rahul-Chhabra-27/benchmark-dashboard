@@ -163,6 +163,8 @@ th .sw{margin-right:7px}
 .ochip{font:inherit;font-size:13px;border:0;background:#fafafa;border-radius:20px;padding:7px 12px;font-weight:650;color:#596271;cursor:pointer}
 .ochip:hover{background:#f0f4f7}
 .ochip.active{background:var(--navy);color:#fff}
+.rsep{display:inline-block;width:1px;height:22px;background:var(--line,#dde2e7);margin:0 6px;vertical-align:middle}
+.rnote{color:var(--muted);font-size:13px;align-self:center;margin-left:4px}
 .ochip:disabled{opacity:.35;cursor:not-allowed}
 .ochip:focus-visible,.oview:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .provenance{margin:14px 0 0;padding:11px 13px;border-radius:9px;background:#fff7e8;border:1px solid #ead9ad;color:#684f21}
@@ -630,21 +632,33 @@ function otherText(s) {
   if (s.cost_shown != null) p.push(s.cost_shown ? "root sees the cost" : "root does not see the cost");
   return p.join(" · ");
 }
-const VAL = {budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor};
+const VAL = {budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor,
+  read: x => x.s.read === "menu" ? `menu:${(x.s.read_sizes || []).join("/")}` : String(x.s.read)};
 const FACETS = ["budget", "order", "factor"];
-const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T)};
+// Read size is off by default: only runs where the root does not pick how many chunks a read carries. Turned on, every
+// read rule can be picked (the root picks from a menu of sizes, or reads of at least N chunks).
+const NOT_PICKED = new Set(["own", "whole", "library", "every"]);
+const readItems = () => [...new Set(inLen().map(VAL.read))].sort((a, b) => readRank(a) - readRank(b)).map(v => {
+  if (v === "own") return [v, "Default (root does not pick)", "No read-size rule: the root is not asked how many chunks to read"];
+  if (v.startsWith("menu:")) return [v, `Root picks ${v.slice(5)} chunks`, `The root picks how many chunks each read carries: ${v.slice(5).replaceAll("/", ", ")}`];
+  if (v.endsWith("+")) return [v, `${v} chunks per read`, `Every read carries at least ${v.slice(0, -1)} chunks`];
+  return [v, {every: "Every part", whole: "Whole document", library: "Library's own reads"}[v] || v, "No RLM read choice"];
+});
+const readRank = v => v === "own" ? 0 : v.startsWith("menu:") ? 1 : v.endsWith("+") ? 1 + parseInt(v) : 1000;
+const readOk = x => EX.readOn ? EX.f.read.has(VAL.read(x)) : NOT_PICKED.has(x.s.read);
+const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), readOn: false};
 const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
 const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
-const passes = (x, skip) => FACETS.every(k => k === skip || !facetOn(k) || EX.f[k].has(VAL[k](x)));
+const passes = (x, skip) => FACETS.every(k => k === skip || !facetOn(k) || EX.f[k].has(VAL[k](x))) && (skip === "read" || readOk(x));
 const budgetsAt = () => [...new Set(inLen().map(VAL.budget))].sort((a, b) => (a === "none") - (b === "none") || +a - +b);
 function resetFilters() {
   const xs = inLen(), bs = budgetsAt(), b = bs.includes("2048") ? "2048" : bs[0];
-  EX.f = {budget: new Set([b]), order: new Set(xs.some(x => bkey(x.s) === b && x.s.order === "root") ? ["root"] : xs.map(VAL.order)),
-          factor: new Set(xs.map(VAL.factor))};
+  EX.f = {budget: new Set([b]), order: new Set(xs.some(x => bkey(x.s) === b && x.s.order === "root" && readOk(x)) ? ["root"] : xs.map(VAL.order)),
+          factor: new Set(xs.map(VAL.factor)), read: new Set(xs.map(VAL.read))};
 }
 // Keep the chosen values some run has with the other choices; a choice left empty takes every value that has one.
 function settle() {
-  for (let i = 0; i < 3; i++) for (const k of FACETS) {
+  for (let i = 0; i < 3; i++) for (const k of EX.readOn ? [...FACETS, "read"] : FACETS) {
     const have = new Set(inLen().filter(x => passes(x, k)).map(VAL[k]));
     const keep = [...EX.f[k]].filter(v => have.has(v));
     EX.f[k] = new Set(keep.length ? keep : have);
@@ -666,6 +680,9 @@ function renderControls() {
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (vanilla and the official RLM have none)" : `A ${bTxt(b)} KV memory budget`]))}</div></div>` +
     `<div class="task-filter"><span class="olabel">Ordering (multi-select)</span><div class="ochips">${chips("order", ORDERS)}</div></div>` +
     `<div class="task-filter"><span class="olabel">Compression factor (multi-select)</span><div class="ochips">${chips("factor", FACTORS)}</div></div>` +
+    `<div class="task-filter"><span class="olabel">Read size: root picks the number of chunks</span><div class="ochips">` +
+      `<button type="button" class="ochip${EX.readOn ? " active" : ""}" id="ex-read" aria-pressed="${EX.readOn}" title="Off: only runs where the root does not pick how many chunks a read carries. On: pick the read sizes to show.">${EX.readOn ? "On" : "Off"}</button>` +
+      (EX.readOn ? `<span class="rsep"></span>${chips("read", readItems())}` : `<span class="rnote">off: runs where the root does not pick the read size</span>`) + `</div></div>` +
     `<div class="task-filter"><span class="olabel">Tasks (multi-select)</span><div class="ochips">${T.map(t =>
       `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join("")}</div></div>`;
 }
@@ -697,13 +714,13 @@ function svgTask(ss) {
   return {W, H, s, aria};
 }
 function tableHTML(ms) {
-  const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th>${
+  const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
     T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${i < COLORS.length ? `<i class="swatch" style="background:${COLORS[i]}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
-    `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td>` +
+    `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc((readItems().find(i => i[0] === VAL.read(x)) || [, x.s.read])[1])}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
-  return head + `<tbody>${body || `<tr><td colspan="${T.length + 7}" class="na">No completed results for this selection.</td></tr>`}</tbody>`;
+  return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection.</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
   settle();
@@ -727,13 +744,14 @@ function renderExplorer(push = true) {
   $("#ex-legend").innerHTML = ss.map((x, i) => `<span><i class="swatch" style="background:${COLORS[i]}"></i>${esc(seriesName(x))}</span>`).join("");
   $("#ex-go").textContent = ms.length > 1 ? `Compare the top ${Math.min(4, ms.length)} →` : "Open it in Compare →";
   $("#ex-tbl").innerHTML = tableHTML(ms);
-  if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...FACETS.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(",")]
+  if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...FACETS.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(","),
+    EX.readOn ? [...EX.f.read].join(",") : ""]
     .map(encodeURIComponent).join("/"));
 }
 $("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer</h2>
   <div class="oviews" role="group" aria-label="Chart view"><button type="button" class="oview" data-view="task">By task</button><button type="button" class="oview" data-view="sweep">Budget sweep</button></div></div>
   <div class="controls" id="ex-ctl"></div>
-  <div class="provenance"><b>Skylight RLM · Qwen3.5-4B:</b> each run's budget, ordering and compression factor are read from its saved config (config.yaml on fox, the leaderboard file for Prajna runs). The compressed results withdrawn on Nov 30 (kvpress server bug) are not included.</div>
+  <div class="provenance"><b>Skylight RLM · Qwen3.5-4B:</b> each run's budget, ordering, compression factor and read size are read from its saved config (config.yaml on fox, the leaderboard file for Prajna runs). The compressed results withdrawn on Nov 30 (kvpress server bug) are not included.</div>
   <div class="osum" id="ex-sum"></div>
   <h3 class="chart-title" id="ex-title"></h3>
   <div class="chart-wrap"><svg class="ochart" id="ex-chart" role="img"></svg></div>
@@ -744,6 +762,7 @@ $("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer
 $("#settings").addEventListener("click", e => {
   const v = e.target.closest(".oview[data-view]");
   if (v) { EX.view = v.dataset.view; renderExplorer(); return; }
+  if (e.target.closest("#ex-read")) { EX.readOn = !EX.readOn; EX.f.read = new Set(inLen().map(VAL.read)); renderExplorer(); return; }
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
@@ -770,6 +789,7 @@ if (setHash != null) {
   if (view === "sweep" || view === "task") EX.view = view;
   FACETS.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
   if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
+  if (rest[4]) { EX.readOn = true; EX.f.read = new Set(rest[4].split(",")); }
 }
 
 // ---------- page
