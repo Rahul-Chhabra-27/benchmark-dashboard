@@ -605,9 +605,7 @@ if (fromHash != null) {
 // ---------- results explorer, built like the main dashboard: chips you click on and off, By task / Budget sweep, bars per task
 // Each run's setting is read from its saved config (data: runs[id].setting); missing combinations are left out, never estimated.
 const COLORS = ["#a7441d", "#2c5578", "#df9b76", "#8fbd88", "#37783a", "#76569c", "#d4a82f", "#397f89", "#c5668a", "#61748a"];  // the main dashboard's colours, in its order
-// Hidden from the explorer for now (Dec 11): read-all and read-all 2. Empty this set to bring them back.
-const EXPLORER_HIDDEN = new Set(["readall", "readall2"]);
-const RUNSET = PICK.map(r => ({r, s: D.runs[r.run].setting})).filter(x => !EXPLORER_HIDDEN.has(x.s.rlm));
+const RUNSET = PICK.map(r => ({r, s: D.runs[r.run].setting}));
 const LENS = ["32k", "128k", "1m"];
 const bkey = s => s.budget_mb == null ? "none" : String(s.budget_mb);
 const bTxt = k => k === "none" ? "No budget" : +k >= 1024 ? `${+k / 1024} GB` : `${k} MB`;
