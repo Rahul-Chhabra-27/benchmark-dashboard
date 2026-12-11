@@ -667,20 +667,20 @@ const METHODS = [
   ["readall", "read-all (no RLM)", "Every part of the document is read, no root"]];
 const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s.rlm === "readall2" ? "readall" : x.s.rlm,
   budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor,
-  read: x => x.s.read === "menu" ? `menu:${(x.s.read_sizes || []).join("/")}` : String(x.s.read)};
+  // Two read settings for now (Dec 11): the default cut, or the root picks the size (from a menu or any size). Runs with
+  // a minimum per read (25+/50+/100+ chunks) are left out of the explorer; they stay in their dated entries.
+  read: x => x.s.read === "own" ? "own" : (x.s.read === "menu" || x.s.read === "free") ? "root" : "other"};
+const readDetail = x => x.s.read === "own" ? "Default" : x.s.read === "free" ? "Root picks any size"
+  : x.s.read === "menu" ? `Root picks ${(x.s.read_sizes || []).join("/")} chunks` : `${x.s.read} chunks per read`;
 const FACETS = ["model", "method", "budget", "order", "factor", "read"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
 // Arms with no ordering, compression, budget or read-size choice: like the main dashboard's "No compression"
 // baseline, each shows whenever its Method is chosen, whatever the ordering / compression / budget / read rows say.
 const BASE = new Set(["vanilla", "official", "readall"]), BASE_FREE = new Set(["budget", "order", "factor", "read"]);
 const isBase = x => BASE.has(VAL.method(x));
-const readRank = v => v === "own" ? 0 : v.startsWith("menu:") ? 1 : v === "free" ? 2 : v.endsWith("+") ? 2 + parseInt(v) : 1000;
-const readItem = v =>
-  v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget, or 8,192 tokens without one"]
-  : v === "free" ? [v, "Root picks any size", "No menu and no cut: the root makes each read any size (offloaded past the budget)"]
-  : v.startsWith("menu:") ? [v, `Root picks ${v.slice(5)} chunks`, `The root picks how many chunks each read carries: ${v.slice(5).replaceAll("/", ", ")}`]
-  : v.endsWith("+") ? [v, `${v} chunks per read`, `Every read carries at least ${v.slice(0, -1)} chunks`]
-  : [v, v, ""];
+const READS = ["own", "root"];
+const readItem = v => v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget × factor, or 8,192 tokens without a budget"]
+  : [v, "Root picks", "The root decides how much each read carries: from 10/25/50/100 chunks, or any size"];
 const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), color: new Map()};
 // Colours follow the run, not its rank: a run keeps its colour while it stays shown, and a newly added run takes the
 // first colour no shown run is using (so adding a setting never repaints the ones already there).
@@ -708,7 +708,7 @@ function resetFilters() {
           method: new Set(has("method", "skylight") ? ["skylight"] : valuesOf("method")),
           budget: new Set([has("budget", "none") ? "none" : budgetsAt()[0]]),
           order: new Set(valuesOf("order")), factor: new Set(valuesOf("factor")),
-          read: new Set(has("read", "own") ? ["own"] : valuesOf("read"))};
+          read: new Set(has("read", "own") ? ["own"] : READS)};
 }
 const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); if (!set.size) set.add(v); };
 function chips(k, items, swatch = false) {
@@ -733,7 +733,7 @@ function renderControls() {
     row("Method (multi-select)", chips("method", METHODS)) +
     row("Ordering (multi-select)", chips("order", ORDERS)) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
-    row("Read size (multi-select)", chips("read", valuesOf("read").sort((a, b) => readRank(a) - readRank(b)).map(readItem))) +
+    row("Read size (multi-select)", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
     row("Tasks (multi-select)", T.map(t =>
       `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join(""));
 }
@@ -769,7 +769,7 @@ function tableHTML(ms) {
     T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
-    `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc((readItems().find(i => i[0] === VAL.read(x)) || [, x.s.read])[1])}</td>` +
+    `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
   return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
 }
@@ -841,7 +841,7 @@ if (setHash != null) {
   LINKED.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
   if (rest[5]) EX.f.method = new Set(rest[5].split(","));
   if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
-  if (rest[4]) EX.f.read = new Set(rest[4].split(","));
+  if (rest[4]) EX.f.read = new Set(rest[4].split(",").map(v => v === "own" ? v : "root"));  // older links named each read setting
 }
 
 // ---------- page
