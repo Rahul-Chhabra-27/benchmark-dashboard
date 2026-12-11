@@ -642,7 +642,11 @@ const METHODS = [
 const VAL = {method: x => x.s.rlm === "readall2" ? "readall" : x.s.rlm, budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor,
   read: x => x.s.read === "menu" ? `menu:${(x.s.read_sizes || []).join("/")}` : String(x.s.read)};
 const FACETS = ["method", "budget", "order", "factor"];
-const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
+const LINKED = ["budget", "order", "factor"];
+// Arms with no ordering, compression, budget or read-size choice: like the main dashboard's "No compression"
+// baseline, each shows whenever its Method chip is on, whatever the other rows say.
+const BASE = new Set(["vanilla", "official", "readall"]);
+const isBase = x => BASE.has(VAL.method(x));  // the facets a #setting= link has held from the start, in its order
 // Read size is off by default: only runs where the root does not pick how many chunks a read carries. Turned on, every
 // read rule can be picked (the root picks from a menu of sizes, or reads of at least N chunks).
 const NOT_PICKED = new Set(["own", "whole", "library", "every"]);
@@ -654,14 +658,15 @@ const readItems = () => [...new Set(inLen().map(VAL.read))].sort((a, b) => readR
   return [v, {every: "Every part", whole: "Whole document", library: "Library's own reads"}[v] || v, "No RLM read choice"];
 });
 const readRank = v => v === "own" ? 0 : v.startsWith("menu:") ? 1 : v === "free" ? 2 : v.endsWith("+") ? 2 + parseInt(v) : 1000;
-const readOk = x => EX.readOn ? EX.f.read.has(VAL.read(x)) : NOT_PICKED.has(x.s.read);
+const readOk = x => isBase(x) || (EX.readOn ? EX.f.read.has(VAL.read(x)) : NOT_PICKED.has(x.s.read));
 const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), readOn: false, budgetOn: false};
 const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
 const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
 // Memory budget is off by default: only runs without a budget. Turned on, the budget chips (and the budget sweep) come back.
-const facetTest = (k, x) => k === "budget" && !EX.budgetOn ? VAL.budget(x) === "none" : !facetOn(k) || EX.f[k].has(VAL[k](x));
+const facetTest = (k, x) => k !== "method" && isBase(x) ? true
+  : k === "budget" && !EX.budgetOn ? VAL.budget(x) === "none" : !facetOn(k) || EX.f[k].has(VAL[k](x));
 const passes = (x, skip) => FACETS.every(k => k === skip || facetTest(k, x)) && (skip === "read" || readOk(x));
-const budgetsAt = () => [...new Set(inLen().map(VAL.budget))].sort((a, b) => (a === "none") - (b === "none") || +a - +b);
+const budgetsAt = () => [...new Set(inLen().filter(x => !isBase(x)).map(VAL.budget))].sort((a, b) => (a === "none") - (b === "none") || +a - +b);
 function resetFilters() {
   const xs = inLen(), bs = budgetsAt(), b = !EX.budgetOn ? "none" : bs.includes("2048") ? "2048" : bs[0];
   const sky = xs.some(x => x.s.rlm === "skylight" && readOk(x));
@@ -671,16 +676,19 @@ function resetFilters() {
 }
 // Keep the chosen values some run has with the other choices; a choice left empty takes every value that has one.
 function settle() {
-  for (let i = 0; i < 3; i++) for (const k of EX.readOn ? [...FACETS, "read"] : FACETS) {
-    const have = new Set(inLen().filter(x => passes(x, k)).map(VAL[k]));
+  // The Method chips stay as clicked; the other rows follow the non-baseline runs of the chosen methods.
+  for (let i = 0; i < 3; i++) for (const k of (EX.readOn ? [...FACETS, "read"] : FACETS).filter(k => k !== "method")) {
+    const have = new Set(inLen().filter(x => !isBase(x) && passes(x, k)).map(VAL[k]));
+    if (!have.size) continue;  // only baselines chosen: keep this row as it is
     const keep = [...EX.f[k]].filter(v => have.has(v));
     EX.f[k] = new Set(keep.length ? keep : have);
   }
 }
 const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); if (!set.size) set.add(v); };
 function chips(k, items) {
-  return items.filter(([v]) => inLen().some(x => VAL[k](x) === v)).map(([v, text, tip]) => {
-    const ok = inLen().some(x => passes(x, k) && VAL[k](x) === v), on = EX.f[k].has(v);
+  const pool = k === "method" ? inLen() : inLen().filter(x => !isBase(x));  // a baseline has no order, factor or budget to pick
+  return items.filter(([v]) => pool.some(x => VAL[k](x) === v)).map(([v, text, tip]) => {
+    const ok = k === "method" || pool.some(x => passes(x, k) && VAL[k](x) === v), on = EX.f[k].has(v);
     return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${ok ? "" : " disabled"} title="${esc(ok ? tip : `${tip}: no finished run with the other choices`)}">${esc(text)}</button>`;
   }).join("");
 }
@@ -748,7 +756,9 @@ function renderExplorer(push = true) {
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on);
   });
+  const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
   $("#ex-sum").innerHTML = ss.map((x, i) => `<span class="pill"><i class="swatch" style="background:${COLORS[i]}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
+    none.map(([, t]) => `<span class="pill ex">${esc(t)}: no run with this ordering / compression / budget / read size</span>`).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
   $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (score)`;
   const svg = $("#ex-chart");
