@@ -506,6 +506,8 @@ function allRows() {
 // Hidden for now (Dec 11): the ordering runs A0 to A3 at 256 MB and 2 GB (ordering is compared without a budget).
 // They stay in their dated entries; they are left out of the explorer, the all-results table and Compare.
 const HIDDEN_RUNS = new Set(["A0_doc", "A1_graph", "A2_query", "A3_rootorder"].flatMap(a => ["256mb", "2gb"].map(b => `c128_abl_${a}_${b}`)));
+// Also hidden (Dec 11): A4, the root picking the read size from 10/25/50/100 chunks; A5 (any size) is the one kept.
+["arch", "256mb", "512mb", "1gb", "2gb"].forEach(b => HIDDEN_RUNS.add(`c128_abl_A4_rootN_${b}`));
 const ALL = allRows().filter(r => !HIDDEN_RUNS.has(r.run));
 let sortKey = "mean", sortDir = -1;
 function renderAll() {
@@ -667,13 +669,13 @@ const METHODS = [
   ["readall", "read-all (no RLM)", "Every part of the document is read, no root"]];
 const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s.rlm === "readall2" ? "readall" : x.s.rlm,
   budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor,
-  // Two read settings for now (Dec 11): the default cut, or the root picks the size (from a menu or any size). Runs with
-  // a minimum per read (25+/50+/100+ chunks) are left out of the explorer; they stay in their dated entries.
-  read: x => x.s.read === "own" ? "own" : (x.s.read === "menu" || x.s.read === "free") ? "root" : "other"};
+  // Two read settings for now (Dec 11): the default cut, or the root picks any size (as A5). Runs that picked from the
+  // 10/25/50/100 menu (as A4) or had a minimum per read are left out of the explorer; they stay in their dated entries.
+  read: x => x.s.read === "own" ? "own" : x.s.read === "free" ? "root" : "other"};
 const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" || x.s.read === "menu") ? "Root picks" : `${x.s.read} chunks per read`;
 // Run names say only "root picks the size"; which way it picked (a menu or any size) is added only when two runs
 // shown together would otherwise have the same name.
-const plainName = l => l.replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size");
+const plainName = l => l.replace(/\broot's own size\b/g, "default read size").replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size");
 let SAME_NAME = new Set();
 const FACETS = ["model", "method", "budget", "order", "factor", "read"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
