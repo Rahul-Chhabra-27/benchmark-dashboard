@@ -164,6 +164,7 @@ th .sw{margin-right:7px}
 .ochip:hover{background:#f0f4f7}
 .ochip.active{background:var(--navy);color:#fff}
 .rsep{display:inline-block;width:1px;height:22px;background:var(--line,#dde2e7);margin:0 6px;vertical-align:middle}
+.oview:disabled{opacity:.45;cursor:default}
 .rnote{color:var(--muted);font-size:13px;align-self:center;margin-left:4px}
 .ochip:disabled{opacity:.35;cursor:not-allowed}
 .ochip:focus-visible,.oview:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -622,7 +623,7 @@ const FACTORS = [
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
 const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)",
   readall: "read-all (no RLM)", readall2: "read-all 2 (no RLM)"};
-const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "root's own read size",
+const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "default read size", free: "root picks any read size",
   every: "every part, 8,000 characters at a time",
   menu: `root picks ${(s.read_sizes || []).join("/")} chunks per read`}[s.read] || `${s.read} chunks per read`);
 function otherText(s) {
@@ -639,20 +640,23 @@ const FACETS = ["budget", "order", "factor"];
 // read rule can be picked (the root picks from a menu of sizes, or reads of at least N chunks).
 const NOT_PICKED = new Set(["own", "whole", "library", "every"]);
 const readItems = () => [...new Set(inLen().map(VAL.read))].sort((a, b) => readRank(a) - readRank(b)).map(v => {
-  if (v === "own") return [v, "Default (root does not pick)", "No read-size rule: the root is not asked how many chunks to read"];
+  if (v === "own") return [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget, or 8,192 tokens without one"];
+  if (v === "free") return [v, "Root picks any size", "No menu and no cut: the root makes each read any size (offloaded past the budget)"];
   if (v.startsWith("menu:")) return [v, `Root picks ${v.slice(5)} chunks`, `The root picks how many chunks each read carries: ${v.slice(5).replaceAll("/", ", ")}`];
   if (v.endsWith("+")) return [v, `${v} chunks per read`, `Every read carries at least ${v.slice(0, -1)} chunks`];
   return [v, {every: "Every part", whole: "Whole document", library: "Library's own reads"}[v] || v, "No RLM read choice"];
 });
-const readRank = v => v === "own" ? 0 : v.startsWith("menu:") ? 1 : v.endsWith("+") ? 1 + parseInt(v) : 1000;
+const readRank = v => v === "own" ? 0 : v.startsWith("menu:") ? 1 : v === "free" ? 2 : v.endsWith("+") ? 2 + parseInt(v) : 1000;
 const readOk = x => EX.readOn ? EX.f.read.has(VAL.read(x)) : NOT_PICKED.has(x.s.read);
-const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), readOn: false};
+const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), readOn: false, budgetOn: false};
 const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
 const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
-const passes = (x, skip) => FACETS.every(k => k === skip || !facetOn(k) || EX.f[k].has(VAL[k](x))) && (skip === "read" || readOk(x));
+// Memory budget is off by default: only runs without a budget. Turned on, the budget chips (and the budget sweep) come back.
+const facetTest = (k, x) => k === "budget" && !EX.budgetOn ? VAL.budget(x) === "none" : !facetOn(k) || EX.f[k].has(VAL[k](x));
+const passes = (x, skip) => FACETS.every(k => k === skip || facetTest(k, x)) && (skip === "read" || readOk(x));
 const budgetsAt = () => [...new Set(inLen().map(VAL.budget))].sort((a, b) => (a === "none") - (b === "none") || +a - +b);
 function resetFilters() {
-  const xs = inLen(), bs = budgetsAt(), b = bs.includes("2048") ? "2048" : bs[0];
+  const xs = inLen(), bs = budgetsAt(), b = !EX.budgetOn ? "none" : bs.includes("2048") ? "2048" : bs[0];
   EX.f = {budget: new Set([b]), order: new Set(xs.some(x => bkey(x.s) === b && x.s.order === "root" && readOk(x)) ? ["root"] : xs.map(VAL.order)),
           factor: new Set(xs.map(VAL.factor)), read: new Set(xs.map(VAL.read))};
 }
@@ -676,8 +680,10 @@ function renderControls() {
   $("#ex-ctl").innerHTML =
     `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
       `<option value="${l}"${l === EX.len ? " selected" : ""}>LOFT ${l.toUpperCase()}</option>`).join("")}</select></div>` +
-    `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">${chips("budget",
-      budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (vanilla and the official RLM have none)" : `A ${bTxt(b)} KV memory budget`]))}</div></div>` +
+    `<div><span class="olabel">KV memory budget ${!EX.budgetOn ? "" : EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">` +
+      `<button type="button" class="ochip${EX.budgetOn ? " active" : ""}" id="ex-budget" aria-pressed="${EX.budgetOn}" title="Off: only runs without a memory budget. On: pick the budgets to show.">${EX.budgetOn ? "On" : "Off"}</button>` +
+      (EX.budgetOn ? `<span class="rsep"></span>${chips("budget",
+      budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (vanilla and the official RLM have none)" : `A ${bTxt(b)} KV memory budget`]))}` : `<span class="rnote">off: no budget only</span>`) + `</div></div>` +
     `<div class="task-filter"><span class="olabel">Ordering (multi-select)</span><div class="ochips">${chips("order", ORDERS)}</div></div>` +
     `<div class="task-filter"><span class="olabel">Compression factor (multi-select)</span><div class="ochips">${chips("factor", FACTORS)}</div></div>` +
     `<div class="task-filter"><span class="olabel">Read size: root picks the number of chunks</span><div class="ochips">` +
@@ -720,7 +726,7 @@ function tableHTML(ms) {
     `<th scope="row">${i < COLORS.length ? `<i class="swatch" style="background:${COLORS[i]}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc((readItems().find(i => i[0] === VAL.read(x)) || [, x.s.read])[1])}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
-  return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection.</td></tr>`}</tbody>`;
+  return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection.${EX.budgetOn && EX.readOn ? "" : " Some runs are hidden while the memory budget or the read size switch is off."}</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
   settle();
@@ -728,6 +734,7 @@ function renderExplorer(push = true) {
   const sweep = EX.view === "sweep", ms = selected(), ss = ms.slice(0, COLORS.length);
   document.querySelectorAll("#settings .oview[data-view]").forEach(b => {
     const on = b.dataset.view === EX.view;
+    if (b.dataset.view === "sweep") { b.disabled = !EX.budgetOn; b.title = EX.budgetOn ? "" : "Turn the memory budget on to sweep it"; }
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on);
   });
@@ -744,7 +751,7 @@ function renderExplorer(push = true) {
   $("#ex-legend").innerHTML = ss.map((x, i) => `<span><i class="swatch" style="background:${COLORS[i]}"></i>${esc(seriesName(x))}</span>`).join("");
   $("#ex-go").textContent = ms.length > 1 ? `Compare the top ${Math.min(4, ms.length)} →` : "Open it in Compare →";
   $("#ex-tbl").innerHTML = tableHTML(ms);
-  if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...FACETS.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(","),
+  if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...FACETS.map(k => k === "budget" && !EX.budgetOn ? "none" : [...EX.f[k]].join(",")), [...EX.tasks].join(","),
     EX.readOn ? [...EX.f.read].join(",") : ""]
     .map(encodeURIComponent).join("/"));
 }
@@ -761,7 +768,14 @@ $("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer
   <div class="tw"><table class="otable" id="ex-tbl"></table></div>`;
 $("#settings").addEventListener("click", e => {
   const v = e.target.closest(".oview[data-view]");
-  if (v) { EX.view = v.dataset.view; renderExplorer(); return; }
+  if (v) { if (v.disabled) return; EX.view = v.dataset.view; renderExplorer(); return; }
+  if (e.target.closest("#ex-budget")) {
+    EX.budgetOn = !EX.budgetOn;
+    if (!EX.budgetOn && EX.view === "sweep") EX.view = "task";
+    EX.f.budget = new Set(["none"]);
+    renderExplorer();
+    return;
+  }
   if (e.target.closest("#ex-read")) { EX.readOn = !EX.readOn; EX.f.read = new Set(inLen().map(VAL.read)); renderExplorer(); return; }
   const c = e.target.closest(".ochip");
   if (c) {
@@ -788,6 +802,7 @@ if (setHash != null) {
   if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; resetFilters(); }
   if (view === "sweep" || view === "task") EX.view = view;
   FACETS.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
+  if ([...EX.f.budget].some(b => b !== "none") || view === "sweep") EX.budgetOn = true;  // a link that picks a budget
   if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
   if (rest[4]) { EX.readOn = true; EX.f.read = new Set(rest[4].split(",")); }
 }

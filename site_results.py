@@ -77,8 +77,10 @@ def setting_from_config(c: dict) -> dict:
         s["read"], s["read_sizes"] = "menu", list(loop["read_sizes"])
     elif loop.get("min_read_chunks"):
         s["read"] = f"{loop['min_read_chunks']}+"
+    elif (comp.get("offload") and not no_budget) or (no_budget and (loop.get("read_tokens") or 8192) > 8192):
+        s["read"] = "free"  # the root may make a read any size: offloaded past the budget, or a raised cap (A5)
     else:
-        s["read"] = "own"
+        s["read"] = "own"  # every read cut at a fixed size: the budget, or 8,192 tokens without one
     s["steps"] = None if rlm in ("vanilla", "readall", "readall2") else loop.get("max_steps")
     if no_budget and rlm not in ("vanilla", "official"):
         s["read_limit"] = loop.get("read_tokens")
@@ -100,6 +102,8 @@ def label(s: dict) -> str:
             parts.append("read sizes " + "/".join(str(x) for x in s.get("read_sizes", [])))
         elif s["read"].endswith("+"):
             parts.append(f"reads of {s['read']} chunks")
+        elif s["read"] == "free":
+            parts.append("root picks any read size")
     if s["budget_applies"]:
         parts.append(_budget(s["budget_mb"]))
     return ", ".join(p for p in parts if p)
