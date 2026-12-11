@@ -218,6 +218,25 @@ const D = DATA, T = D.tasks;
 const HIDDEN_ENTRIES = new Set(["read-all"]);
 D.entries = D.entries.filter(e => !HIDDEN_ENTRIES.has(e.id));
 D.headline = D.headline.filter(h => !HIDDEN_ENTRIES.has(h.entry));
+// Hidden for now (Dec 11): the ordering results A0 to A3 at 256 MB and 2 GB (ordering is compared without a budget).
+// Their rows are left out of the two dated entries that hold them; the arms' definitions stay. Empty to show them again.
+const HIDE_ORDER_ROWS = new Set(["stage1", "budget-256mb"]), ORDER_ROW = /^A[0-3] /;
+for (const e of D.entries) if (HIDE_ORDER_ROWS.has(e.id)) {
+  if (e.id === "stage1") e.takeaway = "Compression is what costs accuracy (5 to 11 points), and reads filled to 100 chunks score 43.8%.";
+  for (const b of e.blocks) {
+    if (b.type === "table" && b.title !== "Arms") {
+      const keep = b.rows.map((r, i) => i).filter(i => !ORDER_ROW.test(String(b.rows[i][0])));
+      if (b.runs) b.runs = keep.map(i => b.runs[i]);
+      b.rows = keep.map(i => b.rows[i]);
+      if (b.title === "A0 to A4") b.title = "A4 at each budget";
+    } else if (b.type === "hbars") b.sections.forEach(sec => { sec.rows = sec.rows.filter(r => !ORDER_ROW.test(r.label)); });
+    else if (b.type === "grouped") {
+      const keep = b.groups.map((g, i) => i).filter(i => !ORDER_ROW.test(b.groups[i]));
+      b.groups = keep.map(i => b.groups[i]);
+      b.series.forEach(se => { se.values = keep.map(i => se.values[i]); });
+    } else if (b.type === "bullets") b.items = b.items.filter(t => !t.startsWith("**No order wins every task.**"));
+  }
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
