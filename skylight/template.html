@@ -214,6 +214,10 @@ th .sw{margin-right:7px}
 <script>
 (() => {
 const D = DATA, T = D.tasks;
+// Hidden for now (Dec 11): the read-all entry and its runs, everywhere on the page. Empty this set to show them again.
+const HIDDEN_ENTRIES = new Set(["read-all"]);
+D.entries = D.entries.filter(e => !HIDDEN_ENTRIES.has(e.id));
+D.headline = D.headline.filter(h => !HIDDEN_ENTRIES.has(h.entry));
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
