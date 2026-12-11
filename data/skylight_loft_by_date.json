@@ -3985,12 +3985,12 @@
    "end": "2026-12-11",
    "kind": "results",
    "title": "What the root chose",
-   "finished": "Dec 11, from the saved answers of 43 runs (Nov 30 – Dec 7); no new runs",
-   "where": "fox",
-   "takeaway": "Query order for 37% of reads, graph order for 10%; ×8 or ×1 and almost never ×2 or ×4; 94% of compressed reads would have fit uncompressed.",
+   "finished": "Dec 11, from the saved answers of 47 runs (Nov 30 – Dec 7); no new runs",
+   "where": "fox and Prajna",
+   "takeaway": "Query order for 36% of reads, graph order for 11%; ×8 or ×1 and almost never ×2 or ×4; 94% of compressed reads would have fit uncompressed.",
    "setup": [
     "Qwen3.5-4B",
-    "43 runs"
+    "47 runs"
    ],
    "blocks": [
     {
@@ -4390,6 +4390,789 @@
        },
        "src": "Stage 2: bigger reads",
        "mean": 35.3
+      },
+      {
+       "id": "c128_abl_A3_rootorder_arch_n100",
+       "label": "A3: root picks the order, default read, reads of 100+ chunks · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          57,
+          17,
+          30,
+          70
+         ],
+         "hotpotqa": [
+          34,
+          7,
+          18,
+          46
+         ],
+         "musique": [
+          34,
+          23,
+          17,
+          64
+         ],
+         "qampari": [
+          21,
+          2,
+          2,
+          15
+         ],
+         "quest": [
+          13,
+          2,
+          4,
+          20
+         ],
+         "all": [
+          159,
+          51,
+          71,
+          215
+         ]
+        },
+        "factor": {
+         "nq": [
+          174,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          105,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          138,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          40,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          39,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          496,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          2,
+          1,
+          4,
+          8,
+          9,
+          80,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          2,
+          2,
+          1,
+          54,
+          0
+         ],
+         "musique": [
+          5,
+          5,
+          3,
+          9,
+          9,
+          43,
+          0
+         ],
+         "qampari": [
+          0,
+          4,
+          0,
+          0,
+          2,
+          19,
+          0
+         ],
+         "quest": [
+          0,
+          1,
+          1,
+          0,
+          0,
+          17,
+          0
+         ],
+         "all": [
+          7,
+          11,
+          10,
+          19,
+          21,
+          213,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          5,
+          13,
+          22,
+          3,
+          12
+         ],
+         "hotpotqa": [
+          8,
+          23,
+          17,
+          3,
+          4
+         ],
+         "musique": [
+          12,
+          26,
+          7,
+          1,
+          9
+         ],
+         "qampari": [
+          24,
+          28,
+          1,
+          0,
+          2
+         ],
+         "quest": [
+          23,
+          28,
+          3,
+          0,
+          1
+         ],
+         "all": [
+          72,
+          118,
+          50,
+          7,
+          28
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "root",
+        "factor": "x1",
+        "read": "100+"
+       },
+       "src": "Stage 2: bigger reads",
+       "mean": 41.9
+      },
+      {
+       "id": "c128_abl_A3_rootorder_arch_n25",
+       "label": "A3: root picks the order, default read, reads of 25+ chunks · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          52,
+          16,
+          57,
+          78
+         ],
+         "hotpotqa": [
+          55,
+          7,
+          18,
+          35
+         ],
+         "musique": [
+          37,
+          27,
+          29,
+          38
+         ],
+         "qampari": [
+          20,
+          3,
+          11,
+          16
+         ],
+         "quest": [
+          23,
+          43,
+          19,
+          21
+         ],
+         "all": [
+          187,
+          96,
+          134,
+          188
+         ]
+        },
+        "factor": {
+         "nq": [
+          203,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          115,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          131,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          50,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          106,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          605,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          2,
+          12,
+          108,
+          3,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          9,
+          71,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          86,
+          4,
+          3,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          32,
+          2,
+          0,
+          0
+         ],
+         "quest": [
+          2,
+          1,
+          2,
+          68,
+          9,
+          3,
+          0
+         ],
+         "all": [
+          2,
+          3,
+          23,
+          365,
+          18,
+          6,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          5,
+          16,
+          16,
+          5,
+          13
+         ],
+         "hotpotqa": [
+          11,
+          22,
+          14,
+          2,
+          6
+         ],
+         "musique": [
+          11,
+          22,
+          6,
+          5,
+          11
+         ],
+         "qampari": [
+          21,
+          29,
+          2,
+          1,
+          2
+         ],
+         "quest": [
+          18,
+          25,
+          5,
+          0,
+          7
+         ],
+         "all": [
+          66,
+          114,
+          43,
+          13,
+          39
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "root",
+        "factor": "x1",
+        "read": "25+"
+       },
+       "src": "Stage 2: bigger reads",
+       "mean": 42.0
+      },
+      {
+       "id": "c128_abl_A3_rootorder_arch_n50",
+       "label": "A3: root picks the order, default read, reads of 50+ chunks · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          53,
+          14,
+          25,
+          45
+         ],
+         "hotpotqa": [
+          35,
+          8,
+          20,
+          53
+         ],
+         "musique": [
+          42,
+          39,
+          14,
+          32
+         ],
+         "qampari": [
+          22,
+          9,
+          6,
+          14
+         ],
+         "quest": [
+          26,
+          12,
+          12,
+          30
+         ],
+         "all": [
+          178,
+          82,
+          77,
+          174
+         ]
+        },
+        "factor": {
+         "nq": [
+          137,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          116,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          127,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          51,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          80,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          511,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          0,
+          0,
+          92,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          1,
+          62,
+          0,
+          0
+         ],
+         "musique": [
+          3,
+          0,
+          8,
+          2,
+          71,
+          11,
+          0
+         ],
+         "qampari": [
+          0,
+          1,
+          2,
+          0,
+          34,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          1,
+          5,
+          41,
+          3,
+          0
+         ],
+         "all": [
+          3,
+          1,
+          11,
+          8,
+          300,
+          14,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          16,
+          21,
+          6,
+          6
+         ],
+         "hotpotqa": [
+          11,
+          19,
+          15,
+          4,
+          6
+         ],
+         "musique": [
+          10,
+          23,
+          9,
+          4,
+          9
+         ],
+         "qampari": [
+          22,
+          26,
+          2,
+          3,
+          2
+         ],
+         "quest": [
+          17,
+          26,
+          5,
+          3,
+          4
+         ],
+         "all": [
+          66,
+          110,
+          52,
+          20,
+          27
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "root",
+        "factor": "x1",
+        "read": "50+"
+       },
+       "src": "Stage 2: bigger reads",
+       "mean": 41.2
+      },
+      {
+       "id": "c128_abl_A5_rootfree_arch",
+       "label": "A5: root picks the order and the size · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          54,
+          9,
+          37,
+          59
+         ],
+         "hotpotqa": [
+          34,
+          7,
+          22,
+          44
+         ],
+         "musique": [
+          31,
+          39,
+          17,
+          29
+         ],
+         "qampari": [
+          23,
+          3,
+          9,
+          18
+         ],
+         "quest": [
+          16,
+          20,
+          14,
+          20
+         ],
+         "all": [
+          158,
+          78,
+          99,
+          170
+         ]
+        },
+        "factor": {
+         "nq": [
+          159,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          107,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          116,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          53,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          70,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          505,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          10,
+          25,
+          47,
+          10,
+          8,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          7,
+          19,
+          35,
+          2,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          4,
+          11,
+          44,
+          10,
+          8,
+          10,
+          0
+         ],
+         "qampari": [
+          13,
+          9,
+          7,
+          4,
+          2,
+          0,
+          0
+         ],
+         "quest": [
+          4,
+          10,
+          17,
+          15,
+          3,
+          1,
+          0
+         ],
+         "all": [
+          38,
+          74,
+          150,
+          41,
+          21,
+          11,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          15,
+          19,
+          8,
+          7
+         ],
+         "hotpotqa": [
+          12,
+          19,
+          12,
+          8,
+          4
+         ],
+         "musique": [
+          10,
+          26,
+          8,
+          2,
+          9
+         ],
+         "qampari": [
+          23,
+          21,
+          6,
+          4,
+          1
+         ],
+         "quest": [
+          26,
+          19,
+          1,
+          4,
+          5
+         ],
+         "all": [
+          77,
+          100,
+          46,
+          26,
+          26
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "root",
+        "factor": "x1",
+        "read": "free"
+       },
+       "src": "Stage 2: bigger reads",
+       "mean": 39.2
       },
       {
        "id": "c128_cmp_need_256mb",
@@ -12565,7 +13348,7 @@
      "type": "notes",
      "items": [
       "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
-      "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB. Not here yet: c128_abl_A5_rootfree_arch, c128_abl_A3_rootorder_arch_n25, c128_abl_A3_rootorder_arch_n50, c128_abl_A3_rootorder_arch_n100 (on Prajna)."
+      "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB."
      ]
     }
    ]

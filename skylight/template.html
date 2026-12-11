@@ -115,15 +115,21 @@ svg text{font-family:inherit}
 .tabs button:hover{background:#eceff2}
 .tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
 .tabs button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
-.anbars{display:grid;grid-template-columns:minmax(160px,340px) minmax(160px,1fr) 104px;gap:7px 12px;align-items:center}
-.anbars .sl{font-size:13px;line-height:1.25;display:flex;align-items:center;gap:7px}
+.anbars{display:grid;grid-template-columns:minmax(220px,420px) minmax(160px,1fr) 130px;gap:12px 14px;align-items:center}
+.anbars .sl{font-size:13px;line-height:1.3;display:flex;align-items:flex-start;gap:8px}
+.anbars .sl .swatch{margin-top:3px}
+.ann{display:flex;flex-direction:column;gap:2px}
+.ann b{font-weight:650}
+.ann span{font-size:11.5px;color:var(--muted)}
+.anpies figcaption .ann{align-items:center}
+.anpies figcaption em{font-style:normal;font-size:12px;color:var(--muted)}
 .anbars .sb{display:flex;gap:2px;height:22px}
 .anbars .sg{height:100%;display:flex;align-items:center;justify-content:center;min-width:0;font-size:11.5px;font-weight:650}
 .anbars .sg:first-child{border-radius:4px 0 0 4px}.anbars .sg:last-child{border-radius:0 4px 4px 0}.anbars .sg:only-child{border-radius:4px}
 .anbars .sg:hover,.anbars .sg:focus{opacity:.8}
-.anbars .sn,.anpies figcaption span{font-size:12px;color:var(--muted)}
+.anbars .sn{font-size:12px;color:var(--muted)}
 .anna{font-size:12.5px;color:var(--muted)}
-.anpies{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.anpies{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .anpies figure{margin:0;text-align:center}
 .anpies figcaption{font-size:12.5px;line-height:1.3;margin-bottom:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .anpies .pie-s{width:150px;height:150px}
@@ -955,22 +961,27 @@ function anSplit(x, what) {
   const parts = tasks.reduce((acc, t) => acc.map((v, i) => v + (a.d[what][t] || [])[i] || 0), Array(n).fill(0));
   return {parts, how: fixed === "smallest" ? "only when needed" : "root picks"};
 }
+const anName = x => `<span class="ann"><b>${esc(plainName(x.r.label))}</b><span>${esc([
+  `Ordering: ${OL[x.s.order] ? OL[x.s.order][1] : x.s.order}`, `Compression: ${FL[x.s.factor] ? FL[x.s.factor][1] : x.s.factor}`,
+  `Read size: ${readDetail(x)}`, bTxt(bkey(x.s)), `mean ${f1(meanOf(x))}%`].join(" · "))}</span></span>`;
+const anMissing = x => D.runs[x.r.run] && D.runs[x.r.run].where === "prajna" ? "not counted yet: this run is on Prajna" : "not counted yet";
+const AN_HOW = {"fixed": "set by the run", "root picks": "picked by the root", "only when needed": "only when a read does not fit"};
 function anBars(rows, leg) {
   return `<div class="anbars">` + rows.map(({x, sp}) => {
     const tot = sp ? sp.parts.reduce((a, v) => a + v, 0) : 0;
-    const bar = !tot ? `<div class="anna">${sp ? "no reads" : "not counted"}</div>` : `<div class="sb">${sp.parts.map((v, i) => {
+    const bar = !tot ? `<div class="anna">${sp ? "no reads" : anMissing(x)}</div>` : `<div class="sb">${sp.parts.map((v, i) => {
       const w = 100 * v / tot, [, nm, c] = leg[i];
       return w > 0 ? `<div class="sg" tabindex="0" style="width:${w}%;background:${cc(c)};color:${DARK_TEXT.has(c) ? "#1c2430" : "#fff"}" data-tip="${esc(`${seriesName(x)} · ${nm}: ${pc(w)}`)}">${w >= 8 ? pc(w) : ""}</div>` : "";
     }).join("")}</div>`;
-    return `<div class="sl"><i class="swatch" style="background:${colourOf(x)}"></i>${esc(seriesName(x))}</div>${bar}<div class="sn">${sp ? sp.how : ""}</div>`;
+    return `<div class="sl"><i class="swatch" style="background:${colourOf(x)}"></i>${anName(x)}</div>${bar}<div class="sn">${sp ? AN_HOW[sp.how] : ""}</div>`;
   }).join("") + `</div>`;
 }
 function anPies(rows, leg) {
   const dist = {labels: leg.map(l => l[1]), colors: leg.map(l => l[2])};
   return `<div class="anpies">` + rows.map(({x, sp}) => {
     const tot = sp ? sp.parts.reduce((a, v) => a + v, 0) : 0;
-    const pie = tot ? chPie(dist, sp.parts.map(v => 100 * v / tot), true) : `<div class="anna">${sp ? "no reads" : "not counted"}</div>`;
-    return `<figure><figcaption><i class="swatch" style="background:${colourOf(x)}"></i>${esc(seriesName(x))}<span>${sp ? sp.how : ""}</span></figcaption>${pie}</figure>`;
+    const pie = tot ? chPie(dist, sp.parts.map(v => 100 * v / tot), true) : `<div class="anna">${sp ? "no reads" : anMissing(x)}</div>`;
+    return `<figure><figcaption><i class="swatch" style="background:${colourOf(x)}"></i>${anName(x)}<em>${sp ? AN_HOW[sp.how] : ""}</em></figcaption>${pie}</figure>`;
   }).join("") + `</div>`;
 }
 function renderAnalysis() {
