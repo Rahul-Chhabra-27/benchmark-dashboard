@@ -19,16 +19,17 @@ Dec 10.
 
 ### Pushing a result (collaborators)
 
-Anyone with push access can put a finished run on the page: make its file with `tools/make_result.py`, put it in
-`results/<campaign>/<run>.json` and push to `main`. The page shows it about a minute later, in its campaign's dated
-entry, the Results explorer and the Compare tool. Step by step, with what is checked:
-[`results/README.md`](results/README.md). **The site is public.**
+Copy a finished run folder (as `make run` wrote it) into `results/` and push to `main`; the page shows it about a
+minute later. See [`results/README.md`](results/README.md). **The site is public.**
 
-On every push, `.github/workflows/site.yml` checks every file in `results/` (`site_results.py`: the page's 55
-questions per task, scores from 0 to 1, each task's average equal to the run's `metrics.json`, known settings, a new
-run id), rebuilds the page and publishes the site (GitHub Pages, source: GitHub Actions). If a check fails, nothing
-is published and the live site stays as it was; the run in the **Actions** tab names the file and the problem. A pull
-request is only checked. `python3 -m unittest test_results.py` tests the checks.
+Everything else is automatic. On every push, `.github/workflows/site.yml` runs `build_skylight.py`, which calls
+`site_results.py`: it scores every question of every pushed run with the LOFT scorer built into this repo
+(`scoring/`, copied unchanged from agentic-longcontext) and checks each task against the run's `metrics.json`, reads
+the setting from `config.yaml`, names the run from it, takes who pushed it and when from git, and adds a dated entry
+(one per campaign folder, or per day). Then it publishes the site (GitHub Pages, source: GitHub Actions). A run that
+fails a check is left off, the rest still go on, and the workflow fails so GitHub emails the pusher with the reason.
+`results/.gitignore` commits only `config.yaml`, `metrics.json` and `checkpoint.jsonl` of each task.
+Tests: `python3 -m unittest test_results.py` (needs `pip install -r requirements.txt`).
 
 **Results explorer** (top of the page) is laid out like the main page: pick the benchmark (LOFT 128K, 32K or 1M), then
 KV memory budgets, orderings (no ordering, graph, query, root picks), compression factors (×1, root picks ×1–×8,

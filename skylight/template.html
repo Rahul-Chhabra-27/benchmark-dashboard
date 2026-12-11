@@ -513,7 +513,7 @@ let sel = ["c128_abl_A3_rootorder_arch", "c128_abl_A3_rootorder_arch_n25"];
 const signed = x => { const v = x.toFixed(1); return v.startsWith("-") ? "−" + v.slice(1) : "+" + v; };
 const lab = r => r.label + (r.len === "32k" ? " (LOFT-32k)" : "");
 const runName = r => `${lab(r)} (${drange(r.e.start, r.e.end)}, ${r.e.short})`;
-const where = r => { const w = D.runs[r.run]; return w.where === "prajna" ? `Prajna, ${w.gpu}` : "fox"; };
+const where = r => { const w = D.runs[r.run]; return w.where === "prajna" ? `Prajna, ${w.gpu}` : w.where; };
 function options(cur) {
   return `<option value=""${cur ? "" : " selected"}>Choose a run…</option>` + NEWEST.map(e => {
     const rs = PICK.filter(r => r.e === e);

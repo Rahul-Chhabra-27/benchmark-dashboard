@@ -1,7 +1,7 @@
-# Check every pushed result, rebuild the Skylight page and publish the site.
-# On a push to main the site goes live about a minute later. A pull request is only checked.
-# If a check fails, nothing is published and the live site stays as it was.
-name: Check results and publish the site
+# On every push to main: score every pushed run folder in results/, rebuild the Skylight page and publish the site
+# (about a minute). A run that fails a check is left off the page, the rest still go on, and this workflow then
+# fails so GitHub emails whoever pushed with the reason. A pull request is only checked.
+name: Score pushed runs and publish the site
 
 on:
   push:
@@ -18,13 +18,26 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      problems: ${{ steps.build.outputs.problems }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # who pushed each run, and when, comes from git
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Check pushed results and build the Skylight page
-        run: python3 build_skylight.py
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Score pushed runs and build the Skylight page
+        id: build
+        run: |
+          python3 build_skylight.py --keep-going --problems problems.txt
+          if [ -s problems.txt ]; then
+            { echo "problems<<EOF"; cat problems.txt; echo "EOF"; } >> "$GITHUB_OUTPUT"
+            { echo "### Runs left off the page"; cat problems.txt; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -f problems.txt
       - name: Tests
         run: python3 -m unittest test_structured_data.py test_results.py
       - name: Package the site
@@ -50,3 +63,16 @@ jobs:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+
+  problems:
+    needs: build
+    if: needs.build.outputs.problems != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Runs left off the page
+        env:
+          PROBLEMS: ${{ needs.build.outputs.problems }}
+        run: |
+          echo "These pushed runs could not go on the page (the rest were published):"
+          echo "$PROBLEMS"
+          exit 1

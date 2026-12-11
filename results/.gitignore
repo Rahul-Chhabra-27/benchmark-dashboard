@@ -1,0 +1,10 @@
+# Of a run folder only these files are needed, so only these are committed; transcripts, steps.jsonl and the rest
+# stay on your machine even after `git add results`.
+**/*
+!**/
+!**/config.yaml
+!**/metrics.json
+!**/checkpoint.jsonl
+!**/about.json
+!README.md
+!.gitignore

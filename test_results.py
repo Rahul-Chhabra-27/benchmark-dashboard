@@ -1,33 +1,60 @@
-"""Checks of pushed results (site_results.py): good files go on the page, bad ones stop the build."""
+"""Pushed run folders (site_results.py): a good run goes on the page; a bad one is left off with the reason."""
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
+import pandas as pd
+import yaml
+
 import build_skylight
-from site_results import TASKS, ResultError, merge
+from scoring import score_frame
+from site_results import TASKS, ResultError, label, merge
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data" / "skylight_loft_by_date.json").read_text())
+CONFIG = {"name": "t", "rlm": "skylight",
+          "data": {"tasks": ["nq"], "dataset": "loft", "limit": 55, "loft_length": "128k"},
+          "models": {"root": "Qwen/Qwen3.5-4B"},
+          "loop": {"max_steps": 30, "read_sizes": [10, 25, 50, 100], "factor_rule": "root", "read_factor": 1,
+                   "read_tokens": 8192, "min_read_chunks": 0},
+          "ordering": ["bm25-graph", "bm25-query", "document"], "order_choice": "root",
+          "compression": {"factors": [2], "budget_mb": 256, "offload": False},
+          "cost": {"show_root": False}}
 
 
 def fresh():
     return json.loads(json.dumps(DATA))
 
 
-def run_file(run="t_run", length="128k", scores=None):
-    qids = DATA["qids"][length]
-    scores = scores or {t: {str(q): (1.0 if i % 3 == 0 else 0.0) for i, q in enumerate(qids[t])} for t in TASKS}
-    metrics = {t: sum(v for v in s.values() if v is not None) / sum(v is not None for v in s.values())
-               for t, s in scores.items()}
-    return {"run": run, "label": "Test run", "date": "2026-12-11", "by": "Tester", "where": "fox", "gpu": "RTX A6000",
-            "model": "Qwen3.5-4B",
-            "setting": {"rlm": "skylight", "len": length, "budget_mb": 256, "budget_applies": True, "order": "root",
-                        "factor": "x1", "read": "menu", "read_sizes": [10], "steps": 30, "cost_shown": False},
-            "metrics": metrics, "scores": scores}
+def write_run(folder: Path, config=CONFIG, skip_metrics_for=None, bad_metric=False, drop_question=None, error_q=None):
+    """A finished run folder as `make run` writes it: every third question right."""
+    for t in TASKS:
+        d = folder / f"{t}_128k"
+        d.mkdir(parents=True)
+        cfg = json.loads(json.dumps(config))
+        cfg["data"]["tasks"] = [t]
+        (d / "config.yaml").write_text(yaml.safe_dump(cfg))
+        rows = []
+        for i, q in enumerate(DATA["qids"]["128k"][t]):
+            if q == drop_question:
+                continue
+            gold = [f"answer {t} {q}"]
+            pred = str(gold) if i % 3 == 0 else "['something else']"
+            rows.append({"id": f"loft:{t}_128k:{q}", "task": f"{t}_128k", "answers": gold, "pred": pred,
+                         "answer_prefix": "Final Answer: ",
+                         "error": "timeout" if (t, q) == error_q else None})
+        (d / "checkpoint.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        scored = pd.DataFrame([r for r in rows if r["error"] is None]).rename(columns={"pred": "predicted_answer"})
+        m = dict(score_frame(scored))
+        if bad_metric and t == "nq":
+            m["subspan_em"] += 0.05
+        if t != skip_metrics_for:
+            (d / "metrics.json").write_text(json.dumps(m))
 
 
-class PushedResults(unittest.TestCase):
+class PushedRuns(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
@@ -35,95 +62,96 @@ class PushedResults(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def put(self, rel, obj):
-        p = self.dir / rel
-        p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(obj if isinstance(obj, str) else json.dumps(obj))
+    def problems(self):
+        out = []
+        merge(fresh(), self.dir, out)
+        return out
 
-    def fails(self, msg):
-        with self.assertRaises(ResultError) as e:
-            merge(fresh(), self.dir)
-        self.assertIn(msg, str(e.exception))
-
-    def test_a_good_run_goes_on_the_page(self):
-        self.put("my-campaign/t_run.json", run_file())
-        self.put("my-campaign/about.json", {"title": "My campaign", "findings": ["**Bold.** A finding."]})
+    def test_a_run_folder_goes_on_the_page(self):
+        write_run(self.dir / "my_run")
         data = fresh()
         added = merge(data, self.dir)
         self.assertEqual(len(added), 1)
         e = data["entries"][-1]
-        self.assertEqual((e["id"], e["title"], e["start"]), ("pushed-my-campaign", "My campaign", "2026-12-11"))
+        self.assertTrue(e["id"].startswith("pushed-on-"))
         table = [b for b in e["blocks"] if b["type"] == "table"][0]
-        self.assertEqual(table["runs"], ["t_run"])
-        self.assertEqual(len(table["rows"][0]), 7)
-        self.assertEqual(data["runs"]["t_run"]["perq"]["nq"][0], 1.0)
-        self.assertEqual([len(v) for v in data["runs"]["t_run"]["perq"].values()], [55] * 5)
-        self.assertEqual(data["updated"], "2026-12-11")
+        self.assertEqual(table["runs"], ["my_run"])
+        self.assertEqual(table["rows"][0][0], "Skylight RLM, root picks the order, every read at x2, "
+                                              "read sizes 10/25/50/100, 256 MB")
+        run = data["runs"]["my_run"]
+        self.assertEqual(run["setting"]["factor"], "x2")
+        self.assertEqual(run["perq"]["nq"][:4], [1.0, 0.0, 0.0, 1.0])
+        self.assertEqual(table["rows"][0][1], round(100 * 19 / 55, 1))
         build_skylight.validate(data)
 
-    def test_the_page_builds_with_a_pushed_run(self):
-        self.put("my-campaign/t_run.json", run_file())
-        html = build_skylight.render(self.dir, quiet=True)
-        self.assertIn("pushed-my-campaign", html)
-
-    def test_an_unanswered_question_is_noted(self):
-        r = run_file()
-        q = next(iter(r["scores"]["musique"]))
-        r["scores"]["musique"][q] = None
-        r["metrics"] = run_file(scores=r["scores"])["metrics"]
-        self.put("c/t_run.json", r)
+    def test_a_campaign_folder_with_about(self):
+        write_run(self.dir / "fixed-factors" / "run_a")
+        (self.dir / "fixed-factors" / "about.json").write_text(json.dumps({"title": "Fixed factors", "findings": ["x"]}))
         data = fresh()
         merge(data, self.dir)
-        self.assertEqual(data["runs"]["t_run"]["note"], "musique: 54 of 55 answered")
+        e = data["entries"][-1]
+        self.assertEqual((e["id"], e["title"]), ("pushed-fixed-factors", "Fixed factors"))
+        self.assertIn("bullets", [b["type"] for b in e["blocks"]])
+
+    def test_the_page_builds_with_a_pushed_run(self):
+        write_run(self.dir / "my_run")
+        self.assertIn("my_run", build_skylight.render(self.dir, quiet=True))
+
+    def test_who_and_when_come_from_git(self):
+        write_run(self.dir / "my_run")
+        git = ["git", "-c", "user.name=Tester", "-c", "user.email=t@example.com"]
+        for cmd in (["git", "init", "-q"], ["git", "add", "-A"], git + ["commit", "-qm", "run"]):
+            subprocess.run(cmd, cwd=self.dir, check=True, capture_output=True)
+        data = fresh()
+        merge(data, self.dir)
+        self.assertIn("Tester", data["entries"][-1]["finished"])
+
+    def test_an_errored_question_is_left_unscored(self):
+        q = DATA["qids"]["128k"]["musique"][3]
+        write_run(self.dir / "my_run", error_q=("musique", q))
+        data = fresh()
+        merge(data, self.dir)
+        self.assertIsNone(data["runs"]["my_run"]["perq"]["musique"][3])
+        self.assertEqual(data["runs"]["my_run"]["note"], "musique: 54 of 55 answered")
+
+    def test_unfinished_run_is_left_off(self):
+        write_run(self.dir / "good")
+        write_run(self.dir / "unfinished", skip_metrics_for="quest")
+        out, data = [], fresh()
+        merge(data, self.dir, out)
+        self.assertIn("good", data["runs"])
+        self.assertNotIn("unfinished", data["runs"])
+        self.assertIn("no metrics.json", out[0])
 
     def test_scores_must_match_metrics(self):
-        r = run_file()
-        r["metrics"]["nq"] += 0.01
-        self.put("c/t_run.json", r)
-        self.fails("must agree")
+        write_run(self.dir / "r", bad_metric=True)
+        self.assertIn("metrics.json says", self.problems()[0])
 
     def test_every_question_is_needed(self):
-        r = run_file()
-        r["scores"]["quest"].pop(next(iter(r["scores"]["quest"])))
-        r["metrics"] = run_file(scores=r["scores"])["metrics"]
-        self.put("c/t_run.json", r)
-        self.fails("missing")
+        write_run(self.dir / "r", drop_question=DATA["qids"]["128k"]["quest"][0])
+        self.assertIn("missing 1", self.problems()[0])
 
     def test_run_id_must_be_new(self):
-        taken = next(iter(DATA["runs"]))
-        self.put(f"c/{taken}.json", run_file(run=taken))
-        self.fails("already on the page")
+        write_run(self.dir / next(iter(DATA["runs"])))
+        self.assertIn("already on the page", self.problems()[0])
 
-    def test_file_name_is_the_run_id(self):
-        self.put("c/other.json", run_file())
-        self.fails("must equal the file name")
+    def test_unknown_setting_is_left_off(self):
+        cfg = json.loads(json.dumps(CONFIG))
+        cfg["rlm"] = "something-new"
+        write_run(self.dir / "r", config=cfg)
+        self.assertIn("not one the page can show", self.problems()[0])
 
-    def test_unknown_setting_is_refused(self):
-        r = run_file()
-        r["setting"]["factor"] = "x3"
-        self.put("c/t_run.json", r)
-        self.fails("setting.factor")
+    def test_without_a_problems_list_it_raises(self):
+        write_run(self.dir / "r", bad_metric=True)
+        with self.assertRaises(ResultError):
+            merge(fresh(), self.dir)
 
-    def test_bad_date_is_refused(self):
-        r = run_file()
-        r["date"] = "2026-13-40"
-        self.put("c/t_run.json", r)
-        self.fails("'date'")
+    def test_label_names_the_setting(self):
+        self.assertEqual(label({"rlm": "vanilla", "order": "document", "factor": "x1", "read": "whole",
+                                "budget_applies": False, "budget_mb": None}), "vanilla")
 
-    def test_bad_json_is_refused(self):
-        self.put("c/t_run.json", "{not json")
-        self.fails("not valid JSON")
-
-    def test_loose_file_is_refused(self):
-        self.put("t_run.json", run_file())
-        self.fails("campaign folder")
-
-    def test_bad_folder_name_is_refused(self):
-        self.put("My Campaign/t_run.json", run_file())
-        self.fails("campaign folder name")
-
-    def test_the_repo_results_pass(self):
-        build_skylight.render(quiet=True)
+    def test_the_repo_results_build(self):
+        build_skylight.render(quiet=True, problems=[])  # runs that fail are reported by the workflow, not here
 
 
 if __name__ == "__main__":
