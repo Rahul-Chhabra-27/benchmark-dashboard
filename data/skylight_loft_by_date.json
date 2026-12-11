@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-10",
- "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox",
+ "updated": "2026-12-11",
+ "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox; Dec 11, what the root chose, counted from the runs' saved per-question metrics",
  "tasks": [
   "nq",
   "hotpotqa",
@@ -3814,6 +3814,1237 @@
       "Per-question time limit 3,600 s for the compression runs (the kvpress servers serve one read at a time and up to ten runs shared them) against 900 s for ×1, which no ×1 question reached. 10 compression runs had questions that hit it (1 to 8 of 275), scored as they ended. Leaving them out of both sides changes one conclusion: the root's pick at 1 GB becomes −4.7 (−9.6 to +0.7).",
       "Requests to the compression servers that timed out were retried by the runner: every question of every run finished without an error.",
       "fox: the root on an RTX 6000 Ada, the ×1 reader on vLLM, ×2, ×4 and ×8 on kvpress KVzip servers (ratios 0.5, 0.75, 0.875; only the document text is compressed, not the question or instructions). Code: `skylight-wide-reads` at `03eaafb`, unchanged since the ×1 runs."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "root-choices",
+   "short": "What the root chose",
+   "start": "2026-12-11",
+   "end": "2026-12-11",
+   "kind": "results",
+   "title": "What the root chose: order, compression factor and read size, run by run",
+   "finished": "Dec 11, counted from the saved answers of 39 runs (Nov 30 – Dec 7); no new runs",
+   "where": "fox",
+   "takeaway": "When the root picks the order it reads mostly in query order (37% of reads) and rarely in graph order (11%). When it picks the compression factor it takes ×8 for 61% of reads and almost never ×2 or ×4 (1%), and 94% of its compressed reads would have fit the budget uncompressed.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k and LOFT-1M",
+    "39 runs where the root picks the order, the factor or the read size"
+   ],
+   "blocks": [
+    {
+     "type": "bullets",
+     "items": [
+      "**Order: mostly query order, rarely graph order.** Over every LOFT-128k run where the root picks the order, 37% of its reads come from query order, 30% from document order and 11% from graph order; the other 22% are not from an order (a slice of the document it picked itself). Graph order scored best among the fixed orders, but the root seldom uses it.",
+      "**Compression: ×8 or nothing.** When the root picks the factor, 61% of its reads go at ×8, 38% at ×1 and only 1% at ×2 or ×4. It does this at every budget, 256 MB to 2 GB, and on LOFT-1M up to 4 GB.",
+      "**It compresses reads that did not need it.** 94% of the root's compressed reads would have fit the budget at ×1. This is why letting it pick the factor costs accuracy (see Dec 5 – 7, compression test).",
+      "**Free to pick the size, it keeps reads small.** With any size allowed, half its reads carry 4,273 tokens or fewer (default cut: 4,777). Bigger reads happen only when a minimum is forced (25+, 50+ or 100+ chunks)."
+     ]
+    },
+    {
+     "type": "hbars",
+     "title": "Share of reads at ×8 when the root picks the factor",
+     "sections": [
+      {
+       "name": "LOFT-128k",
+       "rows": [
+        {
+         "label": "1 GB test: root picks factor and any size · 1 GB",
+         "value": 62.9,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "1 GB test: root picks factor and size from a list · 1 GB",
+         "value": 53.3,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
+         "value": 65.7,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
+         "value": 61.0,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "Compression test: root picks the factor · 256 MB",
+         "value": 66.4,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "Compression test: root picks the factor · 512 MB",
+         "value": 56.5,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "Compression test: root picks the factor · 1 GB",
+         "value": 44.1,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "Compression test: root picks the factor · 2 GB",
+         "value": 59.9,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: graph order, root picks factor and size · 256 MB",
+         "value": 60.8,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: graph order, root picks factor and size · 2 GB",
+         "value": 57.0,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: query order, root picks factor and size · 256 MB",
+         "value": 72.6,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: query order, root picks factor and size · 2 GB",
+         "value": 66.0,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: root picks order, factor and size · 256 MB",
+         "value": 65.5,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "First runs: root picks order, factor and size · 2 GB",
+         "value": 61.1,
+         "color": "orange",
+         "withdrawn": false
+        }
+       ]
+      },
+      {
+       "name": "LOFT-1M",
+       "rows": [
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 256 MB",
+         "value": 64.3,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 512 MB",
+         "value": 66.1,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 1 GB",
+         "value": 68.6,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 2 GB",
+         "value": 70.1,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 4 GB",
+         "value": 70.1,
+         "color": "orange",
+         "withdrawn": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Compression factor the root chose (share of its reads)",
+     "columns": [
+      "run",
+      "budget",
+      "×1",
+      "×2",
+      "×4",
+      "×8",
+      "compressed though it fit",
+      "reads per question"
+     ],
+     "rows": [
+      [
+       "1 GB test: root picks factor and any size",
+       "1 GB",
+       "37%",
+       "0%",
+       "0%",
+       "63%",
+       "98%",
+       "1.5"
+      ],
+      [
+       "1 GB test: root picks factor and size from a list",
+       "1 GB",
+       "47%",
+       "0%",
+       "0%",
+       "53%",
+       "96%",
+       "1.4"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 25+ chunks",
+       "1 GB",
+       "34%",
+       "0%",
+       "0%",
+       "66%",
+       "99%",
+       "1.4"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 50+ chunks",
+       "1 GB",
+       "39%",
+       "0%",
+       "0%",
+       "61%",
+       "98%",
+       "1.5"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "256 MB",
+       "33%",
+       "0%",
+       "0%",
+       "66%",
+       "74%",
+       "1.9"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "512 MB",
+       "42%",
+       "0%",
+       "1%",
+       "57%",
+       "96%",
+       "1.5"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "1 GB",
+       "56%",
+       "0%",
+       "0%",
+       "44%",
+       "96%",
+       "1.3"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "2 GB",
+       "38%",
+       "0%",
+       "2%",
+       "60%",
+       "100%",
+       "2.0"
+      ],
+      [
+       "First runs: graph order, root picks factor and size",
+       "256 MB",
+       "36%",
+       "0%",
+       "3%",
+       "61%",
+       "96%",
+       "1.3"
+      ],
+      [
+       "First runs: graph order, root picks factor and size",
+       "2 GB",
+       "41%",
+       "0%",
+       "2%",
+       "57%",
+       "100%",
+       "1.4"
+      ],
+      [
+       "First runs: query order, root picks factor and size",
+       "256 MB",
+       "27%",
+       "0%",
+       "0%",
+       "73%",
+       "87%",
+       "1.5"
+      ],
+      [
+       "First runs: query order, root picks factor and size",
+       "2 GB",
+       "32%",
+       "0%",
+       "1%",
+       "66%",
+       "100%",
+       "1.1"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "256 MB",
+       "34%",
+       "0%",
+       "0%",
+       "66%",
+       "82%",
+       "1.6"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "2 GB",
+       "39%",
+       "0%",
+       "0%",
+       "61%",
+       "100%",
+       "1.3"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "256 MB",
+       "35%",
+       "0%",
+       "0%",
+       "64%",
+       "73%",
+       "2.4"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "512 MB",
+       "33%",
+       "0%",
+       "1%",
+       "66%",
+       "88%",
+       "2.1"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "1 GB",
+       "31%",
+       "0%",
+       "0%",
+       "69%",
+       "98%",
+       "2.1"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "2 GB",
+       "30%",
+       "0%",
+       "0%",
+       "70%",
+       "100%",
+       "2.0"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "4 GB",
+       "30%",
+       "0%",
+       "0%",
+       "70%",
+       "100%",
+       "2.3"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "By task: compression factor, every LOFT-128k run where the root picks it",
+     "columns": [
+      "task",
+      "×1",
+      "×2",
+      "×4",
+      "×8",
+      "compressed though it fit",
+      "reads per question"
+     ],
+     "rows": [
+      [
+       "nq",
+       "27%",
+       "0%",
+       "1%",
+       "73%",
+       "96%",
+       "2.2"
+      ],
+      [
+       "hotpotqa",
+       "37%",
+       "0%",
+       "0%",
+       "63%",
+       "96%",
+       "1.4"
+      ],
+      [
+       "musique",
+       "40%",
+       "0%",
+       "1%",
+       "59%",
+       "88%",
+       "1.4"
+      ],
+      [
+       "qampari",
+       "44%",
+       "0%",
+       "1%",
+       "55%",
+       "95%",
+       "1.5"
+      ],
+      [
+       "quest",
+       "54%",
+       "0%",
+       "0%",
+       "45%",
+       "92%",
+       "1.0"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "Order the root read from (share of its reads)",
+     "columns": [
+      "run",
+      "budget",
+      "query order",
+      "document order",
+      "graph order",
+      "not from an order",
+      "reads per question"
+     ],
+     "rows": [
+      [
+       "1 GB test: root picks factor and any size",
+       "1 GB",
+       "44%",
+       "23%",
+       "7%",
+       "26%",
+       "1.5"
+      ],
+      [
+       "1 GB test: root picks factor and size from a list",
+       "1 GB",
+       "40%",
+       "29%",
+       "3%",
+       "27%",
+       "1.4"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 25+ chunks",
+       "1 GB",
+       "48%",
+       "24%",
+       "6%",
+       "23%",
+       "1.4"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 50+ chunks",
+       "1 GB",
+       "44%",
+       "23%",
+       "5%",
+       "28%",
+       "1.5"
+      ],
+      [
+       "A3: root picks the order, default read",
+       "No budget",
+       "35%",
+       "10%",
+       "17%",
+       "38%",
+       "2.1"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "256 MB",
+       "39%",
+       "28%",
+       "15%",
+       "19%",
+       "1.2"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "512 MB",
+       "43%",
+       "16%",
+       "18%",
+       "23%",
+       "1.0"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "1 GB",
+       "42%",
+       "15%",
+       "15%",
+       "28%",
+       "1.0"
+      ],
+      [
+       "Compression test: every read ×2",
+       "256 MB",
+       "31%",
+       "34%",
+       "16%",
+       "19%",
+       "1.5"
+      ],
+      [
+       "Compression test: every read ×2",
+       "512 MB",
+       "29%",
+       "34%",
+       "14%",
+       "23%",
+       "1.4"
+      ],
+      [
+       "Compression test: every read ×2",
+       "1 GB",
+       "30%",
+       "34%",
+       "15%",
+       "21%",
+       "1.6"
+      ],
+      [
+       "Compression test: every read ×2",
+       "2 GB",
+       "27%",
+       "36%",
+       "16%",
+       "21%",
+       "1.6"
+      ],
+      [
+       "Compression test: every read ×4",
+       "256 MB",
+       "25%",
+       "44%",
+       "9%",
+       "22%",
+       "1.7"
+      ],
+      [
+       "Compression test: every read ×4",
+       "512 MB",
+       "36%",
+       "36%",
+       "8%",
+       "20%",
+       "2.1"
+      ],
+      [
+       "Compression test: every read ×4",
+       "1 GB",
+       "32%",
+       "38%",
+       "10%",
+       "20%",
+       "2.0"
+      ],
+      [
+       "Compression test: every read ×4",
+       "2 GB",
+       "29%",
+       "46%",
+       "9%",
+       "16%",
+       "2.3"
+      ],
+      [
+       "Compression test: every read ×8",
+       "256 MB",
+       "34%",
+       "33%",
+       "12%",
+       "21%",
+       "2.0"
+      ],
+      [
+       "Compression test: every read ×8",
+       "512 MB",
+       "32%",
+       "40%",
+       "9%",
+       "19%",
+       "2.1"
+      ],
+      [
+       "Compression test: every read ×8",
+       "1 GB",
+       "32%",
+       "40%",
+       "10%",
+       "19%",
+       "2.1"
+      ],
+      [
+       "Compression test: every read ×8",
+       "2 GB",
+       "36%",
+       "39%",
+       "7%",
+       "18%",
+       "2.0"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "256 MB",
+       "36%",
+       "38%",
+       "8%",
+       "19%",
+       "1.9"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "512 MB",
+       "37%",
+       "35%",
+       "9%",
+       "19%",
+       "1.5"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "1 GB",
+       "37%",
+       "27%",
+       "12%",
+       "24%",
+       "1.3"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "2 GB",
+       "36%",
+       "33%",
+       "14%",
+       "18%",
+       "2.0"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "256 MB",
+       "43%",
+       "31%",
+       "7%",
+       "20%",
+       "1.6"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "2 GB",
+       "47%",
+       "20%",
+       "7%",
+       "26%",
+       "1.3"
+      ],
+      [
+       "Wide reads: 100+ chunks, compressed only when needed",
+       "256 MB",
+       "51%",
+       "10%",
+       "13%",
+       "25%",
+       "1.0"
+      ],
+      [
+       "Wide reads: 100+ chunks, compressed only when needed",
+       "2 GB",
+       "50%",
+       "15%",
+       "14%",
+       "20%",
+       "1.2"
+      ],
+      [
+       "Wide reads: 50+ chunks, compressed only when needed",
+       "256 MB",
+       "54%",
+       "8%",
+       "16%",
+       "23%",
+       "1.0"
+      ],
+      [
+       "Wide reads: 50+ chunks, compressed only when needed",
+       "2 GB",
+       "52%",
+       "8%",
+       "16%",
+       "25%",
+       "1.1"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "256 MB",
+       "47%",
+       "28%",
+       "12%",
+       "13%",
+       "2.4"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "512 MB",
+       "46%",
+       "29%",
+       "9%",
+       "15%",
+       "2.1"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "1 GB",
+       "47%",
+       "27%",
+       "13%",
+       "13%",
+       "2.1"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "2 GB",
+       "48%",
+       "25%",
+       "12%",
+       "15%",
+       "2.0"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "4 GB",
+       "46%",
+       "27%",
+       "13%",
+       "14%",
+       "2.3"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "By task: order, every LOFT-128k run where the root picks it",
+     "columns": [
+      "task",
+      "query order",
+      "document order",
+      "graph order",
+      "not from an order",
+      "reads per question"
+     ],
+     "rows": [
+      [
+       "nq",
+       "40%",
+       "37%",
+       "13%",
+       "10%",
+       "2.3"
+      ],
+      [
+       "hotpotqa",
+       "31%",
+       "31%",
+       "13%",
+       "25%",
+       "1.5"
+      ],
+      [
+       "musique",
+       "29%",
+       "31%",
+       "6%",
+       "34%",
+       "1.6"
+      ],
+      [
+       "qampari",
+       "50%",
+       "23%",
+       "11%",
+       "17%",
+       "1.5"
+      ],
+      [
+       "quest",
+       "31%",
+       "23%",
+       "11%",
+       "35%",
+       "0.9"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "Read size: tokens per read of ordered chunks, before compression",
+     "columns": [
+      "run",
+      "budget",
+      "size set by",
+      "median",
+      "90th percentile",
+      "up to 8k",
+      "8k to 32k",
+      "over 32k"
+     ],
+     "rows": [
+      [
+       "1 GB test: root picks factor and any size",
+       "1 GB",
+       "root picks",
+       "3,589",
+       "10,720",
+       "83%",
+       "16%",
+       "1%"
+      ],
+      [
+       "1 GB test: root picks factor and size from a list",
+       "1 GB",
+       "root picks from a list",
+       "5,509",
+       "14,434",
+       "77%",
+       "20%",
+       "3%"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 25+ chunks",
+       "1 GB",
+       "at least 25 chunks",
+       "13,420",
+       "14,614",
+       "0%",
+       "99%",
+       "1%"
+      ],
+      [
+       "1 GB test: root picks factor, reads of 50+ chunks",
+       "1 GB",
+       "at least 50 chunks",
+       "26,591",
+       "28,929",
+       "5%",
+       "93%",
+       "2%"
+      ],
+      [
+       "A3: root picks the order, default read",
+       "No budget",
+       "default cut",
+       "4,777",
+       "7,567",
+       "100%",
+       "0%",
+       "0%"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "256 MB",
+       "root picks from a list",
+       "5,618",
+       "26,086",
+       "76%",
+       "22%",
+       "2%"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "512 MB",
+       "root picks from a list",
+       "5,513",
+       "13,563",
+       "84%",
+       "12%",
+       "3%"
+      ],
+      [
+       "Compression test: compressed only when a read does not fit",
+       "1 GB",
+       "root picks from a list",
+       "5,529",
+       "13,288",
+       "80%",
+       "15%",
+       "5%"
+      ],
+      [
+       "Compression test: every read ×2",
+       "256 MB",
+       "root picks from a list",
+       "5,455",
+       "12,945",
+       "84%",
+       "16%",
+       "0%"
+      ],
+      [
+       "Compression test: every read ×2",
+       "512 MB",
+       "root picks from a list",
+       "5,634",
+       "13,174",
+       "71%",
+       "29%",
+       "0%"
+      ],
+      [
+       "Compression test: every read ×2",
+       "1 GB",
+       "root picks from a list",
+       "5,719",
+       "13,797",
+       "67%",
+       "31%",
+       "2%"
+      ],
+      [
+       "Compression test: every read ×2",
+       "2 GB",
+       "root picks from a list",
+       "5,715",
+       "25,602",
+       "66%",
+       "30%",
+       "4%"
+      ],
+      [
+       "Compression test: every read ×4",
+       "256 MB",
+       "root picks from a list",
+       "5,756",
+       "25,486",
+       "64%",
+       "36%",
+       "0%"
+      ],
+      [
+       "Compression test: every read ×4",
+       "512 MB",
+       "root picks from a list",
+       "5,582",
+       "25,741",
+       "69%",
+       "27%",
+       "4%"
+      ],
+      [
+       "Compression test: every read ×4",
+       "1 GB",
+       "root picks from a list",
+       "5,555",
+       "27,042",
+       "68%",
+       "24%",
+       "7%"
+      ],
+      [
+       "Compression test: every read ×4",
+       "2 GB",
+       "root picks from a list",
+       "5,659",
+       "28,949",
+       "64%",
+       "26%",
+       "10%"
+      ],
+      [
+       "Compression test: every read ×8",
+       "256 MB",
+       "root picks from a list",
+       "5,540",
+       "14,559",
+       "69%",
+       "29%",
+       "2%"
+      ],
+      [
+       "Compression test: every read ×8",
+       "512 MB",
+       "root picks from a list",
+       "5,555",
+       "25,837",
+       "71%",
+       "23%",
+       "6%"
+      ],
+      [
+       "Compression test: every read ×8",
+       "1 GB",
+       "root picks from a list",
+       "5,552",
+       "26,504",
+       "69%",
+       "24%",
+       "7%"
+      ],
+      [
+       "Compression test: every read ×8",
+       "2 GB",
+       "root picks from a list",
+       "5,540",
+       "25,848",
+       "75%",
+       "18%",
+       "7%"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "256 MB",
+       "root picks from a list",
+       "5,499",
+       "13,754",
+       "79%",
+       "15%",
+       "6%"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "512 MB",
+       "root picks from a list",
+       "5,511",
+       "13,100",
+       "84%",
+       "14%",
+       "2%"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "1 GB",
+       "root picks from a list",
+       "5,525",
+       "13,655",
+       "78%",
+       "19%",
+       "2%"
+      ],
+      [
+       "Compression test: root picks the factor",
+       "2 GB",
+       "root picks from a list",
+       "5,554",
+       "14,582",
+       "73%",
+       "23%",
+       "4%"
+      ],
+      [
+       "First runs: graph order, root picks factor and size",
+       "256 MB",
+       "root picks",
+       "4,419",
+       "7,065",
+       "95%",
+       "3%",
+       "2%"
+      ],
+      [
+       "First runs: graph order, root picks factor and size",
+       "2 GB",
+       "root picks",
+       "4,416",
+       "6,420",
+       "95%",
+       "4%",
+       "2%"
+      ],
+      [
+       "First runs: query order, root picks factor and size",
+       "256 MB",
+       "root picks",
+       "3,328",
+       "10,370",
+       "88%",
+       "10%",
+       "2%"
+      ],
+      [
+       "First runs: query order, root picks factor and size",
+       "2 GB",
+       "root picks",
+       "3,328",
+       "10,638",
+       "86%",
+       "13%",
+       "1%"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "256 MB",
+       "root picks",
+       "3,457",
+       "10,845",
+       "83%",
+       "16%",
+       "1%"
+      ],
+      [
+       "First runs: root picks order, factor and size",
+       "2 GB",
+       "root picks",
+       "3,589",
+       "10,720",
+       "83%",
+       "15%",
+       "1%"
+      ],
+      [
+       "Wide reads: 100+ chunks, compressed only when needed",
+       "256 MB",
+       "at least 100 chunks",
+       "51,931",
+       "57,613",
+       "12%",
+       "12%",
+       "77%"
+      ],
+      [
+       "Wide reads: 100+ chunks, compressed only when needed",
+       "2 GB",
+       "at least 100 chunks",
+       "51,737",
+       "57,553",
+       "11%",
+       "13%",
+       "76%"
+      ],
+      [
+       "Wide reads: 50+ chunks, compressed only when needed",
+       "256 MB",
+       "at least 50 chunks",
+       "26,550",
+       "28,861",
+       "6%",
+       "94%",
+       "0%"
+      ],
+      [
+       "Wide reads: 50+ chunks, compressed only when needed",
+       "2 GB",
+       "at least 50 chunks",
+       "26,591",
+       "28,840",
+       "1%",
+       "98%",
+       "1%"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "256 MB",
+       "root picks",
+       "4,863",
+       "26,031",
+       "71%",
+       "25%",
+       "4%"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "512 MB",
+       "root picks",
+       "5,283",
+       "16,092",
+       "74%",
+       "23%",
+       "3%"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "1 GB",
+       "root picks",
+       "5,049",
+       "15,934",
+       "72%",
+       "26%",
+       "2%"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "2 GB",
+       "root picks",
+       "4,652",
+       "15,985",
+       "76%",
+       "22%",
+       "2%"
+      ],
+      [
+       "LOFT-1M: root picks order, factor and size",
+       "4 GB",
+       "root picks",
+       "5,136",
+       "16,940",
+       "71%",
+       "27%",
+       "3%"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Counted from every question's saved metrics: the order each read of chunks came from (orderings_read), the factor of every read (factors_used), the size of each read of ordered chunks (reader_input_tokens) and, per question, the reads sent at ×2 or more that would have fit the budget at ×1 (compressed_unneeded). 55 questions per task, 5 tasks per run.",
+      "\"Not from an order\": reads of a slice of the document the root picked itself, not the next chunks of an order. Read sizes count only reads of ordered chunks. \"Compressed though it fit\" is a share of the compressed reads; – where the run did not save it.",
+      "Left out for now: A4 (the root picks the size from 10/25/50/100 chunks with no compression) and A0 to A3 at 256 MB and 2 GB. Not here yet: c128_abl_A5_rootfree_arch, c128_abl_A3_rootorder_arch_n25, c128_abl_A3_rootorder_arch_n50, c128_abl_A3_rootorder_arch_n100 (on Prajna). The new compression runs with the default read size go in when they finish."
      ]
     }
    ]
