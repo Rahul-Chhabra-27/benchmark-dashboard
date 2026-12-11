@@ -1,5 +1,5 @@
 """Count the root's choices from pulled checkpoint.jsonl files (same format as root_choices_<server>.json).
-Run: python3 -I count_choices.py <folder holding <run>/<task>_128k/checkpoint.jsonl> <out prefix>
+Run: python3 -I count_choices.py <folder holding <run>/<task>_<len>/checkpoint.jsonl> <out prefix> [server tag, default prajna]
 """
 import json
 import sys
@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 SRC, OUT = Path(sys.argv[1]), sys.argv[2]
+TAG = sys.argv[3] if len(sys.argv) > 3 else "prajna"
 C, PQ = {}, {}
 for run in sorted(p.name for p in SRC.iterdir() if p.is_dir()):
     for tdir in sorted((SRC / run).iterdir()):
@@ -31,5 +32,5 @@ for run in sorted(p.name for p in SRC.iterdir() if p.is_dir()):
                                     "has_unneeded": has_un, "sizes": sizes, "served": served, "subcalls": sub, "factor_sizes": {}}
         PQ.setdefault(run, {})[t] = pq
         print(run, t, len(recs), dict(orders), dict(factors), sub, "errors:", sum(1 for r in recs.values() if r.get("error")))
-Path(f"{OUT}_prajna.json").write_text(json.dumps(C))
-Path(f"{OUT}_perq_prajna.json").write_text(json.dumps(PQ))
+Path(f"{OUT}_{TAG}.json").write_text(json.dumps(C))
+Path(f"{OUT}_perq_{TAG}.json").write_text(json.dumps(PQ))

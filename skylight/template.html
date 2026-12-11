@@ -751,7 +751,7 @@ const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s
 const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" || x.s.read === "menu") ? "Root picks" : `${x.s.read} chunks per read`;
 // Run names say only "root picks the size"; which way it picked (a menu or any size) is added only when two runs
 // shown together would otherwise have the same name.
-const plainName = l => l.replace(/\broot's own size\b/g, "default read size").replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size");
+const plainName = l => l.replace(/\broot's own size\b/g, "default read size").replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size").replace(/\broot picks the order \+ compression\b/g, "root picks the order, the compression and the size");
 let SAME_NAME = new Set();
 const FACETS = ["model", "method", "budget", "order", "factor", "read"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order

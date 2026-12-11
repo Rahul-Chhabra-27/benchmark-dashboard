@@ -44,8 +44,10 @@ def name(run):
     if run.startswith("c128_abl_C_"):
         return {"menu": "1 GB test: root picks factor and size from a list", "free": "1 GB test: root picks factor and any size",
                 "25+": "1 GB test: root picks factor, reads of 25+ chunks", "50+": "1 GB test: root picks factor, reads of 50+ chunks"}[s["read"]]
+    if run.startswith("c32_"):
+        return "LOFT-32k: root picks order, factor and size"
     if "wide" in run:
-        return f"Wide reads: {s['read']} chunks, compressed only when needed"
+        return f"Wide reads: {s['read']} chunks, " + ("root picks the factor" if s["factor"] == "root" else "compressed only when needed")
     if "_graph_" in run:
         return "First runs: graph order, root picks factor and size"
     if "_query_" in run:
@@ -235,15 +237,15 @@ def group_of(r):
     return f"LOFT-{R[r]['setting']['len']} · {budget(r)}"
 
 
-GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "1m") for b in ("No budget", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
+GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "32k", "1m") for b in ("No budget", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
 picker_runs = sorted(ORDER_OF_RUNS, key=lambda r: (GROUP_ORDER.index(group_of(r)), name(r)))
 # The run's setting as clickable facets, where it first appeared, and its mean score.
 FACETS = [
-    ("len", "Benchmark", [("128k", "LOFT-128k"), ("1m", "LOFT-1M")]),
+    ("len", "Benchmark", [("128k", "LOFT-128k"), ("32k", "LOFT-32k"), ("1m", "LOFT-1M")]),
     ("budget", "Memory budget", [("none", "No budget"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
     ("order", "Ordering", [("root", "Root picks"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
     ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
-    ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks")]),
+    ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks"), ("200+", "200+ chunks")]),
 ]
 
 
