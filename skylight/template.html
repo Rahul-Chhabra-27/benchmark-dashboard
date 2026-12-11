@@ -109,6 +109,14 @@ svg text{font-family:inherit}
 .hsec{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
 .hsec:first-child{margin-top:0}
 .hrow{display:contents}
+.stack{display:grid;grid-template-columns:minmax(120px,300px) minmax(160px,1fr) 74px;gap:5px 12px;align-items:center}
+.stack .srow{display:contents}
+.stack .sl{font-size:13px;text-align:right;line-height:1.25}
+.stack .sb{display:flex;gap:2px;height:20px}
+.stack .sg{height:100%;display:flex;align-items:center;justify-content:center;min-width:0;font-size:11px;font-weight:650}
+.stack .sg:first-child{border-radius:4px 0 0 4px}.stack .sg:last-child{border-radius:0 4px 4px 0}.stack .sg:only-child{border-radius:4px}
+.stack .sg:hover,.stack .sg:focus{opacity:.8}
+.stack .sn{font-size:12px;color:var(--muted);white-space:nowrap}
 .hl{font-size:13px;text-align:right;line-height:1.25}
 .ht{height:18px;position:relative;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/calc(100% / var(--n)) 100%}
 .hb{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0}
@@ -401,6 +409,25 @@ function grouped(b) {
   const aria = `${b.title}. ` + b.groups.map((g, gi) => `${g}: ` + b.series.map(se => `${se.name} ${se.values[gi] == null ? "none" : f1(se.values[gi]) + "%"}`).join(", ")).join("; ");
   return `<h4>${esc(b.title)}</h4>${legend(b.series.map(se => [se.color, se.name]))}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg></div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
 }
+// A 100% stacked bar per row: how a run's reads (or questions) split over the legend's categories. Each segment
+// carries its share as text when it is wide enough, and as a tooltip always.
+const DARK_TEXT = new Set(["yellow", "aqua", "ref"]);
+function stack(b) {
+  let s = "";
+  for (const sec of b.sections) {
+    if (sec.name) s += `<div class="hsec">${esc(sec.name)}</div>`;
+    for (const r of sec.rows) {
+      const tot = r.parts.reduce((a, v) => a + v, 0) || 1;
+      const segs = r.parts.map((v, i) => {
+        const w = 100 * v / tot, [c, nm] = b.legend[i];
+        return w > 0 ? `<div class="sg" tabindex="0" style="width:${w}%;background:${color(c)};color:${DARK_TEXT.has(c) ? "#1c2430" : "#fff"}" ` +
+          `data-tip="${esc(`${r.label} · ${nm}: ${w.toFixed(0)}%`)}">${w >= 9 ? `${w.toFixed(0)}%` : ""}</div>` : "";
+      }).join("");
+      s += `<div class="srow"><div class="sl">${esc(r.label)}</div><div class="sb">${segs}</div><div class="sn">${esc(r.note || "")}</div></div>`;
+    }
+  }
+  return `<h4>${esc(b.title)}</h4>${legend(b.legend)}<div class="stack">${s}</div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
+}
 function hbars(b) {
   const vals = b.sections.flatMap(s => s.rows.map(r => r.value)).filter(v => v != null);
   const top = Math.ceil(Math.max(...vals) / 10) * 10, n = top / 10;
@@ -449,7 +476,7 @@ function scatter(b) {
 function block(b) {
   const inner = {
     table: () => b.text ? textTable(b) : scoresTable(b),
-    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), scatter: () => scatter(b),
+    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), stack: () => stack(b), scatter: () => scatter(b),
     bullets: () => `${b.intro ? `<p class="cap" style="margin:0 0 4px">${md(b.intro)}</p>` : ""}<ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul>`,
     notes: () => `<details class="notes"><summary>Notes and checks</summary><ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`,
   }[b.type];

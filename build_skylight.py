@@ -26,7 +26,7 @@ PAGE = ROOT / "skylight" / "index.html"
 MAIN = ROOT / "index.html"
 RESULTS = ROOT / "results"
 MARK = "/*__DATA__*/null"
-BLOCKS = {"table", "oldnew", "grouped", "hbars", "scatter", "bullets", "notes"}
+BLOCKS = {"table", "oldnew", "grouped", "hbars", "stack", "scatter", "bullets", "notes"}
 
 
 def validate(data):

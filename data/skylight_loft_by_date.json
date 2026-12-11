@@ -3840,138 +3840,1080 @@
       "**Order: mostly query order, rarely graph order.** Over every LOFT-128k run where the root picks the order, 37% of its reads come from query order, 30% from document order and 11% from graph order; the other 22% are not from an order (a slice of the document it picked itself). Graph order scored best among the fixed orders, but the root seldom uses it.",
       "**Compression: ×8 or nothing.** When the root picks the factor, 61% of its reads go at ×8, 38% at ×1 and only 1% at ×2 or ×4. It does this at every budget, 256 MB to 2 GB, and on LOFT-1M up to 4 GB.",
       "**It compresses reads that did not need it.** 94% of the root's compressed reads would have fit the budget at ×1. This is why letting it pick the factor costs accuracy (see Dec 5 – 7, compression test).",
+      "**A third of questions get no read at all.** In 35% of questions the root answers after printing a little of the document itself, without one read; those score 30.5%.",
+      "**Questions read mostly in graph order score best, but are few.** By the order a question was mostly read from: graph 47.8% (171 questions), query 41.4%, document 33.9%, a slice the root picked itself 20.7%. Reading its own slices is the weakest way the root reads.",
+      "**Per question, compression shows no single pattern.** On hotpotqa and musique, questions read only compressed score higher than those read only at ×1; on qampari and quest lower. The root picks per question, so this compares different questions; the run-level comparisons (Dec 5 – 7) are what show that letting the root compress costs accuracy.",
       "**Free to pick the size, it keeps reads small.** With any size allowed, half its reads carry 4,273 tokens or fewer (default cut: 4,777). Bigger reads happen only when a minimum is forced (25+, 50+ or 100+ chunks)."
      ]
     },
     {
-     "type": "hbars",
-     "title": "Share of reads at ×8 when the root picks the factor",
+     "type": "stack",
+     "title": "By task: which order each read came from (every LOFT-128k run where the root picks it)",
+     "legend": [
+      [
+       "blue",
+       "query order"
+      ],
+      [
+       "yellow",
+       "document order"
+      ],
+      [
+       "aqua",
+       "graph order"
+      ],
+      [
+       "ref",
+       "a slice it picked itself"
+      ]
+     ],
+     "sections": [
+      {
+       "name": "",
+       "rows": [
+        {
+         "label": "nq",
+         "parts": [
+          1557,
+          1441,
+          505,
+          369
+         ],
+         "note": "2.3 reads/q"
+        },
+        {
+         "label": "hotpotqa",
+         "parts": [
+          786,
+          778,
+          329,
+          628
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "musique",
+         "parts": [
+          750,
+          791,
+          148,
+          877
+         ],
+         "note": "1.6 reads/q"
+        },
+        {
+         "label": "qampari",
+         "parts": [
+          1257,
+          571,
+          269,
+          435
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "quest",
+         "parts": [
+          482,
+          353,
+          177,
+          551
+         ],
+         "note": "0.9 reads/q"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "stack",
+     "title": "Which order each read came from, run by run",
+     "legend": [
+      [
+       "blue",
+       "query order"
+      ],
+      [
+       "yellow",
+       "document order"
+      ],
+      [
+       "aqua",
+       "graph order"
+      ],
+      [
+       "ref",
+       "a slice it picked itself"
+      ]
+     ],
      "sections": [
       {
        "name": "LOFT-128k",
        "rows": [
         {
          "label": "1 GB test: root picks factor and any size · 1 GB",
-         "value": 62.9,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          185,
+          96,
+          31,
+          109
+         ],
+         "note": "1.5 reads/q"
         },
         {
          "label": "1 GB test: root picks factor and size from a list · 1 GB",
-         "value": 53.3,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          151,
+          110,
+          13,
+          101
+         ],
+         "note": "1.4 reads/q"
         },
         {
          "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
-         "value": 65.7,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          186,
+          92,
+          22,
+          91
+         ],
+         "note": "1.4 reads/q"
         },
         {
          "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
-         "value": 61.0,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          180,
+          92,
+          21,
+          115
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "A3: root picks the order, default read · No budget",
+         "parts": [
+          205,
+          58,
+          97,
+          221
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "Compression test: compressed only when a read does not fit · 256 MB",
+         "parts": [
+          132,
+          94,
+          50,
+          63
+         ],
+         "note": "1.2 reads/q"
+        },
+        {
+         "label": "Compression test: compressed only when a read does not fit · 512 MB",
+         "parts": [
+          122,
+          44,
+          51,
+          66
+         ],
+         "note": "1.0 reads/q"
+        },
+        {
+         "label": "Compression test: compressed only when a read does not fit · 1 GB",
+         "parts": [
+          114,
+          40,
+          41,
+          75
+         ],
+         "note": "1.0 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×2 · 256 MB",
+         "parts": [
+          129,
+          141,
+          67,
+          78
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×2 · 512 MB",
+         "parts": [
+          110,
+          129,
+          55,
+          90
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×2 · 1 GB",
+         "parts": [
+          127,
+          147,
+          66,
+          90
+         ],
+         "note": "1.6 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×2 · 2 GB",
+         "parts": [
+          116,
+          155,
+          71,
+          92
+         ],
+         "note": "1.6 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×4 · 256 MB",
+         "parts": [
+          118,
+          210,
+          45,
+          105
+         ],
+         "note": "1.7 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×4 · 512 MB",
+         "parts": [
+          201,
+          206,
+          47,
+          111
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×4 · 1 GB",
+         "parts": [
+          178,
+          213,
+          53,
+          110
+         ],
+         "note": "2.0 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×4 · 2 GB",
+         "parts": [
+          183,
+          292,
+          57,
+          100
+         ],
+         "note": "2.3 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×8 · 256 MB",
+         "parts": [
+          187,
+          181,
+          65,
+          113
+         ],
+         "note": "2.0 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×8 · 512 MB",
+         "parts": [
+          180,
+          226,
+          52,
+          106
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×8 · 1 GB",
+         "parts": [
+          186,
+          234,
+          57,
+          109
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "Compression test: every read ×8 · 2 GB",
+         "parts": [
+          202,
+          218,
+          41,
+          98
+         ],
+         "note": "2.0 reads/q"
         },
         {
          "label": "Compression test: root picks the factor · 256 MB",
-         "value": 66.4,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          188,
+          199,
+          40,
+          100
+         ],
+         "note": "1.9 reads/q"
         },
         {
          "label": "Compression test: root picks the factor · 512 MB",
-         "value": 56.5,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          158,
+          149,
+          37,
+          79
+         ],
+         "note": "1.5 reads/q"
         },
         {
          "label": "Compression test: root picks the factor · 1 GB",
-         "value": 44.1,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          131,
+          96,
+          42,
+          87
+         ],
+         "note": "1.3 reads/q"
         },
         {
          "label": "Compression test: root picks the factor · 2 GB",
-         "value": 59.9,
-         "color": "orange",
-         "withdrawn": false
-        },
-        {
-         "label": "First runs: graph order, root picks factor and size · 256 MB",
-         "value": 60.8,
-         "color": "orange",
-         "withdrawn": false
-        },
-        {
-         "label": "First runs: graph order, root picks factor and size · 2 GB",
-         "value": 57.0,
-         "color": "orange",
-         "withdrawn": false
-        },
-        {
-         "label": "First runs: query order, root picks factor and size · 256 MB",
-         "value": 72.6,
-         "color": "orange",
-         "withdrawn": false
-        },
-        {
-         "label": "First runs: query order, root picks factor and size · 2 GB",
-         "value": 66.0,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          197,
+          181,
+          77,
+          99
+         ],
+         "note": "2.0 reads/q"
         },
         {
          "label": "First runs: root picks order, factor and size · 256 MB",
-         "value": 65.5,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          185,
+          134,
+          29,
+          87
+         ],
+         "note": "1.6 reads/q"
         },
         {
          "label": "First runs: root picks order, factor and size · 2 GB",
-         "value": 61.1,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          169,
+          73,
+          26,
+          92
+         ],
+         "note": "1.3 reads/q"
+        },
+        {
+         "label": "Wide reads: 100+ chunks, compressed only when needed · 256 MB",
+         "parts": [
+          146,
+          30,
+          38,
+          72
+         ],
+         "note": "1.0 reads/q"
+        },
+        {
+         "label": "Wide reads: 100+ chunks, compressed only when needed · 2 GB",
+         "parts": [
+          159,
+          49,
+          46,
+          64
+         ],
+         "note": "1.2 reads/q"
+        },
+        {
+         "label": "Wide reads: 50+ chunks, compressed only when needed · 256 MB",
+         "parts": [
+          155,
+          23,
+          45,
+          65
+         ],
+         "note": "1.0 reads/q"
+        },
+        {
+         "label": "Wide reads: 50+ chunks, compressed only when needed · 2 GB",
+         "parts": [
+          152,
+          22,
+          46,
+          72
+         ],
+         "note": "1.1 reads/q"
         }
        ]
       },
       {
-       "name": "LOFT-1M",
+       "name": "LOFT-1m",
        "rows": [
         {
          "label": "LOFT-1M: root picks order, factor and size · 256 MB",
-         "value": 64.3,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          302,
+          183,
+          80,
+          84
+         ],
+         "note": "2.4 reads/q"
         },
         {
          "label": "LOFT-1M: root picks order, factor and size · 512 MB",
-         "value": 66.1,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          265,
+          168,
+          54,
+          86
+         ],
+         "note": "2.1 reads/q"
         },
         {
          "label": "LOFT-1M: root picks order, factor and size · 1 GB",
-         "value": 68.6,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          279,
+          159,
+          76,
+          76
+         ],
+         "note": "2.1 reads/q"
         },
         {
          "label": "LOFT-1M: root picks order, factor and size · 2 GB",
-         "value": 70.1,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          258,
+          133,
+          67,
+          84
+         ],
+         "note": "2.0 reads/q"
         },
         {
          "label": "LOFT-1M: root picks order, factor and size · 4 GB",
-         "value": 70.1,
-         "color": "orange",
-         "withdrawn": false
+         "parts": [
+          289,
+          172,
+          81,
+          90
+         ],
+         "note": "2.3 reads/q"
         }
        ]
       }
      ]
+    },
+    {
+     "type": "stack",
+     "title": "By task: compression factor of each read (every LOFT-128k run where the root picks it)",
+     "legend": [
+      [
+       "blue",
+       "×1"
+      ],
+      [
+       "aqua",
+       "×2"
+      ],
+      [
+       "yellow",
+       "×4"
+      ],
+      [
+       "orange",
+       "×8"
+      ]
+     ],
+     "sections": [
+      {
+       "name": "",
+       "rows": [
+        {
+         "label": "nq",
+         "parts": [
+          446,
+          1,
+          9,
+          1223
+         ],
+         "note": "2.2 reads/q"
+        },
+        {
+         "label": "hotpotqa",
+         "parts": [
+          381,
+          0,
+          4,
+          656
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "musique",
+         "parts": [
+          428,
+          0,
+          13,
+          629
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "qampari",
+         "parts": [
+          510,
+          1,
+          15,
+          643
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "quest",
+         "parts": [
+          407,
+          0,
+          2,
+          340
+         ],
+         "note": "1.0 reads/q"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "stack",
+     "title": "Compression factor of each read, run by run",
+     "legend": [
+      [
+       "blue",
+       "×1"
+      ],
+      [
+       "aqua",
+       "×2"
+      ],
+      [
+       "yellow",
+       "×4"
+      ],
+      [
+       "orange",
+       "×8"
+      ]
+     ],
+     "sections": [
+      {
+       "name": "LOFT-128k",
+       "rows": [
+        {
+         "label": "1 GB test: root picks factor and any size · 1 GB",
+         "parts": [
+          156,
+          0,
+          0,
+          265
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "1 GB test: root picks factor and size from a list · 1 GB",
+         "parts": [
+          175,
+          0,
+          0,
+          200
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
+         "parts": [
+          134,
+          0,
+          0,
+          257
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
+         "parts": [
+          159,
+          0,
+          0,
+          249
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "Compression test: root picks the factor · 256 MB",
+         "parts": [
+          176,
+          0,
+          1,
+          350
+         ],
+         "note": "1.9 reads/q"
+        },
+        {
+         "label": "Compression test: root picks the factor · 512 MB",
+         "parts": [
+          179,
+          1,
+          4,
+          239
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "Compression test: root picks the factor · 1 GB",
+         "parts": [
+          199,
+          0,
+          0,
+          157
+         ],
+         "note": "1.3 reads/q"
+        },
+        {
+         "label": "Compression test: root picks the factor · 2 GB",
+         "parts": [
+          210,
+          0,
+          12,
+          332
+         ],
+         "note": "2.0 reads/q"
+        },
+        {
+         "label": "First runs: graph order, root picks factor and size · 256 MB",
+         "parts": [
+          125,
+          0,
+          11,
+          211
+         ],
+         "note": "1.3 reads/q"
+        },
+        {
+         "label": "First runs: graph order, root picks factor and size · 2 GB",
+         "parts": [
+          159,
+          0,
+          9,
+          223
+         ],
+         "note": "1.4 reads/q"
+        },
+        {
+         "label": "First runs: query order, root picks factor and size · 256 MB",
+         "parts": [
+          114,
+          0,
+          2,
+          307
+         ],
+         "note": "1.5 reads/q"
+        },
+        {
+         "label": "First runs: query order, root picks factor and size · 2 GB",
+         "parts": [
+          96,
+          1,
+          4,
+          196
+         ],
+         "note": "1.1 reads/q"
+        },
+        {
+         "label": "First runs: root picks order, factor and size · 256 MB",
+         "parts": [
+          150,
+          0,
+          0,
+          285
+         ],
+         "note": "1.6 reads/q"
+        },
+        {
+         "label": "First runs: root picks order, factor and size · 2 GB",
+         "parts": [
+          140,
+          0,
+          0,
+          220
+         ],
+         "note": "1.3 reads/q"
+        }
+       ]
+      },
+      {
+       "name": "LOFT-1m",
+       "rows": [
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 256 MB",
+         "parts": [
+          230,
+          0,
+          2,
+          417
+         ],
+         "note": "2.4 reads/q"
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 512 MB",
+         "parts": [
+          189,
+          0,
+          5,
+          379
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 1 GB",
+         "parts": [
+          185,
+          0,
+          0,
+          405
+         ],
+         "note": "2.1 reads/q"
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 2 GB",
+         "parts": [
+          162,
+          0,
+          0,
+          380
+         ],
+         "note": "2.0 reads/q"
+        },
+        {
+         "label": "LOFT-1M: root picks order, factor and size · 4 GB",
+         "parts": [
+          187,
+          0,
+          2,
+          443
+         ],
+         "note": "2.3 reads/q"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grouped",
+     "title": "Share of reads at ×8, by memory budget",
+     "groups": [
+      "256 MB",
+      "512 MB",
+      "1 GB",
+      "2 GB",
+      "4 GB"
+     ],
+     "series": [
+      {
+       "name": "Compression test: root picks the factor",
+       "color": "orange",
+       "values": [
+        66.4,
+        56.5,
+        44.1,
+        59.9,
+        null
+       ]
+      },
+      {
+       "name": "First runs: root picks order, factor and size",
+       "color": "violet",
+       "values": [
+        65.5,
+        null,
+        null,
+        61.1,
+        null
+       ]
+      },
+      {
+       "name": "LOFT-1M: root picks order, factor and size",
+       "color": "blue",
+       "values": [
+        64.3,
+        66.1,
+        68.6,
+        70.1,
+        70.1
+       ]
+      }
+     ],
+     "labels": true,
+     "caption": "From 256 MB to 4 GB the root sends 44% to 70% of its reads at ×8, with no steady drop as the budget grows, although the bigger the budget the more of those reads would fit at ×1."
+    },
+    {
+     "type": "grouped",
+     "title": "Score of a question by the order the root mostly read it from",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "all"
+     ],
+     "series": [
+      {
+       "name": "mostly query order",
+       "color": "blue",
+       "values": [
+        60.6,
+        52.2,
+        21.2,
+        24.7,
+        18.2,
+        41.4
+       ]
+      },
+      {
+       "name": "mostly document order",
+       "color": "yellow",
+       "values": [
+        43.6,
+        39.6,
+        20.5,
+        15.6,
+        22.4,
+        33.9
+       ]
+      },
+      {
+       "name": "mostly graph order",
+       "color": "aqua",
+       "values": [
+        70.3,
+        33.3,
+        null,
+        25.5,
+        32.5,
+        47.8
+       ]
+      },
+      {
+       "name": "mostly a slice it picked",
+       "color": "ref",
+       "values": [
+        31.0,
+        22.7,
+        6.3,
+        39.5,
+        23.6,
+        20.7
+       ]
+      },
+      {
+       "name": "no read at all",
+       "color": "violet",
+       "values": [
+        44.6,
+        47.2,
+        22.7,
+        26.2,
+        22.8,
+        30.5
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "Every LOFT-128k run where the root picks the order. Groups of fewer than 15 questions are left out."
+    },
+    {
+     "type": "table",
+     "title": "Score (questions) by the order the root mostly read from",
+     "columns": [
+      "",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "all"
+     ],
+     "rows": [
+      [
+       "mostly query order",
+       "60.6% (885)",
+       "52.2% (554)",
+       "21.2% (373)",
+       "24.7% (483)",
+       "18.2% (314)",
+       "41.4% (2609)"
+      ],
+      [
+       "mostly document order",
+       "43.6% (287)",
+       "39.6% (154)",
+       "20.5% (127)",
+       "15.6% (65)",
+       "22.4% (64)",
+       "33.9% (697)"
+      ],
+      [
+       "mostly graph order",
+       "70.3% (64)",
+       "33.3% (39)",
+       "– (13)",
+       "25.5% (17)",
+       "32.5% (38)",
+       "47.8% (171)"
+      ],
+      [
+       "mostly a slice it picked",
+       "31.0% (145)",
+       "22.7% (335)",
+       "6.3% (634)",
+       "39.5% (300)",
+       "23.6% (455)",
+       "20.7% (1869)"
+      ],
+      [
+       "no read at all",
+       "44.6% (269)",
+       "47.2% (568)",
+       "22.7% (503)",
+       "26.2% (785)",
+       "22.8% (779)",
+       "30.5% (2904)"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "grouped",
+     "title": "Score of a question by the compression the root used on it",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "all"
+     ],
+     "series": [
+      {
+       "name": "only ×1 reads",
+       "color": "blue",
+       "values": [
+        56.4,
+        26.0,
+        5.1,
+        39.3,
+        22.5,
+        25.3
+       ]
+      },
+      {
+       "name": "×1 and compressed reads",
+       "color": "aqua",
+       "values": [
+        41.3,
+        24.1,
+        12.2,
+        25.8,
+        21.4,
+        28.0
+       ]
+      },
+      {
+       "name": "only compressed reads",
+       "color": "orange",
+       "values": [
+        57.7,
+        52.9,
+        23.0,
+        17.2,
+        14.9,
+        39.4
+       ]
+      },
+      {
+       "name": "no read at all",
+       "color": "violet",
+       "values": [
+        41.6,
+        44.2,
+        24.9,
+        26.9,
+        25.0,
+        31.3
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "Every LOFT-128k run where the root picks the factor. Groups of fewer than 15 questions are left out."
+    },
+    {
+     "type": "table",
+     "title": "Score (questions) by the compression the root used",
+     "columns": [
+      "",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "all"
+     ],
+     "rows": [
+      [
+       "only ×1 reads",
+       "56.4% (117)",
+       "26.0% (146)",
+       "5.1% (276)",
+       "39.3% (184)",
+       "22.5% (271)",
+       "25.3% (994)"
+      ],
+      [
+       "×1 and compressed reads",
+       "41.3% (223)",
+       "24.1% (170)",
+       "12.2% (90)",
+       "25.8% (177)",
+       "21.4% (71)",
+       "28.0% (731)"
+      ],
+      [
+       "only compressed reads",
+       "57.7% (281)",
+       "52.9% (189)",
+       "23.0% (135)",
+       "17.2% (123)",
+       "14.9% (112)",
+       "39.4% (840)"
+      ],
+      [
+       "no read at all",
+       "41.6% (149)",
+       "44.2% (265)",
+       "24.9% (269)",
+       "26.9% (286)",
+       "25.0% (316)",
+       "31.3% (1285)"
+      ]
+     ],
+     "best": false,
+     "text": true
     },
     {
      "type": "table",
@@ -4176,68 +5118,6 @@
        "70%",
        "100%",
        "2.3"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "By task: compression factor, every LOFT-128k run where the root picks it",
-     "columns": [
-      "task",
-      "×1",
-      "×2",
-      "×4",
-      "×8",
-      "compressed though it fit",
-      "reads per question"
-     ],
-     "rows": [
-      [
-       "nq",
-       "27%",
-       "0%",
-       "1%",
-       "73%",
-       "96%",
-       "2.2"
-      ],
-      [
-       "hotpotqa",
-       "37%",
-       "0%",
-       "0%",
-       "63%",
-       "96%",
-       "1.4"
-      ],
-      [
-       "musique",
-       "40%",
-       "0%",
-       "1%",
-       "59%",
-       "88%",
-       "1.4"
-      ],
-      [
-       "qampari",
-       "44%",
-       "0%",
-       "1%",
-       "55%",
-       "95%",
-       "1.5"
-      ],
-      [
-       "quest",
-       "54%",
-       "0%",
-       "0%",
-       "45%",
-       "92%",
-       "1.0"
       ]
      ],
      "best": false,
@@ -4570,62 +5450,6 @@
        "13%",
        "14%",
        "2.3"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "By task: order, every LOFT-128k run where the root picks it",
-     "columns": [
-      "task",
-      "query order",
-      "document order",
-      "graph order",
-      "not from an order",
-      "reads per question"
-     ],
-     "rows": [
-      [
-       "nq",
-       "40%",
-       "37%",
-       "13%",
-       "10%",
-       "2.3"
-      ],
-      [
-       "hotpotqa",
-       "31%",
-       "31%",
-       "13%",
-       "25%",
-       "1.5"
-      ],
-      [
-       "musique",
-       "29%",
-       "31%",
-       "6%",
-       "34%",
-       "1.6"
-      ],
-      [
-       "qampari",
-       "50%",
-       "23%",
-       "11%",
-       "17%",
-       "1.5"
-      ],
-      [
-       "quest",
-       "31%",
-       "23%",
-       "11%",
-       "35%",
-       "0.9"
       ]
      ],
      "best": false,
