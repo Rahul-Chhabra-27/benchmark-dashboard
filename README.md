@@ -9,12 +9,26 @@ result.
 ## Skylight RLM on LOFT: results by date
 
 [`skylight/`](https://rahul-chhabra-27.github.io/benchmark-dashboard/skylight/) (linked from the header of the main
-page) lays out the Skylight RLM campaigns on LOFT, Nov 28 to Dec 4, 2026, as a timeline: one dated entry per campaign
+page) lays out the Skylight RLM campaigns on LOFT, from Nov 28, 2026, as a timeline: one dated entry per campaign
 with its setup, charts, tables, findings and notes, newest first, and every result in one sortable table at the end.
 It covers the reproduction of earlier results, the Qwen3.5-4B baselines, the withdrawn kvpress results, the
-stage 1, stage 2 and 1 GB compression ablations, every 2 GB setting at 256 MB, and LOFT-1M at five memory budgets.
-The last two (Dec 3 - 4) are not in the doc yet: `make_skylight_data.py` builds their tables from the runs'
-per-question scores and reads on fox, and asserts every claim in their text.
+stage 1, stage 2 and 1 GB compression ablations, every 2 GB setting at 256 MB, LOFT-1M at five memory budgets, the
+reading orders, read-all and the compression test. The Dec 3 - 7 entries were built by `make_skylight_data.py` from
+the runs' per-question scores and reads on fox, which asserts every claim in their text; they are in the doc since
+Dec 10.
+
+### Pushing a result (collaborators)
+
+Anyone with push access can put a finished run on the page: make its file with `tools/make_result.py`, put it in
+`results/<campaign>/<run>.json` and push to `main`. The page shows it about a minute later, in its campaign's dated
+entry, the Results explorer and the Compare tool. Step by step, with what is checked:
+[`results/README.md`](results/README.md). **The site is public.**
+
+On every push, `.github/workflows/site.yml` checks every file in `results/` (`site_results.py`: the page's 55
+questions per task, scores from 0 to 1, each task's average equal to the run's `metrics.json`, known settings, a new
+run id), rebuilds the page and publishes the site (GitHub Pages, source: GitHub Actions). If a check fails, nothing
+is published and the live site stays as it was; the run in the **Actions** tab names the file and the problem. A pull
+request is only checked. `python3 -m unittest test_results.py` tests the checks.
 
 **Results explorer** (top of the page) is laid out like the main page: pick the benchmark (LOFT 128K, 32K or 1M), then
 KV memory budgets, orderings (no ordering, graph, query, root picks), compression factors (×1, root picks ×1–×8,
@@ -36,9 +50,11 @@ skylight-org/agentic-longcontext (the commit is in its `source` field). The page
 `skylight/template.html`; standard-library Python only:
 
 ```bash
-python3 build_skylight.py          # rebuild skylight/index.html
+python3 build_skylight.py          # rebuild skylight/index.html, with the pushed results in results/
 python3 build_skylight.py --check  # fail if skylight/index.html is out of date
 ```
+
+The published page is rebuilt on every push, so the committed `skylight/index.html` may lag behind pushed results.
 
 To add a campaign, append an entry to the data file with the same block types (`table`, `oldnew`, `grouped`,
 `hbars`, `scatter`, `bullets`, `notes`) and rebuild.
