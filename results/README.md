@@ -9,8 +9,10 @@ git add results && git commit -m "Add <run>" && git push
 ```
 
 That's all. About a minute later the run is on the
-[Skylight page](https://rahul-chhabra-27.github.io/benchmark-dashboard/skylight/), in the Results explorer and the
-Compare tool. **The site is public.**
+[main dashboard](https://rahul-chhabra-27.github.io/benchmark-dashboard/), tab **Pushed runs** (click its chips to
+see its chart, table and every question's prediction; `…/#pushed=<run folder name>` links straight to it), and on the
+[Skylight page](https://rahul-chhabra-27.github.io/benchmark-dashboard/skylight/) as a dated entry, in the Results
+explorer and the Compare tool. **The site is public.**
 
 The site does the rest itself: it scores every question with the LOFT scorer built into this repo and checks the
 total against the run's `metrics.json`, reads the setting from `config.yaml`, names the run, and takes who pushed it

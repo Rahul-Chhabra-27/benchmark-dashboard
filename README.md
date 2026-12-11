@@ -19,8 +19,9 @@ Dec 10.
 
 ### Pushing a result (collaborators)
 
-Copy a finished run folder (as `make run` wrote it) into `results/` and push to `main`; the page shows it about a
-minute later. See [`results/README.md`](results/README.md). **The site is public.**
+Copy a finished run folder (as `make run` wrote it) into `results/` and push to `main`; about a minute later it is on
+this dashboard, tab **Pushed runs** (chips, chart, table and every question's prediction, like the other tabs;
+`#pushed=<run>` links to one run; `main_page.py`), and on the Skylight page. See [`results/README.md`](results/README.md). **The site is public.**
 
 Everything else is automatic. On every push, `.github/workflows/site.yml` runs `build_skylight.py`, which calls
 `site_results.py`: it scores every question of every pushed run with the LOFT scorer built into this repo

@@ -16,12 +16,14 @@ import json
 import sys
 from pathlib import Path
 
+import main_page
 from site_results import ResultError, merge
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "skylight_loft_by_date.json"
 TEMPLATE = ROOT / "skylight" / "template.html"
 PAGE = ROOT / "skylight" / "index.html"
+MAIN = ROOT / "index.html"
 RESULTS = ROOT / "results"
 MARK = "/*__DATA__*/null"
 BLOCKS = {"table", "oldnew", "grouped", "hbars", "scatter", "bullets", "notes"}
@@ -40,9 +42,9 @@ def validate(data):
         assert h["entry"] in ids, f"headline points to a missing entry {h['entry']}"
 
 
-def render(results=RESULTS, quiet=False, problems=None):
+def render(results=RESULTS, quiet=False, problems=None, runs_out=None):
     data = json.loads(DATA.read_text())
-    added = merge(data, results, problems)
+    added = merge(data, results, problems, runs_out)
     if added and not quiet:
         print(f"{len(added)} pushed run(s):", *added, sep="\n  ")
     validate(data)
@@ -55,8 +57,9 @@ def render(results=RESULTS, quiet=False, problems=None):
 def main():
     args = sys.argv[1:]
     problems = [] if "--keep-going" in args else None
+    runs = []
     try:
-        html = render(problems=problems)
+        html = render(problems=problems, runs_out=runs)
     except ResultError as e:
         sys.exit(f"A pushed run cannot go on the page.\n{e}")
     if problems:
@@ -70,6 +73,14 @@ def main():
         return
     PAGE.write_text(html)
     print(f"wrote {PAGE.relative_to(ROOT)}")
+    # the main dashboard (index.html) gets a "Pushed runs" tab with the same runs; with none it stays as committed
+    main_html, files = main_page.build(ROOT, runs)
+    if MAIN.read_text() != main_html:
+        MAIN.write_text(main_html)
+        print(f"wrote index.html with {len(runs)} pushed run(s)")
+    for rel, text in files.items():
+        (ROOT / rel).parent.mkdir(parents=True, exist_ok=True)
+        (ROOT / rel).write_text(text)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import pandas as pd
 import yaml
 
 import build_skylight
+import main_page
 from scoring import score_frame
 from site_results import TASKS, ResultError, label, merge
 
@@ -149,6 +150,28 @@ class PushedRuns(unittest.TestCase):
     def test_label_names_the_setting(self):
         self.assertEqual(label({"rlm": "vanilla", "order": "document", "factor": "x1", "read": "whole",
                                 "budget_applies": False, "budget_mb": None}), "vanilla")
+
+    def test_a_pushed_run_on_the_main_dashboard(self):
+        write_run(self.dir / "my_run")
+        runs = []
+        build_skylight.render(self.dir, quiet=True, runs_out=runs)
+        html, files = main_page.build(ROOT, runs)
+        v = [d for d in main_page.extract_data(html) if d["group"] == "pushed"]
+        self.assertEqual([d["id"] for d in v], ["pushed:my_run"])
+        self.assertEqual(v[0]["budgets"], ["256 MB"])
+        nq = v[0]["tasks"]["nq_128k"]["256 MB"]
+        self.assertAlmostEqual(nq["scores"]["primary_score"], 100 * 19 / 55)
+        self.assertEqual(nq["prediction_url"], "downloads/pushed/my_run/nq_128k.csv")
+        self.assertEqual(len(files), 5)
+        rows = files["downloads/pushed/my_run/nq_128k.csv"].splitlines()
+        self.assertEqual(rows[0], "question,answers,predicted_answer,score,error")
+        self.assertEqual(len(rows), 56)
+        self.assertIn("../#pushed=my_run", build_skylight.render(self.dir, quiet=True))
+
+    def test_main_dashboard_is_as_committed_without_pushed_runs(self):
+        html, files = main_page.build(ROOT, [])
+        self.assertEqual(html, (ROOT / "index.html").read_text())  # template.html and index.html agree
+        self.assertEqual(files, {})
 
     def test_the_repo_results_build(self):
         build_skylight.render(quiet=True, problems=[])  # runs that fail are reported by the workflow, not here

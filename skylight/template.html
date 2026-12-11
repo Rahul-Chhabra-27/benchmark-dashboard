@@ -211,7 +211,8 @@ th .sw{margin-right:7px}
 const D = DATA, T = D.tasks;
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\[([^\]]+)\]\((\.\.\/#pushed=[A-Za-z0-9_.-]+)\)/g, '<a href="$2">$1</a>');  // a pushed run on the main dashboard
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dp = s => { const [y, m, d] = s.split("-").map(Number); return {y, m, d}; };
 function drange(a, b) {

@@ -160,7 +160,7 @@ def read_run(run_dir: Path, rel: str, qids: dict) -> dict:
     length = setting["len"]
     if length not in qids:
         raise ResultError(f"{rel}: LOFT-{length} is not on the page (only {', '.join(sorted(qids))})")
-    perq = {}
+    perq, rows, task_metrics = {}, {}, {}
     for t, f in folders.items():
         if f.name != f"{t}_{length}":
             raise ResultError(f"{rel}/{f.name}: expected {t}_{length} for a LOFT-{length} run")
@@ -173,9 +173,10 @@ def read_run(run_dir: Path, rel: str, qids: dict) -> dict:
         if not isinstance(m.get(key), (int, float)):
             raise ResultError(f"{rel}/{f.name}/metrics.json: no {key}")
         frame = pd.DataFrame(records).drop_duplicates("id", keep="last")  # as the runner scores it
-        scores = {}
+        scores, preds = {}, {}
         for _, row in frame.iterrows():
             q = str(row["id"]).rsplit(":", 1)[-1]
+            preds[q] = (row.get("answers"), row.get("pred"), row.get("error"))
             if "error" in row and not pd.isna(row["error"]):
                 scores[q] = None  # the runner does not score it either
                 continue
@@ -194,11 +195,24 @@ def read_run(run_dir: Path, rel: str, qids: dict) -> dict:
             raise ResultError(f"{rel}/{f.name}: the questions score {mean:.6f} here but metrics.json says "
                               f"{m[key]:.6f}; was it scored with a different scorer?")
         perq[t] = [scores[q] for q in want]
+        rows[t] = [{"q": q, "id": f"loft:{t}_{length}:{q}", "answers": _plain(preds[q][0]), "pred": _plain(preds[q][1]),
+                    "error": _plain(preds[q][2]), "score": scores[q]} for q in want]
+        task_metrics[t] = {k: v for k, v in m.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
     day = _git(run_dir, "%cs") or datetime.date.today().isoformat()
     by = _git(run_dir, "%an") or "(not committed yet)"
     model = models.pop().split("/")[-1] or None
     return {"run": run, "label": label(setting), "date": day, "by": by, "model": model, "setting": setting,
-            "perq": perq, "where": "machine not recorded", "gpu": ""}
+            "perq": perq, "where": "machine not recorded", "gpu": "", "rows": rows, "metrics": task_metrics,
+            "path": rel}
+
+
+def _plain(v):
+    """A checkpoint value as plain JSON (pandas turns a missing one into NaN)."""
+    if v is None or (isinstance(v, float) and v != v):
+        return None
+    if hasattr(v, "tolist"):
+        return v.tolist()
+    return v
 
 
 # ---------------------------------------------------------------- entries
@@ -262,7 +276,8 @@ def entry(entry_id, title, about, runs, where_text):
              "each run's setting from its config.yaml.",
              "Means average the five tasks' exact scores. A task with unanswered questions is scored over the "
              "answered ones."]
-    notes += [f"{r['label']}: run `{r['run']}`, pushed {_day(r['date'])}." for r in runs]
+    notes += [f"{r['label']}: run `{r['run']}`, pushed {_day(r['date'])}; "
+              f"[open it on the main dashboard](../#pushed={r['run']}) with each question's prediction." for r in runs]
     notes += list(about.get("notes") or [])
     blocks.append({"type": "notes", "items": notes})
     title = about.get("title") or title
@@ -291,10 +306,11 @@ def _about(folder: Path) -> dict:
 
 
 # ---------------------------------------------------------------- everything in results/
-def merge(data: dict, results_dir: Path, problems: list | None = None) -> list[str]:
+def merge(data: dict, results_dir: Path, problems: list | None = None, runs_out: list | None = None) -> list[str]:
     """Add every pushed run to data (in place); returns one line per run added.
 
     With a problems list, a run that fails is left out and its reason appended there; without one, it raises.
+    runs_out, if given, gets every run added (with its questions' answers and predictions, for the main dashboard).
     """
     if not results_dir.is_dir():
         return []
@@ -358,5 +374,7 @@ def merge(data: dict, results_dir: Path, problems: list | None = None) -> list[s
                 rec["note"] = "; ".join(unanswered)
             data["runs"][r["run"]] = rec
             added.append(f"{where_text}{r['run']}: {r['label']}")
+            if runs_out is not None:
+                runs_out.append({**r, "entry": key, "campaign_title": e["title"]})
         data["updated"] = max(data["updated"], e["end"])
     return added
