@@ -204,67 +204,68 @@ factor_score_tbl = {"type": "table", "title": "Score (questions) by the compress
 noread = len(ob[("all", "no read")]) / sum(len(ob[("all", k)]) for k, _, _ in OK_)
 sc = lambda k: avg(ob[("all", k)])
 
+# ---------- one picker: a setting, a task, what to show, bar or pie
+SIZE_BINS = [(0, 2048, "up to 2k"), (2048, 4096, "2k–4k"), (4096, 8192, "4k–8k"), (8192, 16384, "8k–16k"),
+             (16384, 32768, "16k–32k"), (32768, 65536, "32k–64k"), (65536, 10 ** 9, "over 64k")]
+RAMP = ["#d6e6f8", "#aecdf1", "#80afe6", "#5592da", "#2f74c9", "#1d58a3", "#123c73"]
+
+
+def dists_of(r):
+    d = {"order": {}, "factor": {}, "size": {}, "reads": {}}
+    for t in T + ["all"]:
+        p = pool(r, T if t == "all" else [t])
+        d["order"][t] = o_parts(p)
+        d["factor"][t] = f_parts(p)
+        d["size"][t] = [sum(lo < x <= hi for x in p["sz"]) for lo, hi, _ in SIZE_BINS]
+        n = [0] * 5
+        for tt in (T if t == "all" else [t]):
+            for o, f, un, sub in PQ.get(r, {}).get(tt, {}).values():
+                n[min(sum(f.values()), 4)] += 1
+        d["reads"][t] = n
+    return d
+
+
+def fixed_of(r):
+    s = R[r]["setting"]
+    return ([] if s["order"] == "root" else ["order"]) + ([] if s["factor"] == "root" else ["factor"]) + \
+           ([] if s["read"] in ("free", "menu") else ["size"])
+
+
+def group_of(r):
+    return f"LOFT-{R[r]['setting']['len']} · {budget(r)}"
+
+
+GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "1m") for b in ("No budget", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
+picker_runs = sorted(ORDER_OF_RUNS, key=lambda r: (GROUP_ORDER.index(group_of(r)), name(r)))
+picker = {"type": "choices", "start": "c128_abl_A3_rootorder_arch" if "c128_abl_A3_rootorder_arch" in C else picker_runs[0],
+          "dists": {"order": {"name": "Order", "unit": "reads", "labels": [l for _, l in OLEG], "colors": [c for c, _ in OLEG]},
+                    "factor": {"name": "Compression factor", "unit": "reads", "labels": [l for _, l in FLEG], "colors": [c for c, _ in FLEG]},
+                    "size": {"name": "Read size (tokens)", "unit": "reads of ordered chunks", "labels": [l for _, _, l in SIZE_BINS], "colors": RAMP},
+                    "reads": {"name": "Reads per question", "unit": "questions", "labels": ["no read", "1", "2", "3", "4 or more"],
+                              "colors": ["ref"] + RAMP[2:6]}},
+          "runs": [{"id": r, "label": f"{name(r)} · {budget(r)}", "group": group_of(r), "fixed": fixed_of(r), "d": dists_of(r)} for r in picker_runs]}
+
 entry = {
     "id": "root-choices", "short": "What the root chose", "start": "2026-12-11", "end": "2026-12-11", "kind": "results",
-    "title": "What the root chose: order, compression factor and read size, run by run",
-    "finished": f"Dec 11, counted from the saved answers of {len(C)} runs (Nov 30 – Dec 7); no new runs",
+    "title": "What the root chose",
+    "finished": f"Dec 11, from the saved answers of {len(C)} runs (Nov 30 – Dec 7); no new runs",
     "where": "fox" + (" and Prajna" if any(R[r]["where"] == "prajna" for r in C) else ""),
-    "takeaway": (f"When the root picks the order it reads mostly in query order ({100 * query_share:.0f}% of reads) and rarely in "
-                 f"graph order ({100 * graph_share:.0f}%). When it picks the compression factor it takes ×8 for {100 * x8:.0f}% of reads "
-                 f"and almost never ×2 or ×4 ({100 * x24:.0f}%), and {100 * af['un'] / comp_all:.0f}% of its compressed reads would "
-                 f"have fit the budget uncompressed."),
-    "setup": ["Qwen3.5-4B", "LOFT-128k and LOFT-1M", f"{len(C)} runs where the root picks the order, the factor or the read size"],
+    "takeaway": (f"Query order for {100 * query_share:.0f}% of reads, graph order for {100 * graph_share:.0f}%; ×8 or ×1 and almost "
+                 f"never ×2 or ×4; {100 * af['un'] / comp_all:.0f}% of compressed reads would have fit uncompressed."),
+    "setup": ["Qwen3.5-4B", f"{len(C)} runs"],
     "blocks": [
-        {"type": "bullets", "items": [
-            f"**Order: mostly query order, rarely graph order.** Over every LOFT-128k run where the root picks the order, "
-            f"{100 * query_share:.0f}% of its reads come from query order, {100 * doc_share:.0f}% from document order and "
-            f"{100 * graph_share:.0f}% from graph order; the other {100 * (ao['reads'] - o_tot) / ao['reads']:.0f}% are not from an "
-            f"order (a slice of the document it picked itself). Graph order scored best among the fixed orders, but the root seldom uses it.",
-            f"**Compression: ×8 or nothing.** When the root picks the factor, {100 * x8:.0f}% of its reads go at ×8, "
-            f"{100 * af['f'].get('x1', 0) / af['reads']:.0f}% at ×1 and only {100 * x24:.0f}% at ×2 or ×4. "
-            f"It does this at every budget, 256 MB to 2 GB, and on LOFT-1M up to 4 GB.",
-            f"**It compresses reads that did not need it.** {100 * af['un'] / comp_all:.0f}% of the root's compressed reads would have fit "
-            f"the budget at ×1. This is why letting it pick the factor costs accuracy (see Dec 5 – 7, compression test).",
-            f"**A third of questions get no read at all.** In {100 * noread:.0f}% of questions the root answers after printing a "
-            f"little of the document itself, without one read; those score {sc('no read')}%.",
-            f"**Questions read mostly in graph order score best, but are few.** By the order a question was mostly read from: graph "
-            f"{sc('bm25-graph')}% ({len(ob[('all', 'bm25-graph')])} questions), query {sc('bm25-query')}%, document {sc('document')}%, "
-            f"a slice the root picked itself {sc('own')}%. Reading its own slices is the weakest way the root reads.",
-            "**Per question, compression shows no single pattern.** On hotpotqa and musique, questions read only compressed score higher than "
-            "those read only at ×1; on qampari and quest lower. The root picks per question, so this compares different questions; the "
-            "run-level comparisons (Dec 5 – 7) are what show that letting the root compress costs accuracy.",
-            f"**Free to pick the size, it keeps reads small.** With any size allowed, half its reads carry {q(free_sz, .5):,} tokens or "
-            f"fewer (default cut: {q(own_sz, .5):,}). Bigger reads happen only when a minimum is forced (25+, 50+ or 100+ chunks).",
-        ]},
-        order_task, order_stack, factor_task, factor_stack, x8_budget, order_score, order_score_tbl, factor_score, factor_score_tbl,
-        {"type": "table", "title": "Compression factor the root chose (share of its reads)",
-         "columns": ["run", "budget", "×1", "×2", "×4", "×8", "compressed though it fit", "reads per question"],
-         "rows": [factor_row(name(r), pool(r), [budget(r)], pool(r)["hu"]) for r in root_factor], "best": False, "text": True},
-        {"type": "table", "title": "Order the root read from (share of its reads)",
-         "columns": ["run", "budget", "query order", "document order", "graph order", "not from an order", "reads per question"],
-         "rows": [order_row(name(r), pool(r), [budget(r)]) for r in root_order], "best": False, "text": True},
-        {"type": "table", "title": "Read size: tokens per read of ordered chunks, before compression",
-         "columns": ["run", "budget", "size set by", "median", "90th percentile", "up to 8k", "8k to 32k", "over 32k"],
-         "rows": [size_row(r) for r in ORDER_OF_RUNS], "best": False, "text": True},
+        picker,
         {"type": "notes", "items": [
-            "Counted from every question's saved metrics: the order each read of chunks came from (orderings_read), the factor of every "
-            "read (factors_used), the size of each read of ordered chunks (reader_input_tokens) and, per question, the reads sent at "
-            "×2 or more that would have fit the budget at ×1 (compressed_unneeded). 55 questions per task, 5 tasks per run.",
-            "\"Not from an order\": reads of a slice of the document the root picked itself, not the next chunks of an order. Read sizes "
-            "count only reads of ordered chunks. \"Compressed though it fit\" is a share of the compressed reads; – where the run did "
-            "not save it.",
-            "Left out for now: A4 (the root picks the size from 10/25/50/100 chunks with no compression) and A0 to A3 at 256 MB and 2 GB."
-            + (f" Not here yet: {', '.join(pending)} (on Prajna)." if pending else "")
-            + " The new compression runs with the default read size go in when they finish.",
+            "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not "
+            "the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
+            "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB." + (f" Not here yet: {', '.join(pending)} (on Prajna)." if pending else ""),
         ]},
     ],
 }
 
 D["entries"] = [e for e in D["entries"] if e["id"] != "root-choices"] + [entry]
-D["updated"] = "2026-12-11"
+D["updated"] = "2026-12-12"
 if "what the root chose" not in D["source"]:
     D["source"] += "; Dec 11, what the root chose, counted from the runs' saved per-question metrics"
 DATA.write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
-print(entry["takeaway"]); print(*entry["blocks"][0]["items"], sep="\n")
-for b in (x8_budget, order_score_tbl, factor_score_tbl):
-    print(b["title"]); print(*(b.get("rows") or b["series"]), sep="\n")
+print(entry["takeaway"], len(picker["runs"]), "runs in the picker")

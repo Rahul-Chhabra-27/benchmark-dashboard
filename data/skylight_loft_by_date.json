@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11",
+ "updated": "2026-12-12",
  "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox; Dec 11, what the root chose, counted from the runs' saved per-question metrics",
  "tasks": [
   "nq",
@@ -3824,2051 +3824,7333 @@
    "start": "2026-12-11",
    "end": "2026-12-11",
    "kind": "results",
-   "title": "What the root chose: order, compression factor and read size, run by run",
-   "finished": "Dec 11, counted from the saved answers of 39 runs (Nov 30 – Dec 7); no new runs",
+   "title": "What the root chose",
+   "finished": "Dec 11, from the saved answers of 39 runs (Nov 30 – Dec 7); no new runs",
    "where": "fox",
-   "takeaway": "When the root picks the order it reads mostly in query order (37% of reads) and rarely in graph order (11%). When it picks the compression factor it takes ×8 for 61% of reads and almost never ×2 or ×4 (1%), and 94% of its compressed reads would have fit the budget uncompressed.",
+   "takeaway": "Query order for 37% of reads, graph order for 11%; ×8 or ×1 and almost never ×2 or ×4; 94% of compressed reads would have fit uncompressed.",
    "setup": [
     "Qwen3.5-4B",
-    "LOFT-128k and LOFT-1M",
-    "39 runs where the root picks the order, the factor or the read size"
+    "39 runs"
    ],
    "blocks": [
     {
-     "type": "bullets",
-     "items": [
-      "**Order: mostly query order, rarely graph order.** Over every LOFT-128k run where the root picks the order, 37% of its reads come from query order, 30% from document order and 11% from graph order; the other 22% are not from an order (a slice of the document it picked itself). Graph order scored best among the fixed orders, but the root seldom uses it.",
-      "**Compression: ×8 or nothing.** When the root picks the factor, 61% of its reads go at ×8, 38% at ×1 and only 1% at ×2 or ×4. It does this at every budget, 256 MB to 2 GB, and on LOFT-1M up to 4 GB.",
-      "**It compresses reads that did not need it.** 94% of the root's compressed reads would have fit the budget at ×1. This is why letting it pick the factor costs accuracy (see Dec 5 – 7, compression test).",
-      "**A third of questions get no read at all.** In 35% of questions the root answers after printing a little of the document itself, without one read; those score 30.5%.",
-      "**Questions read mostly in graph order score best, but are few.** By the order a question was mostly read from: graph 47.8% (171 questions), query 41.4%, document 33.9%, a slice the root picked itself 20.7%. Reading its own slices is the weakest way the root reads.",
-      "**Per question, compression shows no single pattern.** On hotpotqa and musique, questions read only compressed score higher than those read only at ×1; on qampari and quest lower. The root picks per question, so this compares different questions; the run-level comparisons (Dec 5 – 7) are what show that letting the root compress costs accuracy.",
-      "**Free to pick the size, it keeps reads small.** With any size allowed, half its reads carry 4,273 tokens or fewer (default cut: 4,777). Bigger reads happen only when a minimum is forced (25+, 50+ or 100+ chunks)."
-     ]
-    },
-    {
-     "type": "stack",
-     "title": "By task: which order each read came from (every LOFT-128k run where the root picks it)",
-     "legend": [
-      [
-       "blue",
-       "query order"
-      ],
-      [
-       "yellow",
-       "document order"
-      ],
-      [
-       "aqua",
-       "graph order"
-      ],
-      [
-       "ref",
-       "a slice it picked itself"
-      ]
-     ],
-     "sections": [
-      {
-       "name": "",
-       "rows": [
-        {
-         "label": "nq",
-         "parts": [
-          1557,
-          1441,
-          505,
-          369
-         ],
-         "note": "2.3 reads/q"
-        },
-        {
-         "label": "hotpotqa",
-         "parts": [
-          786,
-          778,
-          329,
-          628
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "musique",
-         "parts": [
-          750,
-          791,
-          148,
-          877
-         ],
-         "note": "1.6 reads/q"
-        },
-        {
-         "label": "qampari",
-         "parts": [
-          1257,
-          571,
-          269,
-          435
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "quest",
-         "parts": [
-          482,
-          353,
-          177,
-          551
-         ],
-         "note": "0.9 reads/q"
-        }
+     "type": "choices",
+     "start": "c128_abl_A3_rootorder_arch",
+     "dists": {
+      "order": {
+       "name": "Order",
+       "unit": "reads",
+       "labels": [
+        "query order",
+        "document order",
+        "graph order",
+        "a slice it picked itself"
+       ],
+       "colors": [
+        "blue",
+        "yellow",
+        "aqua",
+        "ref"
+       ]
+      },
+      "factor": {
+       "name": "Compression factor",
+       "unit": "reads",
+       "labels": [
+        "×1",
+        "×2",
+        "×4",
+        "×8"
+       ],
+       "colors": [
+        "blue",
+        "aqua",
+        "yellow",
+        "orange"
+       ]
+      },
+      "size": {
+       "name": "Read size (tokens)",
+       "unit": "reads of ordered chunks",
+       "labels": [
+        "up to 2k",
+        "2k–4k",
+        "4k–8k",
+        "8k–16k",
+        "16k–32k",
+        "32k–64k",
+        "over 64k"
+       ],
+       "colors": [
+        "#d6e6f8",
+        "#aecdf1",
+        "#80afe6",
+        "#5592da",
+        "#2f74c9",
+        "#1d58a3",
+        "#123c73"
+       ]
+      },
+      "reads": {
+       "name": "Reads per question",
+       "unit": "questions",
+       "labels": [
+        "no read",
+        "1",
+        "2",
+        "3",
+        "4 or more"
+       ],
+       "colors": [
+        "ref",
+        "#80afe6",
+        "#5592da",
+        "#2f74c9",
+        "#1d58a3"
        ]
       }
-     ]
-    },
-    {
-     "type": "stack",
-     "title": "Which order each read came from, run by run",
-     "legend": [
-      [
-       "blue",
-       "query order"
-      ],
-      [
-       "yellow",
-       "document order"
-      ],
-      [
-       "aqua",
-       "graph order"
-      ],
-      [
-       "ref",
-       "a slice it picked itself"
-      ]
-     ],
-     "sections": [
+     },
+     "runs": [
       {
-       "name": "LOFT-128k",
-       "rows": [
-        {
-         "label": "1 GB test: root picks factor and any size · 1 GB",
-         "parts": [
-          185,
-          96,
+       "id": "c128_abl_A3_rootorder_arch",
+       "label": "A3: root picks the order, default read · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          53,
+          17,
           31,
-          109
+          47
          ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor and size from a list · 1 GB",
-         "parts": [
-          151,
-          110,
-          13,
-          101
+         "hotpotqa": [
+          40,
+          7,
+          18,
+          54
          ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
-         "parts": [
-          186,
-          92,
-          22,
-          91
+         "musique": [
+          47,
+          18,
+          18,
+          68
          ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
-         "parts": [
-          180,
-          92,
-          21,
-          115
+         "qampari": [
+          36,
+          9,
+          10,
+          34
          ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "A3: root picks the order, default read · No budget",
-         "parts": [
+         "quest": [
+          29,
+          7,
+          20,
+          18
+         ],
+         "all": [
           205,
           58,
           97,
           221
-         ],
-         "note": "2.1 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: compressed only when a read does not fit · 256 MB",
-         "parts": [
+        "factor": {
+         "nq": [
+          148,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          119,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          151,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          89,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          74,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          581,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          14,
+          34,
+          53,
+          0,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          5,
+          14,
+          46,
+          0,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          7,
+          20,
+          56,
+          0,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          20,
+          15,
+          20,
+          0,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          2,
+          15,
+          39,
+          0,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          48,
+          98,
+          214,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          5,
+          15,
+          16,
+          11,
+          8
+         ],
+         "hotpotqa": [
+          11,
+          20,
+          14,
+          7,
+          3
+         ],
+         "musique": [
+          6,
+          18,
+          15,
+          5,
+          11
+         ],
+         "qampari": [
+          20,
+          16,
+          7,
+          7,
+          5
+         ],
+         "quest": [
+          20,
+          20,
+          6,
+          2,
+          7
+         ],
+         "all": [
+          62,
+          89,
+          58,
+          32,
+          34
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_need_256mb",
+       "label": "Compression test: compressed only when a read does not fit · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          39,
+          10,
+          20,
+          5
+         ],
+         "hotpotqa": [
+          31,
+          14,
+          17,
+          11
+         ],
+         "musique": [
+          20,
+          40,
+          4,
+          19
+         ],
+         "qampari": [
+          26,
+          23,
+          4,
+          7
+         ],
+         "quest": [
+          16,
+          7,
+          5,
+          21
+         ],
+         "all": [
           132,
           94,
           50,
           63
-         ],
-         "note": "1.2 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: compressed only when a read does not fit · 512 MB",
-         "parts": [
-          122,
-          44,
-          51,
-          66
+        "factor": {
+         "nq": [
+          72,
+          1,
+          1,
+          0
          ],
-         "note": "1.0 reads/q"
+         "hotpotqa": [
+          64,
+          3,
+          2,
+          4
+         ],
+         "musique": [
+          43,
+          23,
+          17,
+          0
+         ],
+         "qampari": [
+          49,
+          5,
+          3,
+          3
+         ],
+         "quest": [
+          42,
+          7,
+          0,
+          0
+         ],
+         "all": [
+          270,
+          39,
+          23,
+          7
+         ]
         },
-        {
-         "label": "Compression test: compressed only when a read does not fit · 1 GB",
-         "parts": [
-          114,
+        "size": {
+         "nq": [
+          0,
+          0,
+          67,
+          1,
+          1,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          55,
+          3,
+          2,
+          2,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          24,
+          23,
+          17,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          42,
+          5,
+          3,
+          3,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          21,
+          7,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          209,
+          39,
+          23,
+          5,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          24,
+          17,
+          4,
+          1
+         ],
+         "hotpotqa": [
+          21,
+          12,
+          15,
+          5,
+          2
+         ],
+         "musique": [
+          26,
+          19,
+          3,
+          3,
+          4
+         ],
+         "qampari": [
+          26,
+          25,
+          2,
+          0,
+          2
+         ],
+         "quest": [
+          22,
+          26,
+          3,
+          2,
+          2
+         ],
+         "all": [
+          104,
+          106,
           40,
-          41,
-          75
+          14,
+          11
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x2_256mb",
+       "label": "Compression test: every read ×2 · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          33,
+          55,
+          28,
+          9
          ],
-         "note": "1.0 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×2 · 256 MB",
-         "parts": [
+         "hotpotqa": [
+          15,
+          15,
+          13,
+          16
+         ],
+         "musique": [
+          28,
+          40,
+          4,
+          26
+         ],
+         "qampari": [
+          27,
+          19,
+          9,
+          16
+         ],
+         "quest": [
+          26,
+          12,
+          13,
+          11
+         ],
+         "all": [
           129,
           141,
           67,
           78
-         ],
-         "note": "1.5 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: every read ×2 · 512 MB",
-         "parts": [
-          110,
-          129,
-          55,
-          90
+        "factor": {
+         "nq": [
+          0,
+          125,
+          0,
+          0
          ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×2 · 1 GB",
-         "parts": [
-          127,
-          147,
-          66,
-          90
+         "hotpotqa": [
+          0,
+          59,
+          0,
+          0
          ],
-         "note": "1.6 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×2 · 2 GB",
-         "parts": [
-          116,
-          155,
+         "musique": [
+          0,
+          98,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
           71,
-          92
+          0,
+          0
          ],
-         "note": "1.6 reads/q"
+         "quest": [
+          0,
+          62,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          415,
+          0,
+          0
+         ]
         },
-        {
-         "label": "Compression test: every read ×4 · 256 MB",
-         "parts": [
+        "size": {
+         "nq": [
+          0,
+          0,
+          99,
+          17,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          41,
+          2,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          56,
+          16,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          54,
+          1,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          32,
+          19,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          282,
+          55,
+          0,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          14,
+          17,
+          8,
+          6
+         ],
+         "hotpotqa": [
+          25,
+          15,
+          6,
+          6,
+          3
+         ],
+         "musique": [
+          14,
+          21,
+          8,
+          6,
+          6
+         ],
+         "qampari": [
+          27,
+          14,
+          7,
+          1,
+          6
+         ],
+         "quest": [
+          23,
+          17,
+          8,
+          4,
+          3
+         ],
+         "all": [
+          99,
+          81,
+          46,
+          25,
+          24
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x4_256mb",
+       "label": "Compression test: every read ×4 · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          41,
+          85,
+          9,
+          23
+         ],
+         "hotpotqa": [
+          20,
+          67,
+          14,
+          18
+         ],
+         "musique": [
+          21,
+          15,
+          4,
+          30
+         ],
+         "qampari": [
+          22,
+          34,
+          8,
+          17
+         ],
+         "quest": [
+          14,
+          9,
+          10,
+          17
+         ],
+         "all": [
           118,
           210,
           45,
           105
-         ],
-         "note": "1.7 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: every read ×4 · 512 MB",
-         "parts": [
-          201,
-          206,
-          47,
-          111
+        "factor": {
+         "nq": [
+          0,
+          0,
+          158,
+          0
          ],
-         "note": "2.1 reads/q"
+         "hotpotqa": [
+          0,
+          0,
+          119,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          70,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          81,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          50,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          478,
+          0
+         ]
         },
-        {
-         "label": "Compression test: every read ×4 · 1 GB",
-         "parts": [
-          178,
-          213,
+        "size": {
+         "nq": [
+          0,
+          1,
+          82,
+          48,
+          4,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          1,
+          51,
+          17,
+          32,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          37,
+          3,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
           53,
-          110
+          10,
+          1,
+          0,
+          0
          ],
-         "note": "2.0 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×4 · 2 GB",
-         "parts": [
-          183,
-          292,
-          57,
-          100
+         "quest": [
+          0,
+          0,
+          14,
+          18,
+          1,
+          0,
+          0
          ],
-         "note": "2.3 reads/q"
+         "all": [
+          0,
+          2,
+          237,
+          96,
+          38,
+          0,
+          0
+         ]
         },
-        {
-         "label": "Compression test: every read ×8 · 256 MB",
-         "parts": [
+        "reads": {
+         "nq": [
+          8,
+          18,
+          12,
+          4,
+          13
+         ],
+         "hotpotqa": [
+          22,
+          14,
+          4,
+          6,
+          9
+         ],
+         "musique": [
+          16,
+          23,
+          8,
+          3,
+          5
+         ],
+         "qampari": [
+          36,
+          8,
+          4,
+          0,
+          7
+         ],
+         "quest": [
+          26,
+          20,
+          3,
+          3,
+          3
+         ],
+         "all": [
+          108,
+          83,
+          31,
+          16,
+          37
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x8_256mb",
+       "label": "Compression test: every read ×8 · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          64,
+          84,
+          33,
+          15
+         ],
+         "hotpotqa": [
+          16,
+          36,
+          11,
+          31
+         ],
+         "musique": [
+          34,
+          22,
+          7,
+          32
+         ],
+         "qampari": [
+          60,
+          19,
+          4,
+          19
+         ],
+         "quest": [
+          13,
+          20,
+          10,
+          16
+         ],
+         "all": [
           187,
           181,
           65,
           113
-         ],
-         "note": "2.0 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: every read ×8 · 512 MB",
-         "parts": [
-          180,
-          226,
-          52,
-          106
+        "factor": {
+         "nq": [
+          0,
+          0,
+          0,
+          196
          ],
-         "note": "2.1 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×8 · 1 GB",
-         "parts": [
-          186,
-          234,
-          57,
-          109
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          94
          ],
-         "note": "2.1 reads/q"
-        },
-        {
-         "label": "Compression test: every read ×8 · 2 GB",
-         "parts": [
-          202,
-          218,
-          41,
-          98
+         "musique": [
+          0,
+          0,
+          0,
+          95
          ],
-         "note": "2.0 reads/q"
+         "qampari": [
+          0,
+          0,
+          0,
+          102
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          59
+         ],
+         "all": [
+          0,
+          0,
+          0,
+          546
+         ]
         },
-        {
-         "label": "Compression test: root picks the factor · 256 MB",
-         "parts": [
+        "size": {
+         "nq": [
+          0,
+          2,
+          118,
+          36,
+          16,
+          9,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          47,
+          10,
+          5,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          31,
+          32,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          81,
+          1,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          19,
+          18,
+          6,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          2,
+          296,
+          97,
+          28,
+          10,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          11,
+          11,
+          10,
+          13
+         ],
+         "hotpotqa": [
+          19,
+          14,
+          3,
+          10,
+          9
+         ],
+         "musique": [
+          10,
+          22,
+          10,
+          7,
+          6
+         ],
+         "qampari": [
+          29,
+          13,
+          3,
+          1,
+          9
+         ],
+         "quest": [
+          29,
+          17,
+          5,
+          0,
+          4
+         ],
+         "all": [
+          97,
+          77,
+          32,
+          28,
+          41
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_root_256mb",
+       "label": "Compression test: root picks the factor · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          75,
+          80,
+          13,
+          13
+         ],
+         "hotpotqa": [
+          28,
+          26,
+          18,
+          23
+         ],
+         "musique": [
+          18,
+          47,
+          0,
+          24
+         ],
+         "qampari": [
+          54,
+          34,
+          4,
+          17
+         ],
+         "quest": [
+          13,
+          12,
+          5,
+          23
+         ],
+         "all": [
           188,
           199,
           40,
           100
-         ],
-         "note": "1.9 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: root picks the factor · 512 MB",
-         "parts": [
-          158,
-          149,
-          37,
-          79
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "Compression test: root picks the factor · 1 GB",
-         "parts": [
-          131,
-          96,
+        "factor": {
+         "nq": [
           42,
-          87
+          0,
+          0,
+          139
          ],
-         "note": "1.3 reads/q"
-        },
-        {
-         "label": "Compression test: root picks the factor · 2 GB",
-         "parts": [
-          197,
-          181,
-          77,
-          99
+         "hotpotqa": [
+          28,
+          0,
+          0,
+          67
          ],
-         "note": "2.0 reads/q"
-        },
-        {
-         "label": "First runs: root picks order, factor and size · 256 MB",
-         "parts": [
-          185,
-          134,
-          29,
-          87
-         ],
-         "note": "1.6 reads/q"
-        },
-        {
-         "label": "First runs: root picks order, factor and size · 2 GB",
-         "parts": [
-          169,
-          73,
+         "musique": [
           26,
-          92
+          0,
+          0,
+          63
          ],
-         "note": "1.3 reads/q"
-        },
-        {
-         "label": "Wide reads: 100+ chunks, compressed only when needed · 256 MB",
-         "parts": [
-          146,
-          30,
-          38,
-          72
-         ],
-         "note": "1.0 reads/q"
-        },
-        {
-         "label": "Wide reads: 100+ chunks, compressed only when needed · 2 GB",
-         "parts": [
-          159,
-          49,
-          46,
-          64
-         ],
-         "note": "1.2 reads/q"
-        },
-        {
-         "label": "Wide reads: 50+ chunks, compressed only when needed · 256 MB",
-         "parts": [
-          155,
-          23,
+         "qampari": [
           45,
-          65
-         ],
-         "note": "1.0 reads/q"
-        },
-        {
-         "label": "Wide reads: 50+ chunks, compressed only when needed · 2 GB",
-         "parts": [
-          152,
-          22,
-          46,
-          72
-         ],
-         "note": "1.1 reads/q"
-        }
-       ]
-      },
-      {
-       "name": "LOFT-1m",
-       "rows": [
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 256 MB",
-         "parts": [
-          302,
-          183,
-          80,
-          84
-         ],
-         "note": "2.4 reads/q"
-        },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 512 MB",
-         "parts": [
-          265,
-          168,
-          54,
-          86
-         ],
-         "note": "2.1 reads/q"
-        },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 1 GB",
-         "parts": [
-          279,
-          159,
-          76,
-          76
-         ],
-         "note": "2.1 reads/q"
-        },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 2 GB",
-         "parts": [
-          258,
-          133,
-          67,
-          84
-         ],
-         "note": "2.0 reads/q"
-        },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 4 GB",
-         "parts": [
-          289,
-          172,
-          81,
-          90
-         ],
-         "note": "2.3 reads/q"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "stack",
-     "title": "By task: compression factor of each read (every LOFT-128k run where the root picks it)",
-     "legend": [
-      [
-       "blue",
-       "×1"
-      ],
-      [
-       "aqua",
-       "×2"
-      ],
-      [
-       "yellow",
-       "×4"
-      ],
-      [
-       "orange",
-       "×8"
-      ]
-     ],
-     "sections": [
-      {
-       "name": "",
-       "rows": [
-        {
-         "label": "nq",
-         "parts": [
-          446,
+          0,
           1,
-          9,
-          1223
+          63
          ],
-         "note": "2.2 reads/q"
-        },
-        {
-         "label": "hotpotqa",
-         "parts": [
-          381,
+         "quest": [
+          35,
           0,
-          4,
-          656
+          0,
+          18
          ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "musique",
-         "parts": [
-          428,
-          0,
-          13,
-          629
-         ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "qampari",
-         "parts": [
-          510,
-          1,
-          15,
-          643
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "quest",
-         "parts": [
-          407,
-          0,
-          2,
-          340
-         ],
-         "note": "1.0 reads/q"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "stack",
-     "title": "Compression factor of each read, run by run",
-     "legend": [
-      [
-       "blue",
-       "×1"
-      ],
-      [
-       "aqua",
-       "×2"
-      ],
-      [
-       "yellow",
-       "×4"
-      ],
-      [
-       "orange",
-       "×8"
-      ]
-     ],
-     "sections": [
-      {
-       "name": "LOFT-128k",
-       "rows": [
-        {
-         "label": "1 GB test: root picks factor and any size · 1 GB",
-         "parts": [
-          156,
-          0,
-          0,
-          265
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor and size from a list · 1 GB",
-         "parts": [
-          175,
-          0,
-          0,
-          200
-         ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
-         "parts": [
-          134,
-          0,
-          0,
-          257
-         ],
-         "note": "1.4 reads/q"
-        },
-        {
-         "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
-         "parts": [
-          159,
-          0,
-          0,
-          249
-         ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "Compression test: root picks the factor · 256 MB",
-         "parts": [
+         "all": [
           176,
           0,
           1,
           350
-         ],
-         "note": "1.9 reads/q"
+         ]
         },
-        {
-         "label": "Compression test: root picks the factor · 512 MB",
-         "parts": [
-          179,
+        "size": {
+         "nq": [
           1,
+          0,
+          155,
           4,
-          239
+          3,
+          5,
+          0
          ],
-         "note": "1.5 reads/q"
-        },
-        {
-         "label": "Compression test: root picks the factor · 1 GB",
-         "parts": [
-          199,
+         "hotpotqa": [
           0,
           0,
-          157
+          59,
+          5,
+          2,
+          6,
+          0
          ],
-         "note": "1.3 reads/q"
-        },
-        {
-         "label": "Compression test: root picks the factor · 2 GB",
-         "parts": [
-          210,
+         "musique": [
           0,
+          0,
+          28,
+          16,
+          7,
+          14,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          72,
+          19,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          22,
+          8,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1,
+          0,
+          336,
+          52,
+          13,
+          25,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          11,
+          22,
+          6,
+          10
+         ],
+         "hotpotqa": [
+          19,
           12,
-          332
+          8,
+          13,
+          3
          ],
-         "note": "2.0 reads/q"
+         "musique": [
+          23,
+          21,
+          2,
+          2,
+          7
+         ],
+         "qampari": [
+          20,
+          17,
+          9,
+          2,
+          7
+         ],
+         "quest": [
+          25,
+          20,
+          3,
+          4,
+          3
+         ],
+         "all": [
+          93,
+          81,
+          44,
+          27,
+          30
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_graph_256mb_kvfix2",
+       "label": "First runs: graph order, root picks factor and size · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "order"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          0,
+          0,
+          37,
+          9
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          47,
+          16
+         ],
+         "musique": [
+          0,
+          0,
+          98,
+          19
+         ],
+         "qampari": [
+          0,
+          0,
+          53,
+          15
+         ],
+         "quest": [
+          0,
+          0,
+          37,
+          16
+         ],
+         "all": [
+          0,
+          0,
+          272,
+          75
+         ]
         },
-        {
-         "label": "First runs: graph order, root picks factor and size · 256 MB",
-         "parts": [
+        "factor": {
+         "nq": [
+          16,
+          0,
+          1,
+          29
+         ],
+         "hotpotqa": [
+          22,
+          0,
+          1,
+          40
+         ],
+         "musique": [
+          36,
+          0,
+          7,
+          74
+         ],
+         "qampari": [
+          28,
+          0,
+          1,
+          39
+         ],
+         "quest": [
+          23,
+          0,
+          1,
+          29
+         ],
+         "all": [
           125,
           0,
           11,
           211
-         ],
-         "note": "1.3 reads/q"
+         ]
         },
-        {
-         "label": "First runs: graph order, root picks factor and size · 2 GB",
-         "parts": [
-          159,
+        "size": {
+         "nq": [
+          3,
+          3,
+          31,
           0,
-          9,
-          223
+          0,
+          0,
+          0
          ],
-         "note": "1.4 reads/q"
+         "hotpotqa": [
+          2,
+          3,
+          39,
+          0,
+          1,
+          2,
+          0
+         ],
+         "musique": [
+          5,
+          10,
+          79,
+          4,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          11,
+          4,
+          31,
+          3,
+          1,
+          3,
+          0
+         ],
+         "quest": [
+          1,
+          8,
+          28,
+          0,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          22,
+          28,
+          208,
+          7,
+          2,
+          5,
+          0
+         ]
         },
-        {
-         "label": "First runs: query order, root picks factor and size · 256 MB",
-         "parts": [
+        "reads": {
+         "nq": [
+          16,
+          33,
+          5,
+          1,
+          0
+         ],
+         "hotpotqa": [
+          13,
+          28,
+          8,
+          5,
+          1
+         ],
+         "musique": [
+          8,
+          14,
+          14,
+          10,
+          9
+         ],
+         "qampari": [
+          16,
+          26,
+          10,
+          1,
+          2
+         ],
+         "quest": [
+          16,
+          30,
+          6,
+          2,
+          1
+         ],
+         "all": [
+          69,
+          131,
+          43,
+          19,
+          13
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_query_256mb_kvfix2",
+       "label": "First runs: query order, root picks factor and size · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "order"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          141,
+          0,
+          0,
+          19
+         ],
+         "hotpotqa": [
+          29,
+          0,
+          0,
+          13
+         ],
+         "musique": [
+          72,
+          0,
+          0,
+          22
+         ],
+         "qampari": [
+          52,
+          0,
+          0,
+          16
+         ],
+         "quest": [
+          40,
+          0,
+          0,
+          19
+         ],
+         "all": [
+          334,
+          0,
+          0,
+          89
+         ]
+        },
+        "factor": {
+         "nq": [
+          23,
+          0,
+          1,
+          136
+         ],
+         "hotpotqa": [
+          12,
+          0,
+          1,
+          29
+         ],
+         "musique": [
+          27,
+          0,
+          0,
+          67
+         ],
+         "qampari": [
+          30,
+          0,
+          0,
+          38
+         ],
+         "quest": [
+          22,
+          0,
+          0,
+          37
+         ],
+         "all": [
           114,
           0,
           2,
           307
-         ],
-         "note": "1.5 reads/q"
+         ]
         },
-        {
-         "label": "First runs: query order, root picks factor and size · 2 GB",
-         "parts": [
-          96,
+        "size": {
+         "nq": [
+          62,
+          33,
+          36,
+          8,
+          2,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          5,
+          11,
+          7,
+          2,
+          2,
+          2,
+          0
+         ],
+         "musique": [
+          10,
+          3,
+          43,
+          12,
+          2,
+          2,
+          0
+         ],
+         "qampari": [
+          8,
+          31,
+          9,
           1,
-          4,
-          196
+          1,
+          2,
+          0
          ],
-         "note": "1.1 reads/q"
+         "quest": [
+          18,
+          1,
+          16,
+          4,
+          1,
+          0,
+          0
+         ],
+         "all": [
+          103,
+          79,
+          111,
+          27,
+          8,
+          6,
+          0
+         ]
         },
-        {
-         "label": "First runs: root picks order, factor and size · 256 MB",
-         "parts": [
+        "reads": {
+         "nq": [
+          14,
+          12,
+          14,
+          3,
+          12
+         ],
+         "hotpotqa": [
+          30,
+          16,
+          6,
+          2,
+          1
+         ],
+         "musique": [
+          29,
+          17,
+          3,
+          1,
+          5
+         ],
+         "qampari": [
+          15,
+          23,
+          11,
+          4,
+          2
+         ],
+         "quest": [
+          22,
+          22,
+          8,
+          0,
+          3
+         ],
+         "all": [
+          110,
+          90,
+          42,
+          10,
+          23
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_256mb_kvfix2",
+       "label": "First runs: root picks order, factor and size · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          47,
+          75,
+          15,
+          10
+         ],
+         "hotpotqa": [
+          32,
+          25,
+          0,
+          25
+         ],
+         "musique": [
+          25,
+          19,
+          8,
+          20
+         ],
+         "qampari": [
+          50,
+          4,
+          2,
+          16
+         ],
+         "quest": [
+          31,
+          11,
+          4,
+          16
+         ],
+         "all": [
+          185,
+          134,
+          29,
+          87
+         ]
+        },
+        "factor": {
+         "nq": [
+          30,
+          0,
+          0,
+          117
+         ],
+         "hotpotqa": [
+          34,
+          0,
+          0,
+          48
+         ],
+         "musique": [
+          23,
+          0,
+          0,
+          49
+         ],
+         "qampari": [
+          41,
+          0,
+          0,
+          31
+         ],
+         "quest": [
+          22,
+          0,
+          0,
+          40
+         ],
+         "all": [
           150,
           0,
           0,
           285
-         ],
-         "note": "1.6 reads/q"
+         ]
         },
-        {
-         "label": "First runs: root picks order, factor and size · 2 GB",
-         "parts": [
+        "size": {
+         "nq": [
+          36,
+          36,
+          30,
+          15,
+          18,
+          2,
+          0
+         ],
+         "hotpotqa": [
+          13,
+          20,
+          21,
+          3,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          4,
+          14,
+          23,
+          11,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          29,
+          20,
+          6,
+          0,
+          0,
+          1,
+          0
+         ],
+         "quest": [
+          16,
+          11,
+          10,
+          1,
+          6,
+          2,
+          0
+         ],
+         "all": [
+          98,
+          101,
+          90,
+          30,
+          24,
+          5,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          13,
+          14,
+          7,
+          11
+         ],
+         "hotpotqa": [
+          19,
+          11,
+          11,
+          12,
+          2
+         ],
+         "musique": [
+          25,
+          15,
+          6,
+          5,
+          4
+         ],
+         "qampari": [
+          23,
+          17,
+          5,
+          3,
+          7
+         ],
+         "quest": [
+          28,
+          19,
+          4,
+          0,
+          4
+         ],
+         "all": [
+          105,
+          75,
+          40,
+          27,
+          28
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_256mb_wide100",
+       "label": "Wide reads: 100+ chunks, compressed only when needed · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          43,
+          3,
+          14,
+          5
+         ],
+         "hotpotqa": [
+          27,
+          7,
+          11,
+          14
+         ],
+         "musique": [
+          33,
+          12,
+          8,
+          23
+         ],
+         "qampari": [
+          26,
+          3,
+          3,
+          11
+         ],
+         "quest": [
+          17,
+          5,
+          2,
+          19
+         ],
+         "all": [
+          146,
+          30,
+          38,
+          72
+         ]
+        },
+        "factor": {
+         "nq": [
+          65,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          58,
+          0,
+          0,
+          1
+         ],
+         "musique": [
+          72,
+          0,
+          0,
+          4
+         ],
+         "qampari": [
+          43,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          43,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          281,
+          0,
+          0,
+          5
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          2,
+          2,
+          2,
+          54,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          2,
+          3,
+          2,
+          38,
+          0
+         ],
+         "musique": [
+          1,
+          2,
+          2,
+          4,
+          8,
+          36,
+          0
+         ],
+         "qampari": [
+          4,
+          4,
+          0,
+          0,
+          2,
+          22,
+          0
+         ],
+         "quest": [
+          5,
+          3,
+          0,
+          0,
+          2,
+          14,
+          0
+         ],
+         "all": [
+          10,
+          9,
+          6,
+          9,
+          16,
+          164,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          11,
+          30,
+          11,
+          1,
+          2
+         ],
+         "hotpotqa": [
+          16,
+          26,
+          10,
+          1,
+          2
+         ],
+         "musique": [
+          18,
+          21,
+          7,
+          3,
+          6
+         ],
+         "qampari": [
+          25,
+          27,
+          1,
+          1,
+          1
+         ],
+         "quest": [
+          27,
+          23,
+          3,
+          0,
+          2
+         ],
+         "all": [
+          97,
+          127,
+          32,
+          6,
+          13
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_256mb_wide50",
+       "label": "Wide reads: 50+ chunks, compressed only when needed · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          43,
+          9,
+          14,
+          7
+         ],
+         "hotpotqa": [
+          31,
+          4,
+          16,
+          9
+         ],
+         "musique": [
+          37,
+          5,
+          9,
+          19
+         ],
+         "qampari": [
+          27,
+          0,
+          4,
+          14
+         ],
+         "quest": [
+          17,
+          5,
+          2,
+          16
+         ],
+         "all": [
+          155,
+          23,
+          45,
+          65
+         ]
+        },
+        "factor": {
+         "nq": [
+          73,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          59,
+          0,
+          0,
+          1
+         ],
+         "musique": [
+          70,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          45,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          40,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          287,
+          0,
+          0,
+          1
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          0,
+          0,
+          66,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          2,
+          0,
+          1,
+          1,
+          47,
+          0,
+          0
+         ],
+         "musique": [
+          2,
+          3,
+          3,
+          1,
+          42,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          0,
+          31,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          1,
+          1,
+          0,
+          22,
+          0,
+          0
+         ],
+         "all": [
+          4,
+          4,
+          5,
+          2,
+          208,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          27,
+          14,
+          2,
+          3
+         ],
+         "hotpotqa": [
+          20,
+          22,
+          8,
+          3,
+          2
+         ],
+         "musique": [
+          23,
+          18,
+          7,
+          1,
+          6
+         ],
+         "qampari": [
+          23,
+          24,
+          5,
+          1,
+          2
+         ],
+         "quest": [
+          28,
+          20,
+          5,
+          1,
+          1
+         ],
+         "all": [
+          103,
+          111,
+          39,
+          8,
+          14
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_need_512mb",
+       "label": "Compression test: compressed only when a read does not fit · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          39,
+          11,
+          17,
+          4
+         ],
+         "hotpotqa": [
+          25,
+          11,
+          16,
+          11
+         ],
+         "musique": [
+          19,
+          6,
+          4,
+          29
+         ],
+         "qampari": [
+          25,
+          5,
+          6,
+          8
+         ],
+         "quest": [
+          14,
+          11,
+          8,
+          14
+         ],
+         "all": [
+          122,
+          44,
+          51,
+          66
+         ]
+        },
+        "factor": {
+         "nq": [
+          68,
+          1,
+          2,
+          0
+         ],
+         "hotpotqa": [
+          63,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          58,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          42,
+          0,
+          2,
+          0
+         ],
+         "quest": [
+          37,
+          7,
+          3,
+          0
+         ],
+         "all": [
+          268,
+          8,
+          7,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          64,
+          0,
+          1,
+          2,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          50,
+          2,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          24,
+          5,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          32,
+          2,
+          0,
+          2,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          13,
+          10,
+          7,
+          3,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          183,
+          19,
+          8,
+          7,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          25,
+          17,
+          1,
+          2
+         ],
+         "hotpotqa": [
+          20,
+          18,
+          12,
+          3,
+          2
+         ],
+         "musique": [
+          19,
+          29,
+          2,
+          1,
+          4
+         ],
+         "qampari": [
+          27,
+          23,
+          3,
+          0,
+          2
+         ],
+         "quest": [
+          33,
+          13,
+          5,
+          2,
+          2
+         ],
+         "all": [
+          109,
+          108,
+          39,
+          7,
+          12
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x2_512mb",
+       "label": "Compression test: every read ×2 · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          35,
+          39,
+          15,
+          10
+         ],
+         "hotpotqa": [
+          22,
+          23,
+          13,
+          14
+         ],
+         "musique": [
+          22,
+          41,
+          6,
+          29
+         ],
+         "qampari": [
+          15,
+          14,
+          10,
+          14
+         ],
+         "quest": [
+          16,
+          12,
+          11,
+          23
+         ],
+         "all": [
+          110,
+          129,
+          55,
+          90
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          99,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          72,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          98,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          53,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          62,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          384,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          57,
+          32,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          49,
+          6,
+          3,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          58,
+          11,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          34,
+          4,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          11,
+          23,
+          5,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          209,
+          76,
+          9,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          19,
+          17,
+          4,
+          6
+         ],
+         "hotpotqa": [
+          20,
+          15,
+          10,
+          6,
+          4
+         ],
+         "musique": [
+          15,
+          20,
+          8,
+          7,
+          5
+         ],
+         "qampari": [
+          29,
+          17,
+          3,
+          2,
+          4
+         ],
+         "quest": [
+          22,
+          21,
+          5,
+          5,
+          2
+         ],
+         "all": [
+          95,
+          92,
+          43,
+          24,
+          21
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x4_512mb",
+       "label": "Compression test: every read ×4 · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          71,
+          92,
+          13,
+          16
+         ],
+         "hotpotqa": [
+          33,
+          33,
+          14,
+          27
+         ],
+         "musique": [
+          27,
+          26,
+          3,
+          33
+         ],
+         "qampari": [
+          51,
+          24,
+          9,
+          17
+         ],
+         "quest": [
+          19,
+          31,
+          8,
+          18
+         ],
+         "all": [
+          201,
+          206,
+          47,
+          111
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          192,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          107,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          89,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          101,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          76,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          565,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          5,
+          108,
+          37,
+          22,
+          4,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          57,
+          9,
+          8,
+          6,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          39,
+          16,
+          1,
+          0,
+          0
+         ],
+         "qampari": [
+          4,
+          1,
+          65,
+          1,
+          3,
+          10,
+          0
+         ],
+         "quest": [
+          1,
+          9,
+          22,
+          14,
+          12,
+          0,
+          0
+         ],
+         "all": [
+          5,
+          15,
+          291,
+          77,
+          46,
+          20,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          17,
+          12,
+          5,
+          12
+         ],
+         "hotpotqa": [
+          16,
+          15,
+          9,
+          6,
+          9
+         ],
+         "musique": [
+          13,
+          25,
+          5,
+          9,
+          3
+         ],
+         "qampari": [
+          29,
+          11,
+          4,
+          2,
+          9
+         ],
+         "quest": [
+          29,
+          15,
+          6,
+          1,
+          4
+         ],
+         "all": [
+          96,
+          83,
+          36,
+          23,
+          37
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x8_512mb",
+       "label": "Compression test: every read ×8 · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          60,
+          104,
+          14,
+          17
+         ],
+         "hotpotqa": [
+          22,
+          38,
+          11,
+          31
+         ],
+         "musique": [
+          18,
+          35,
+          4,
+          32
+         ],
+         "qampari": [
+          67,
+          34,
+          16,
+          14
+         ],
+         "quest": [
+          13,
+          15,
+          7,
+          12
+         ],
+         "all": [
+          180,
+          226,
+          52,
+          106
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          0,
+          195
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          102
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          89
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          131
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          47
+         ],
+         "all": [
+          0,
+          0,
+          0,
+          564
+         ]
+        },
+        "size": {
+         "nq": [
+          3,
+          0,
+          120,
+          25,
+          14,
+          16,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          56,
+          7,
+          7,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          34,
+          15,
+          4,
+          4,
+          0
+         ],
+         "qampari": [
+          0,
+          1,
+          102,
+          13,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          10,
+          15,
+          4,
+          6,
+          0
+         ],
+         "all": [
+          3,
+          1,
+          322,
+          75,
+          30,
+          27,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          8,
+          12,
+          15,
+          4,
+          16
+         ],
+         "hotpotqa": [
+          17,
+          12,
+          9,
+          8,
+          9
+         ],
+         "musique": [
+          13,
+          26,
+          6,
+          4,
+          6
+         ],
+         "qampari": [
+          29,
+          12,
+          3,
+          1,
+          10
+         ],
+         "quest": [
+          31,
+          14,
+          4,
+          3,
+          3
+         ],
+         "all": [
+          98,
+          76,
+          37,
+          20,
+          44
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_root_512mb",
+       "label": "Compression test: root picks the factor · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          59,
+          49,
+          14,
+          7
+         ],
+         "hotpotqa": [
+          25,
+          37,
+          4,
+          17
+         ],
+         "musique": [
+          24,
+          21,
+          1,
+          27
+         ],
+         "qampari": [
+          37,
+          28,
+          12,
+          10
+         ],
+         "quest": [
+          13,
+          14,
+          6,
+          18
+         ],
+         "all": [
+          158,
+          149,
+          37,
+          79
+         ]
+        },
+        "factor": {
+         "nq": [
+          50,
+          1,
+          0,
+          78
+         ],
+         "hotpotqa": [
+          30,
+          0,
+          0,
+          53
+         ],
+         "musique": [
+          35,
+          0,
+          0,
+          38
+         ],
+         "qampari": [
+          33,
+          0,
+          4,
+          50
+         ],
+         "quest": [
+          31,
+          0,
+          0,
+          20
+         ],
+         "all": [
+          179,
+          1,
+          4,
+          239
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          115,
+          7,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          62,
+          4,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          31,
+          6,
+          2,
+          7,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          65,
+          12,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          16,
+          17,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          289,
+          46,
+          2,
+          7,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          11,
+          12,
+          18,
+          8,
+          6
+         ],
+         "hotpotqa": [
+          23,
+          10,
+          6,
+          11,
+          5
+         ],
+         "musique": [
+          20,
+          25,
+          3,
+          2,
+          5
+         ],
+         "qampari": [
+          28,
+          14,
+          9,
+          0,
+          4
+         ],
+         "quest": [
+          28,
+          19,
+          4,
+          1,
+          3
+         ],
+         "all": [
+          110,
+          80,
+          40,
+          22,
+          23
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_abl_C_rootfree_1gb",
+       "label": "1 GB test: root picks factor and any size · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          51,
+          57,
+          10,
+          10
+         ],
+         "hotpotqa": [
+          36,
+          19,
+          6,
+          25
+         ],
+         "musique": [
+          24,
+          6,
+          1,
+          31
+         ],
+         "qampari": [
+          59,
+          5,
+          11,
+          20
+         ],
+         "quest": [
+          15,
+          9,
+          3,
+          23
+         ],
+         "all": [
+          185,
+          96,
+          31,
+          109
+         ]
+        },
+        "factor": {
+         "nq": [
+          23,
+          0,
+          0,
+          105
+         ],
+         "hotpotqa": [
+          28,
+          0,
+          0,
+          58
+         ],
+         "musique": [
+          32,
+          0,
+          0,
+          30
+         ],
+         "qampari": [
+          45,
+          0,
+          0,
+          50
+         ],
+         "quest": [
+          28,
+          0,
+          0,
+          22
+         ],
+         "all": [
+          156,
+          0,
+          0,
+          265
+         ]
+        },
+        "size": {
+         "nq": [
+          29,
+          31,
+          35,
+          14,
+          9,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          10,
+          19,
+          26,
+          4,
+          1,
+          1,
+          0
+         ],
+         "musique": [
+          4,
+          7,
+          9,
+          11,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          40,
+          23,
+          6,
+          3,
+          1,
+          2,
+          0
+         ],
+         "quest": [
+          7,
+          4,
+          9,
+          0,
+          6,
+          1,
+          0
+         ],
+         "all": [
+          90,
+          84,
+          85,
+          32,
+          17,
+          4,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          13,
+          17,
+          5,
+          10
+         ],
+         "hotpotqa": [
+          11,
+          23,
+          9,
+          10,
+          2
+         ],
+         "musique": [
+          16,
+          25,
+          7,
+          6,
+          1
+         ],
+         "qampari": [
+          20,
+          14,
+          8,
+          4,
+          9
+         ],
+         "quest": [
+          21,
+          27,
+          3,
+          2,
+          2
+         ],
+         "all": [
+          78,
+          102,
+          44,
+          27,
+          24
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_abl_C_rootN_1gb",
+       "label": "1 GB test: root picks factor and size from a list · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          72,
+          39,
+          7,
+          10
+         ],
+         "hotpotqa": [
+          22,
+          20,
+          1,
+          18
+         ],
+         "musique": [
+          7,
+          5,
+          1,
+          26
+         ],
+         "qampari": [
+          36,
+          28,
+          2,
+          19
+         ],
+         "quest": [
+          14,
+          18,
+          2,
+          28
+         ],
+         "all": [
+          151,
+          110,
+          13,
+          101
+         ]
+        },
+        "factor": {
+         "nq": [
+          43,
+          0,
+          0,
+          85
+         ],
+         "hotpotqa": [
+          20,
+          0,
+          0,
+          41
+         ],
+         "musique": [
+          27,
+          0,
+          0,
+          12
+         ],
+         "qampari": [
+          43,
+          0,
+          0,
+          42
+         ],
+         "quest": [
+          42,
+          0,
+          0,
+          20
+         ],
+         "all": [
+          175,
+          0,
+          0,
+          200
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          1,
+          90,
+          15,
+          9,
+          3,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          34,
+          6,
+          1,
+          2,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          7,
+          6,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          62,
+          1,
+          1,
+          2,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          17,
+          12,
+          3,
+          2,
+          0
+         ],
+         "all": [
+          0,
+          1,
+          210,
+          40,
+          14,
+          9,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          11,
+          19,
+          9,
+          7
+         ],
+         "hotpotqa": [
+          25,
+          14,
+          6,
+          7,
+          3
+         ],
+         "musique": [
+          24,
+          25,
+          4,
+          2,
+          0
+         ],
+         "qampari": [
+          19,
+          12,
+          16,
+          5,
+          3
+         ],
+         "quest": [
+          18,
+          25,
+          6,
+          2,
+          4
+         ],
+         "all": [
+          95,
+          87,
+          51,
+          25,
+          17
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_abl_C_rootfactor_1gb_n25",
+       "label": "1 GB test: root picks factor, reads of 25+ chunks · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          52,
+          38,
+          9,
+          12
+         ],
+         "hotpotqa": [
+          36,
+          26,
+          4,
+          18
+         ],
+         "musique": [
+          24,
+          8,
+          5,
+          25
+         ],
+         "qampari": [
+          50,
+          12,
+          1,
+          15
+         ],
+         "quest": [
+          24,
+          8,
+          3,
+          21
+         ],
+         "all": [
+          186,
+          92,
+          22,
+          91
+         ]
+        },
+        "factor": {
+         "nq": [
+          24,
+          0,
+          0,
+          87
+         ],
+         "hotpotqa": [
+          27,
+          0,
+          0,
+          57
+         ],
+         "musique": [
+          26,
+          0,
+          0,
+          36
+         ],
+         "qampari": [
+          32,
+          0,
+          0,
+          46
+         ],
+         "quest": [
+          25,
+          0,
+          0,
+          31
+         ],
+         "all": [
+          134,
+          0,
+          0,
+          257
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          0,
+          98,
+          1,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          63,
+          2,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          37,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          61,
+          1,
+          1,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          29,
+          5,
+          1,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          0,
+          288,
+          9,
+          3,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          11,
+          17,
+          8,
+          9
+         ],
+         "hotpotqa": [
+          18,
+          14,
+          9,
+          11,
+          3
+         ],
+         "musique": [
+          19,
+          24,
+          5,
+          2,
+          5
+         ],
+         "qampari": [
+          22,
+          15,
+          9,
+          2,
+          7
+         ],
+         "quest": [
+          22,
+          23,
+          7,
+          0,
+          3
+         ],
+         "all": [
+          91,
+          87,
+          47,
+          23,
+          27
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_abl_C_rootfactor_1gb_n50",
+       "label": "1 GB test: root picks factor, reads of 50+ chunks · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          47,
+          34,
+          3,
+          13
+         ],
+         "hotpotqa": [
+          30,
+          34,
+          1,
+          25
+         ],
+         "musique": [
+          29,
+          4,
+          4,
+          32
+         ],
+         "qampari": [
+          56,
+          7,
+          4,
+          16
+         ],
+         "quest": [
+          18,
+          13,
+          9,
+          29
+         ],
+         "all": [
+          180,
+          92,
+          21,
+          115
+         ]
+        },
+        "factor": {
+         "nq": [
+          26,
+          0,
+          0,
+          71
+         ],
+         "hotpotqa": [
+          37,
+          0,
+          0,
+          53
+         ],
+         "musique": [
+          34,
+          0,
+          0,
+          35
+         ],
+         "qampari": [
+          31,
+          0,
+          0,
+          52
+         ],
+         "quest": [
+          31,
+          0,
+          0,
+          38
+         ],
+         "all": [
+          159,
+          0,
+          0,
+          249
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          1,
+          0,
+          0,
+          82,
+          1,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          1,
+          2,
+          59,
+          3,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          0,
+          37,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          1,
+          0,
+          0,
+          64,
+          2,
+          0
+         ],
+         "quest": [
+          0,
+          8,
+          3,
+          1,
+          27,
+          1,
+          0
+         ],
+         "all": [
+          0,
+          10,
+          4,
+          3,
+          269,
+          7,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          17,
+          14,
+          9,
+          5
+         ],
+         "hotpotqa": [
+          15,
+          17,
+          11,
+          9,
+          3
+         ],
+         "musique": [
+          13,
+          27,
+          7,
+          6,
+          2
+         ],
+         "qampari": [
+          20,
+          16,
+          7,
+          5,
+          7
+         ],
+         "quest": [
+          19,
+          26,
+          5,
+          2,
+          3
+         ],
+         "all": [
+          77,
+          103,
+          44,
+          31,
+          20
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_need_1gb",
+       "label": "Compression test: compressed only when a read does not fit · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          40,
+          14,
+          19,
+          9
+         ],
+         "hotpotqa": [
+          25,
+          8,
+          12,
+          11
+         ],
+         "musique": [
+          21,
+          13,
+          8,
+          28
+         ],
+         "qampari": [
+          18,
+          3,
+          1,
+          6
+         ],
+         "quest": [
+          10,
+          2,
+          1,
+          21
+         ],
+         "all": [
+          114,
+          40,
+          41,
+          75
+         ]
+        },
+        "factor": {
+         "nq": [
+          80,
+          1,
+          0,
+          1
+         ],
+         "hotpotqa": [
+          56,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          66,
+          4,
+          0,
+          0
+         ],
+         "qampari": [
+          26,
+          2,
+          0,
+          0
+         ],
+         "quest": [
+          32,
+          2,
+          0,
+          0
+         ],
+         "all": [
+          260,
+          9,
+          0,
+          1
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          56,
+          15,
+          1,
+          1,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          42,
+          3,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          34,
+          3,
+          1,
+          4,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          17,
+          3,
+          0,
+          2,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          7,
+          4,
+          0,
+          2,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          156,
+          28,
+          2,
+          9,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          7,
+          25,
+          18,
+          1,
+          4
+         ],
+         "hotpotqa": [
+          21,
+          18,
+          12,
+          3,
+          1
+         ],
+         "musique": [
+          20,
+          28,
+          2,
+          1,
+          4
+         ],
+         "qampari": [
+          35,
+          16,
+          3,
+          0,
+          1
+         ],
+         "quest": [
+          28,
+          23,
+          2,
+          1,
+          1
+         ],
+         "all": [
+          111,
+          110,
+          37,
+          6,
+          11
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x2_1gb",
+       "label": "Compression test: every read ×2 · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          37,
+          31,
+          20,
+          10
+         ],
+         "hotpotqa": [
+          24,
+          26,
+          19,
+          18
+         ],
+         "musique": [
+          31,
+          47,
+          4,
+          33
+         ],
+         "qampari": [
+          22,
+          21,
+          10,
+          12
+         ],
+         "quest": [
+          13,
+          22,
+          13,
+          17
+         ],
+         "all": [
+          127,
+          147,
+          66,
+          90
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          98,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          87,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          115,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          65,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          65,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          430,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          59,
+          22,
+          6,
+          1,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          63,
+          4,
+          1,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          40,
+          32,
+          7,
+          3,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          47,
+          4,
+          1,
+          1,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          18,
+          23,
+          7,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          227,
+          85,
+          22,
+          6,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          21,
+          12,
+          6,
+          7
+         ],
+         "hotpotqa": [
+          19,
+          13,
+          14,
+          4,
+          5
+         ],
+         "musique": [
+          10,
+          22,
+          11,
+          6,
+          6
+         ],
+         "qampari": [
+          33,
+          11,
+          4,
+          1,
+          6
+         ],
+         "quest": [
+          27,
+          20,
+          3,
+          0,
+          5
+         ],
+         "all": [
+          98,
+          87,
+          44,
+          17,
+          29
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x4_1gb",
+       "label": "Compression test: every read ×4 · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          62,
+          98,
+          20,
+          15
+         ],
+         "hotpotqa": [
+          19,
+          26,
+          17,
+          23
+         ],
+         "musique": [
+          22,
+          39,
+          2,
+          38
+         ],
+         "qampari": [
+          63,
+          40,
+          11,
+          15
+         ],
+         "quest": [
+          12,
+          10,
+          3,
+          19
+         ],
+         "all": [
+          178,
+          213,
+          53,
+          110
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          195,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          85,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          101,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          129,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          44,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          554,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          5,
+          121,
+          29,
+          16,
+          9,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          48,
+          5,
+          5,
+          4,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          31,
+          15,
+          11,
+          6,
+          0
+         ],
+         "qampari": [
+          5,
+          15,
+          70,
+          12,
+          3,
+          9,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          9,
+          11,
+          1,
+          4,
+          0
+         ],
+         "all": [
+          5,
+          20,
+          279,
+          72,
+          36,
+          32,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          8,
+          15,
+          8,
+          4,
+          20
+         ],
+         "hotpotqa": [
+          22,
+          12,
+          9,
+          7,
+          5
+         ],
+         "musique": [
+          9,
+          28,
+          8,
+          2,
+          8
+         ],
+         "qampari": [
+          28,
+          11,
+          5,
+          2,
+          9
+         ],
+         "quest": [
+          24,
+          22,
+          6,
+          2,
+          1
+         ],
+         "all": [
+          91,
+          88,
+          36,
+          17,
+          43
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x8_1gb",
+       "label": "Compression test: every read ×8 · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          63,
+          64,
+          38,
+          14
+         ],
+         "hotpotqa": [
+          22,
+          39,
+          11,
+          29
+         ],
+         "musique": [
+          19,
+          59,
+          4,
+          31
+         ],
+         "qampari": [
+          69,
+          64,
+          0,
+          18
+         ],
+         "quest": [
+          13,
+          8,
+          4,
+          17
+         ],
+         "all": [
+          186,
+          234,
+          57,
+          109
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          0,
+          179
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          101
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          113
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          151
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          42
+         ],
+         "all": [
+          0,
+          0,
+          0,
+          586
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          4,
+          114,
+          23,
+          15,
+          9,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          52,
+          11,
+          4,
+          5,
+          0
+         ],
+         "musique": [
+          0,
+          1,
+          34,
+          23,
+          9,
+          15,
+          0
+         ],
+         "qampari": [
+          1,
+          7,
+          108,
+          16,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          9,
+          10,
+          2,
+          4,
+          0
+         ],
+         "all": [
+          1,
+          12,
+          317,
+          83,
+          31,
+          33,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          13,
+          11,
+          13,
+          6,
+          12
+         ],
+         "hotpotqa": [
+          18,
+          12,
+          10,
+          7,
+          8
+         ],
+         "musique": [
+          12,
+          27,
+          5,
+          2,
+          9
+         ],
+         "qampari": [
+          22,
+          19,
+          1,
+          3,
+          10
+         ],
+         "quest": [
+          30,
+          14,
+          7,
+          2,
+          2
+         ],
+         "all": [
+          95,
+          83,
+          36,
+          20,
+          41
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_root_1gb",
+       "label": "Compression test: root picks the factor · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          59,
+          47,
+          8,
+          13
+         ],
+         "hotpotqa": [
+          26,
+          20,
+          6,
+          17
+         ],
+         "musique": [
+          12,
+          13,
+          5,
+          27
+         ],
+         "qampari": [
+          23,
+          6,
+          23,
+          13
+         ],
+         "quest": [
+          11,
+          10,
+          0,
+          17
+         ],
+         "all": [
+          131,
+          96,
+          42,
+          87
+         ]
+        },
+        "factor": {
+         "nq": [
+          67,
+          0,
+          0,
+          60
+         ],
+         "hotpotqa": [
+          36,
+          0,
+          0,
+          33
+         ],
+         "musique": [
+          34,
+          0,
+          0,
+          23
+         ],
+         "qampari": [
+          39,
+          0,
+          0,
+          26
+         ],
+         "quest": [
+          23,
+          0,
+          0,
+          15
+         ],
+         "all": [
+          199,
+          0,
+          0,
+          157
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          95,
+          18,
+          1,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          39,
+          12,
+          0,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          21,
+          4,
+          2,
+          3,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          44,
+          4,
+          2,
+          2,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          12,
+          8,
+          1,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          211,
+          46,
+          6,
+          6,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          7,
+          18,
+          15,
+          7,
+          8
+         ],
+         "hotpotqa": [
+          19,
+          18,
+          8,
+          7,
+          3
+         ],
+         "musique": [
+          21,
+          25,
+          2,
+          5,
+          2
+         ],
+         "qampari": [
+          28,
+          21,
+          2,
+          1,
+          3
+         ],
+         "quest": [
+          30,
+          20,
+          3,
+          0,
+          2
+         ],
+         "all": [
+          105,
+          102,
+          30,
+          20,
+          18
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x2_2gb",
+       "label": "Compression test: every read ×2 · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          36,
+          42,
+          21,
+          14
+         ],
+         "hotpotqa": [
+          25,
+          36,
+          18,
+          21
+         ],
+         "musique": [
+          17,
+          47,
+          9,
+          34
+         ],
+         "qampari": [
+          25,
+          13,
+          17,
+          10
+         ],
+         "quest": [
+          13,
+          17,
+          6,
+          13
+         ],
+         "all": [
+          116,
+          155,
+          71,
+          92
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          113,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          100,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          107,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          65,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          49,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          434,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          66,
+          20,
+          8,
+          5,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          57,
+          13,
+          5,
+          4,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          31,
+          28,
+          12,
+          2,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          53,
+          1,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          20,
+          12,
+          1,
+          3,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          227,
+          74,
+          27,
+          14,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          10,
+          18,
+          12,
+          7,
+          8
+         ],
+         "hotpotqa": [
+          21,
+          12,
+          12,
+          3,
+          7
+         ],
+         "musique": [
+          13,
+          25,
+          6,
+          4,
+          7
+         ],
+         "qampari": [
+          31,
+          12,
+          6,
+          1,
+          5
+         ],
+         "quest": [
+          30,
+          15,
+          6,
+          1,
+          3
+         ],
+         "all": [
+          105,
+          82,
+          42,
+          16,
+          30
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x4_2gb",
+       "label": "Compression test: every read ×4 · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          51,
+          74,
+          20,
+          16
+         ],
+         "hotpotqa": [
+          30,
+          75,
+          18,
+          25
+         ],
+         "musique": [
+          23,
+          81,
+          5,
+          33
+         ],
+         "qampari": [
+          67,
+          39,
+          9,
+          15
+         ],
+         "quest": [
+          12,
+          23,
+          5,
+          11
+         ],
+         "all": [
+          183,
+          292,
+          57,
+          100
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          161,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          148,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          142,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          130,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          51,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          632,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          4,
+          99,
+          19,
+          11,
+          12,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          66,
+          39,
+          10,
+          8,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          53,
+          23,
+          8,
+          25,
+          0
+         ],
+         "qampari": [
+          1,
+          15,
+          87,
+          11,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          18,
+          11,
+          4,
+          7,
+          0
+         ],
+         "all": [
+          1,
+          19,
+          323,
+          103,
+          34,
+          52,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          14,
+          15,
+          8,
+          7,
+          11
+         ],
+         "hotpotqa": [
+          17,
+          11,
+          10,
+          6,
+          11
+         ],
+         "musique": [
+          12,
+          23,
+          6,
+          2,
+          12
+         ],
+         "qampari": [
+          29,
+          13,
+          2,
+          2,
+          9
+         ],
+         "quest": [
+          33,
+          13,
+          3,
+          3,
+          3
+         ],
+         "all": [
+          105,
+          75,
+          29,
+          20,
+          46
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_x8_2gb",
+       "label": "Compression test: every read ×8 · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          62,
+          68,
+          13,
+          12
+         ],
+         "hotpotqa": [
+          21,
+          35,
+          11,
+          23
+         ],
+         "musique": [
+          18,
+          65,
+          2,
+          33
+         ],
+         "qampari": [
+          83,
+          31,
+          12,
+          21
+         ],
+         "quest": [
+          18,
+          19,
+          3,
+          9
+         ],
+         "all": [
+          202,
+          218,
+          41,
+          98
+         ]
+        },
+        "factor": {
+         "nq": [
+          0,
+          0,
+          0,
+          155
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          90
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          118
+         ],
+         "qampari": [
+          0,
+          0,
+          0,
+          147
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          49
+         ],
+         "all": [
+          0,
+          0,
+          0,
+          559
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          5,
+          100,
+          27,
+          5,
+          6,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          54,
+          7,
+          5,
+          1,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          42,
+          18,
+          6,
+          19,
+          0
+         ],
+         "qampari": [
+          6,
+          3,
+          114,
+          2,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          20,
+          13,
+          1,
+          6,
+          0
+         ],
+         "all": [
+          6,
+          8,
+          330,
+          67,
+          18,
+          32,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          12,
+          13,
+          10,
+          7,
+          13
+         ],
+         "hotpotqa": [
+          20,
+          12,
+          8,
+          9,
+          6
+         ],
+         "musique": [
+          15,
+          25,
+          1,
+          6,
+          8
+         ],
+         "qampari": [
+          27,
+          11,
+          4,
+          2,
+          11
+         ],
+         "quest": [
+          31,
+          15,
+          5,
+          1,
+          3
+         ],
+         "all": [
+          105,
+          76,
+          28,
+          25,
+          41
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_cmp_root_2gb",
+       "label": "Compression test: root picks the factor · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          74,
+          77,
+          13,
+          14
+         ],
+         "hotpotqa": [
+          30,
+          39,
+          12,
+          22
+         ],
+         "musique": [
+          26,
+          19,
+          1,
+          28
+         ],
+         "qampari": [
+          61,
+          40,
+          51,
+          11
+         ],
+         "quest": [
+          6,
+          6,
+          0,
+          24
+         ],
+         "all": [
+          197,
+          181,
+          77,
+          99
+         ]
+        },
+        "factor": {
+         "nq": [
+          53,
+          0,
+          4,
+          121
+         ],
+         "hotpotqa": [
+          32,
+          0,
+          0,
+          71
+         ],
+         "musique": [
+          37,
+          0,
+          0,
+          37
+         ],
+         "qampari": [
+          61,
+          0,
+          7,
+          95
+         ],
+         "quest": [
+          27,
+          0,
+          1,
+          8
+         ],
+         "all": [
+          210,
+          0,
+          12,
+          332
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          118,
+          21,
+          17,
+          8,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          53,
+          24,
+          1,
+          3,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          15,
+          27,
+          4,
+          0,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          140,
+          3,
+          2,
+          7,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          8,
+          3,
+          1,
+          0,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          334,
+          78,
+          25,
+          18,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          7,
+          11,
+          15,
+          9,
+          13
+         ],
+         "hotpotqa": [
+          17,
+          16,
+          7,
+          8,
+          7
+         ],
+         "musique": [
+          18,
+          23,
+          6,
+          3,
+          5
+         ],
+         "qampari": [
+          26,
+          13,
+          6,
+          3,
+          7
+         ],
+         "quest": [
+          24,
+          28,
+          1,
+          2,
+          0
+         ],
+         "all": [
+          92,
+          91,
+          35,
+          25,
+          32
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_graph_2gb_kvfix",
+       "label": "First runs: graph order, root picks factor and size · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "order"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          0,
+          0,
+          43,
+          7
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          53,
+          16
+         ],
+         "musique": [
+          0,
+          0,
+          124,
+          16
+         ],
+         "qampari": [
+          0,
+          0,
+          46,
+          17
+         ],
+         "quest": [
+          0,
+          0,
+          48,
+          21
+         ],
+         "all": [
+          0,
+          0,
+          314,
+          77
+         ]
+        },
+        "factor": {
+         "nq": [
+          15,
+          0,
+          1,
+          34
+         ],
+         "hotpotqa": [
+          22,
+          0,
+          1,
+          46
+         ],
+         "musique": [
+          40,
+          0,
+          6,
+          94
+         ],
+         "qampari": [
+          35,
+          0,
+          1,
+          27
+         ],
+         "quest": [
+          47,
+          0,
+          0,
+          22
+         ],
+         "all": [
+          159,
+          0,
+          9,
+          223
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          4,
+          36,
+          2,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          3,
+          1,
+          44,
+          2,
+          1,
+          2,
+          0
+         ],
+         "musique": [
+          6,
+          12,
+          104,
+          2,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          10,
+          4,
+          25,
+          2,
+          2,
+          3,
+          0
+         ],
+         "quest": [
+          3,
+          6,
+          39,
+          0,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          23,
+          27,
+          248,
+          8,
+          3,
+          5,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          19,
+          31,
+          2,
+          1,
+          2
+         ],
+         "hotpotqa": [
+          11,
+          25,
+          14,
+          4,
+          1
+         ],
+         "musique": [
+          6,
+          14,
+          12,
+          6,
+          17
+         ],
+         "qampari": [
+          13,
+          29,
+          10,
+          1,
+          2
+         ],
+         "quest": [
+          13,
+          33,
+          7,
+          0,
+          2
+         ],
+         "all": [
+          62,
+          132,
+          45,
+          12,
+          24
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_query_2gb_kvfix",
+       "label": "First runs: query order, root picks factor and size · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "order"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          76,
+          0,
+          0,
+          14
+         ],
+         "hotpotqa": [
+          28,
+          0,
+          0,
+          13
+         ],
+         "musique": [
+          36,
+          0,
+          0,
+          24
+         ],
+         "qampari": [
+          58,
+          0,
+          0,
+          5
+         ],
+         "quest": [
+          26,
+          0,
+          0,
+          17
+         ],
+         "all": [
+          224,
+          0,
+          0,
+          73
+         ]
+        },
+        "factor": {
+         "nq": [
+          17,
+          0,
+          2,
+          71
+         ],
+         "hotpotqa": [
+          14,
+          0,
+          1,
+          26
+         ],
+         "musique": [
+          28,
+          0,
+          0,
+          32
+         ],
+         "qampari": [
+          12,
+          1,
+          1,
+          49
+         ],
+         "quest": [
+          25,
+          0,
+          0,
+          18
+         ],
+         "all": [
+          96,
+          1,
+          4,
+          196
+         ]
+        },
+        "size": {
+         "nq": [
+          33,
+          11,
+          24,
+          5,
+          2,
+          1,
+          0
+         ],
+         "hotpotqa": [
+          7,
+          12,
+          8,
+          1,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          2,
+          3,
+          13,
+          14,
+          4,
+          0,
+          0
+         ],
+         "qampari": [
+          6,
+          36,
+          13,
+          1,
+          1,
+          1,
+          0
+         ],
+         "quest": [
+          13,
+          4,
+          8,
+          1,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          61,
+          66,
+          66,
+          22,
+          7,
+          2,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          14,
+          21,
+          12,
+          2,
+          6
+         ],
+         "hotpotqa": [
+          24,
+          23,
+          7,
+          0,
+          1
+         ],
+         "musique": [
+          24,
+          21,
+          3,
+          3,
+          4
+         ],
+         "qampari": [
+          12,
+          31,
+          10,
+          0,
+          2
+         ],
+         "quest": [
+          24,
+          24,
+          5,
+          1,
+          1
+         ],
+         "all": [
+          98,
+          120,
+          37,
+          6,
+          14
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_2gb_kvfix",
+       "label": "First runs: root picks order, factor and size · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          54,
+          27,
+          18,
+          8
+         ],
+         "hotpotqa": [
+          24,
+          24,
+          0,
+          25
+         ],
+         "musique": [
+          28,
+          8,
+          3,
+          23
+         ],
+         "qampari": [
+          48,
+          7,
+          1,
+          14
+         ],
+         "quest": [
+          15,
+          7,
+          4,
+          22
+         ],
+         "all": [
+          169,
+          73,
+          26,
+          92
+         ]
+        },
+        "factor": {
+         "nq": [
+          17,
+          0,
+          0,
+          90
+         ],
+         "hotpotqa": [
+          39,
+          0,
+          0,
+          34
+         ],
+         "musique": [
+          23,
+          0,
+          0,
+          39
+         ],
+         "qampari": [
+          35,
+          0,
+          0,
+          35
+         ],
+         "quest": [
+          26,
+          0,
+          0,
+          22
+         ],
+         "all": [
           140,
           0,
           0,
           220
+         ]
+        },
+        "size": {
+         "nq": [
+          17,
+          29,
+          32,
+          13,
+          5,
+          3,
+          0
          ],
-         "note": "1.3 reads/q"
+         "hotpotqa": [
+          19,
+          10,
+          17,
+          2,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          2,
+          8,
+          14,
+          14,
+          1,
+          0,
+          0
+         ],
+         "qampari": [
+          25,
+          24,
+          5,
+          1,
+          0,
+          1,
+          0
+         ],
+         "quest": [
+          4,
+          8,
+          9,
+          0,
+          5,
+          0,
+          0
+         ],
+         "all": [
+          67,
+          79,
+          77,
+          30,
+          11,
+          4,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          16,
+          20,
+          7,
+          6
+         ],
+         "hotpotqa": [
+          21,
+          14,
+          9,
+          8,
+          3
+         ],
+         "musique": [
+          23,
+          20,
+          5,
+          4,
+          3
+         ],
+         "qampari": [
+          24,
+          15,
+          7,
+          2,
+          7
+         ],
+         "quest": [
+          26,
+          17,
+          8,
+          2,
+          2
+         ],
+         "all": [
+          100,
+          82,
+          49,
+          23,
+          21
+         ]
         }
-       ]
+       }
       },
       {
-       "name": "LOFT-1m",
-       "rows": [
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 256 MB",
-         "parts": [
+       "id": "c128_skylight_2gb_wide100",
+       "label": "Wide reads: 100+ chunks, compressed only when needed · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          49,
+          11,
+          20,
+          5
+         ],
+         "hotpotqa": [
+          25,
+          3,
+          10,
+          13
+         ],
+         "musique": [
+          39,
+          27,
+          7,
+          23
+         ],
+         "qampari": [
+          26,
+          4,
+          6,
+          8
+         ],
+         "quest": [
+          20,
+          4,
+          3,
+          15
+         ],
+         "all": [
+          159,
+          49,
+          46,
+          64
+         ]
+        },
+        "factor": {
+         "nq": [
+          85,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          50,
+          0,
+          0,
+          1
+         ],
+         "musique": [
+          95,
+          0,
+          0,
+          1
+         ],
+         "qampari": [
+          44,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          42,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          316,
+          0,
+          0,
+          2
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          3,
+          0,
+          0,
+          8,
+          68,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          37,
+          0
+         ],
+         "musique": [
+          5,
+          4,
+          8,
+          5,
+          12,
+          39,
+          0
+         ],
+         "qampari": [
+          0,
+          4,
+          0,
+          2,
+          2,
+          28,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          2,
+          0,
+          3,
+          22,
+          0
+         ],
+         "all": [
+          6,
+          11,
+          10,
+          8,
+          25,
+          194,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          27,
+          14,
+          2,
+          6
+         ],
+         "hotpotqa": [
+          17,
+          26,
+          11,
+          1,
+          0
+         ],
+         "musique": [
+          17,
+          21,
+          8,
+          1,
+          8
+         ],
+         "qampari": [
+          25,
+          25,
+          2,
+          0,
+          3
+         ],
+         "quest": [
+          24,
+          25,
+          3,
+          2,
+          1
+         ],
+         "all": [
+          89,
+          124,
+          38,
+          6,
+          18
+         ]
+        }
+       }
+      },
+      {
+       "id": "c128_skylight_2gb_wide50",
+       "label": "Wide reads: 50+ chunks, compressed only when needed · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          46,
+          7,
+          16,
+          6
+         ],
+         "hotpotqa": [
+          24,
+          5,
+          7,
+          14
+         ],
+         "musique": [
+          37,
+          3,
+          7,
+          21
+         ],
+         "qampari": [
+          28,
+          1,
+          9,
+          8
+         ],
+         "quest": [
+          17,
+          6,
+          7,
+          23
+         ],
+         "all": [
+          152,
+          22,
+          46,
+          72
+         ]
+        },
+        "factor": {
+         "nq": [
+          75,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          49,
+          0,
+          0,
+          1
+         ],
+         "musique": [
+          68,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          46,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          53,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          291,
+          0,
+          0,
+          1
+         ]
+        },
+        "size": {
+         "nq": [
+          0,
+          0,
+          0,
+          0,
+          69,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          0,
+          1,
+          0,
+          35,
+          0,
+          0
+         ],
+         "musique": [
+          0,
+          0,
+          0,
+          1,
+          44,
+          2,
+          0
+         ],
+         "qampari": [
+          0,
+          0,
+          1,
+          1,
+          36,
+          0,
+          0
+         ],
+         "quest": [
+          0,
+          0,
+          0,
+          2,
+          27,
+          1,
+          0
+         ],
+         "all": [
+          0,
+          0,
+          2,
+          4,
+          211,
+          3,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          27,
+          18,
+          4,
+          0
+         ],
+         "hotpotqa": [
+          19,
+          26,
+          9,
+          0,
+          1
+         ],
+         "musique": [
+          20,
+          22,
+          6,
+          3,
+          4
+         ],
+         "qampari": [
+          25,
+          20,
+          8,
+          1,
+          1
+         ],
+         "quest": [
+          21,
+          26,
+          6,
+          0,
+          2
+         ],
+         "all": [
+          91,
+          121,
+          47,
+          8,
+          8
+         ]
+        }
+       }
+      },
+      {
+       "id": "c1m_skylight_256mb",
+       "label": "LOFT-1M: root picks order, factor and size · 256 MB",
+       "group": "LOFT-1m · 256 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          97,
+          58,
+          35,
+          17
+         ],
+         "hotpotqa": [
+          64,
+          59,
+          19,
+          14
+         ],
+         "musique": [
+          40,
+          8,
+          9,
+          25
+         ],
+         "qampari": [
+          48,
+          8,
+          14,
+          17
+         ],
+         "quest": [
+          53,
+          50,
+          3,
+          11
+         ],
+         "all": [
+          302,
+          183,
+          80,
+          84
+         ]
+        },
+        "factor": {
+         "nq": [
+          74,
+          0,
+          1,
+          132
+         ],
+         "hotpotqa": [
+          38,
+          0,
+          0,
+          118
+         ],
+         "musique": [
+          34,
+          0,
+          1,
+          47
+         ],
+         "qampari": [
+          46,
+          0,
+          0,
+          41
+         ],
+         "quest": [
+          38,
+          0,
+          0,
+          79
+         ],
+         "all": [
           230,
           0,
           2,
           417
-         ],
-         "note": "2.4 reads/q"
+         ]
         },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 512 MB",
-         "parts": [
+        "size": {
+         "nq": [
+          35,
+          25,
+          61,
+          13,
+          50,
+          6,
+          0
+         ],
+         "hotpotqa": [
+          26,
+          37,
+          50,
+          11,
+          5,
+          13,
+          0
+         ],
+         "musique": [
+          5,
+          8,
+          19,
+          22,
+          1,
+          2,
+          0
+         ],
+         "qampari": [
+          18,
+          11,
+          30,
+          11,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          51,
+          9,
+          17,
+          24,
+          5,
+          0,
+          0
+         ],
+         "all": [
+          135,
+          90,
+          177,
+          81,
+          61,
+          21,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          13,
+          13,
+          8,
+          15
+         ],
+         "hotpotqa": [
+          14,
+          12,
+          6,
+          11,
+          12
+         ],
+         "musique": [
+          21,
+          17,
+          7,
+          1,
+          9
+         ],
+         "qampari": [
+          17,
+          15,
+          16,
+          3,
+          4
+         ],
+         "quest": [
+          27,
+          9,
+          7,
+          2,
+          10
+         ],
+         "all": [
+          85,
+          66,
+          49,
+          25,
+          50
+         ]
+        }
+       }
+      },
+      {
+       "id": "c1m_skylight_512mb",
+       "label": "LOFT-1M: root picks order, factor and size · 512 MB",
+       "group": "LOFT-1m · 512 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          69,
+          57,
+          14,
+          8
+         ],
+         "hotpotqa": [
+          45,
+          52,
+          24,
+          17
+         ],
+         "musique": [
+          31,
+          5,
+          4,
+          26
+         ],
+         "qampari": [
+          84,
+          9,
+          8,
+          19
+         ],
+         "quest": [
+          36,
+          45,
+          4,
+          16
+         ],
+         "all": [
+          265,
+          168,
+          54,
+          86
+         ]
+        },
+        "factor": {
+         "nq": [
+          29,
+          0,
+          2,
+          117
+         ],
+         "hotpotqa": [
+          42,
+          0,
+          3,
+          93
+         ],
+         "musique": [
+          32,
+          0,
+          0,
+          34
+         ],
+         "qampari": [
+          41,
+          0,
+          0,
+          79
+         ],
+         "quest": [
+          45,
+          0,
+          0,
+          56
+         ],
+         "all": [
           189,
           0,
           5,
           379
-         ],
-         "note": "2.1 reads/q"
+         ]
         },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 1 GB",
-         "parts": [
+        "size": {
+         "nq": [
+          27,
+          34,
+          39,
+          20,
+          17,
+          3,
+          0
+         ],
+         "hotpotqa": [
+          17,
+          35,
+          42,
+          16,
+          5,
+          6,
+          0
+         ],
+         "musique": [
+          4,
+          7,
+          12,
+          17,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          23,
+          11,
+          49,
+          14,
+          1,
+          3,
+          0
+         ],
+         "quest": [
+          37,
+          7,
+          16,
+          14,
+          9,
+          2,
+          0
+         ],
+         "all": [
+          108,
+          94,
+          158,
+          81,
+          32,
+          14,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          10,
+          16,
+          6,
+          14
+         ],
+         "hotpotqa": [
+          17,
+          15,
+          2,
+          9,
+          12
+         ],
+         "musique": [
+          18,
+          22,
+          7,
+          5,
+          3
+         ],
+         "qampari": [
+          13,
+          18,
+          12,
+          3,
+          9
+         ],
+         "quest": [
+          21,
+          16,
+          9,
+          2,
+          7
+         ],
+         "all": [
+          78,
+          81,
+          46,
+          25,
+          45
+         ]
+        }
+       }
+      },
+      {
+       "id": "c1m_skylight_1gb",
+       "label": "LOFT-1M: root picks order, factor and size · 1 GB",
+       "group": "LOFT-1m · 1 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          68,
+          68,
+          33,
+          11
+         ],
+         "hotpotqa": [
+          58,
+          28,
+          18,
+          16
+         ],
+         "musique": [
+          34,
+          14,
+          7,
+          22
+         ],
+         "qampari": [
+          75,
+          4,
+          9,
+          13
+         ],
+         "quest": [
+          44,
+          45,
+          9,
+          14
+         ],
+         "all": [
+          279,
+          159,
+          76,
+          76
+         ]
+        },
+        "factor": {
+         "nq": [
+          35,
+          0,
+          0,
+          145
+         ],
+         "hotpotqa": [
+          26,
+          0,
+          0,
+          94
+         ],
+         "musique": [
+          38,
+          0,
+          0,
+          39
+         ],
+         "qampari": [
+          34,
+          0,
+          0,
+          67
+         ],
+         "quest": [
+          52,
+          0,
+          0,
+          60
+         ],
+         "all": [
           185,
           0,
           0,
           405
-         ],
-         "note": "2.1 reads/q"
+         ]
         },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 2 GB",
-         "parts": [
+        "size": {
+         "nq": [
+          38,
+          49,
+          42,
+          17,
+          18,
+          5,
+          0
+         ],
+         "hotpotqa": [
+          17,
+          29,
+          45,
+          8,
+          4,
+          1,
+          0
+         ],
+         "musique": [
+          5,
+          15,
+          16,
+          19,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          14,
+          12,
+          25,
+          32,
+          2,
+          3,
+          0
+         ],
+         "quest": [
+          31,
+          10,
+          24,
+          27,
+          5,
+          1,
+          0
+         ],
+         "all": [
+          105,
+          115,
+          152,
+          103,
+          29,
+          10,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          9,
+          19,
+          8,
+          13
+         ],
+         "hotpotqa": [
+          20,
+          15,
+          3,
+          6,
+          11
+         ],
+         "musique": [
+          21,
+          14,
+          10,
+          5,
+          5
+         ],
+         "qampari": [
+          13,
+          20,
+          15,
+          4,
+          3
+         ],
+         "quest": [
+          24,
+          14,
+          4,
+          8,
+          5
+         ],
+         "all": [
+          84,
+          72,
+          51,
+          31,
+          37
+         ]
+        }
+       }
+      },
+      {
+       "id": "c1m_skylight_2gb",
+       "label": "LOFT-1M: root picks order, factor and size · 2 GB",
+       "group": "LOFT-1m · 2 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          68,
+          46,
+          29,
+          12
+         ],
+         "hotpotqa": [
+          45,
+          29,
+          22,
+          21
+         ],
+         "musique": [
+          39,
+          10,
+          8,
+          22
+         ],
+         "qampari": [
+          66,
+          15,
+          7,
+          17
+         ],
+         "quest": [
+          40,
+          33,
+          1,
+          12
+         ],
+         "all": [
+          258,
+          133,
+          67,
+          84
+         ]
+        },
+        "factor": {
+         "nq": [
+          44,
+          0,
+          0,
+          111
+         ],
+         "hotpotqa": [
+          30,
+          0,
+          0,
+          87
+         ],
+         "musique": [
+          25,
+          0,
+          0,
+          54
+         ],
+         "qampari": [
+          37,
+          0,
+          0,
+          68
+         ],
+         "quest": [
+          26,
+          0,
+          0,
+          60
+         ],
+         "all": [
           162,
           0,
           0,
           380
-         ],
-         "note": "2.0 reads/q"
+         ]
         },
-        {
-         "label": "LOFT-1M: root picks order, factor and size · 4 GB",
-         "parts": [
+        "size": {
+         "nq": [
+          38,
+          29,
+          44,
+          16,
+          12,
+          4,
+          0
+         ],
+         "hotpotqa": [
+          24,
+          23,
+          31,
+          7,
+          6,
+          5,
+          0
+         ],
+         "musique": [
+          2,
+          9,
+          26,
+          20,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          24,
+          21,
+          26,
+          17,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          34,
+          4,
+          14,
+          15,
+          7,
+          0,
+          0
+         ],
+         "all": [
+          122,
+          86,
+          141,
+          75,
+          25,
+          9,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          5,
+          13,
+          12,
+          12,
+          13
+         ],
+         "hotpotqa": [
+          15,
+          13,
+          9,
+          5,
+          13
+         ],
+         "musique": [
+          17,
+          18,
+          8,
+          6,
+          6
+         ],
+         "qampari": [
+          16,
+          13,
+          13,
+          4,
+          9
+         ],
+         "quest": [
+          23,
+          16,
+          6,
+          5,
+          5
+         ],
+         "all": [
+          76,
+          73,
+          48,
+          32,
+          46
+         ]
+        }
+       }
+      },
+      {
+       "id": "c1m_skylight_4gb",
+       "label": "LOFT-1M: root picks order, factor and size · 4 GB",
+       "group": "LOFT-1m · 4 GB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          60,
+          66,
+          29,
+          13
+         ],
+         "hotpotqa": [
+          55,
+          47,
+          24,
+          18
+         ],
+         "musique": [
+          48,
+          10,
+          14,
+          22
+         ],
+         "qampari": [
+          70,
+          6,
+          7,
+          17
+         ],
+         "quest": [
+          56,
+          43,
+          7,
+          20
+         ],
+         "all": [
+          289,
+          172,
+          81,
+          90
+         ]
+        },
+        "factor": {
+         "nq": [
+          40,
+          0,
+          0,
+          128
+         ],
+         "hotpotqa": [
+          37,
+          0,
+          2,
+          105
+         ],
+         "musique": [
+          35,
+          0,
+          0,
+          59
+         ],
+         "qampari": [
+          35,
+          0,
+          0,
+          65
+         ],
+         "quest": [
+          40,
+          0,
+          0,
+          86
+         ],
+         "all": [
           187,
           0,
           2,
           443
+         ]
+        },
+        "size": {
+         "nq": [
+          29,
+          53,
+          35,
+          13,
+          21,
+          4,
+          0
          ],
-         "note": "2.3 reads/q"
+         "hotpotqa": [
+          25,
+          19,
+          42,
+          21,
+          9,
+          10,
+          0
+         ],
+         "musique": [
+          8,
+          11,
+          33,
+          19,
+          1,
+          0,
+          0
+         ],
+         "qampari": [
+          21,
+          13,
+          30,
+          18,
+          1,
+          0,
+          0
+         ],
+         "quest": [
+          43,
+          8,
+          13,
+          33,
+          9,
+          0,
+          0
+         ],
+         "all": [
+          126,
+          104,
+          153,
+          104,
+          41,
+          14,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          6,
+          9,
+          17,
+          9,
+          14
+         ],
+         "hotpotqa": [
+          13,
+          10,
+          9,
+          6,
+          17
+         ],
+         "musique": [
+          13,
+          21,
+          8,
+          5,
+          8
+         ],
+         "qampari": [
+          11,
+          18,
+          18,
+          3,
+          5
+         ],
+         "quest": [
+          18,
+          18,
+          4,
+          8,
+          7
+         ],
+         "all": [
+          61,
+          76,
+          56,
+          31,
+          51
+         ]
         }
-       ]
+       }
       }
      ]
     },
     {
-     "type": "grouped",
-     "title": "Share of reads at ×8, by memory budget",
-     "groups": [
-      "256 MB",
-      "512 MB",
-      "1 GB",
-      "2 GB",
-      "4 GB"
-     ],
-     "series": [
-      {
-       "name": "Compression test: root picks the factor",
-       "color": "orange",
-       "values": [
-        66.4,
-        56.5,
-        44.1,
-        59.9,
-        null
-       ]
-      },
-      {
-       "name": "First runs: root picks order, factor and size",
-       "color": "violet",
-       "values": [
-        65.5,
-        null,
-        null,
-        61.1,
-        null
-       ]
-      },
-      {
-       "name": "LOFT-1M: root picks order, factor and size",
-       "color": "blue",
-       "values": [
-        64.3,
-        66.1,
-        68.6,
-        70.1,
-        70.1
-       ]
-      }
-     ],
-     "labels": true,
-     "caption": "From 256 MB to 4 GB the root sends 44% to 70% of its reads at ×8, with no steady drop as the budget grows, although the bigger the budget the more of those reads would fit at ×1."
-    },
-    {
-     "type": "grouped",
-     "title": "Score of a question by the order the root mostly read it from",
-     "groups": [
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "all"
-     ],
-     "series": [
-      {
-       "name": "mostly query order",
-       "color": "blue",
-       "values": [
-        60.6,
-        52.2,
-        21.2,
-        24.7,
-        18.2,
-        41.4
-       ]
-      },
-      {
-       "name": "mostly document order",
-       "color": "yellow",
-       "values": [
-        43.6,
-        39.6,
-        20.5,
-        15.6,
-        22.4,
-        33.9
-       ]
-      },
-      {
-       "name": "mostly graph order",
-       "color": "aqua",
-       "values": [
-        70.3,
-        33.3,
-        null,
-        25.5,
-        32.5,
-        47.8
-       ]
-      },
-      {
-       "name": "mostly a slice it picked",
-       "color": "ref",
-       "values": [
-        31.0,
-        22.7,
-        6.3,
-        39.5,
-        23.6,
-        20.7
-       ]
-      },
-      {
-       "name": "no read at all",
-       "color": "violet",
-       "values": [
-        44.6,
-        47.2,
-        22.7,
-        26.2,
-        22.8,
-        30.5
-       ]
-      }
-     ],
-     "labels": false,
-     "caption": "Every LOFT-128k run where the root picks the order. Groups of fewer than 15 questions are left out."
-    },
-    {
-     "type": "table",
-     "title": "Score (questions) by the order the root mostly read from",
-     "columns": [
-      "",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "all"
-     ],
-     "rows": [
-      [
-       "mostly query order",
-       "60.6% (885)",
-       "52.2% (554)",
-       "21.2% (373)",
-       "24.7% (483)",
-       "18.2% (314)",
-       "41.4% (2609)"
-      ],
-      [
-       "mostly document order",
-       "43.6% (287)",
-       "39.6% (154)",
-       "20.5% (127)",
-       "15.6% (65)",
-       "22.4% (64)",
-       "33.9% (697)"
-      ],
-      [
-       "mostly graph order",
-       "70.3% (64)",
-       "33.3% (39)",
-       "– (13)",
-       "25.5% (17)",
-       "32.5% (38)",
-       "47.8% (171)"
-      ],
-      [
-       "mostly a slice it picked",
-       "31.0% (145)",
-       "22.7% (335)",
-       "6.3% (634)",
-       "39.5% (300)",
-       "23.6% (455)",
-       "20.7% (1869)"
-      ],
-      [
-       "no read at all",
-       "44.6% (269)",
-       "47.2% (568)",
-       "22.7% (503)",
-       "26.2% (785)",
-       "22.8% (779)",
-       "30.5% (2904)"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "grouped",
-     "title": "Score of a question by the compression the root used on it",
-     "groups": [
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "all"
-     ],
-     "series": [
-      {
-       "name": "only ×1 reads",
-       "color": "blue",
-       "values": [
-        56.4,
-        26.0,
-        5.1,
-        39.3,
-        22.5,
-        25.3
-       ]
-      },
-      {
-       "name": "×1 and compressed reads",
-       "color": "aqua",
-       "values": [
-        41.3,
-        24.1,
-        12.2,
-        25.8,
-        21.4,
-        28.0
-       ]
-      },
-      {
-       "name": "only compressed reads",
-       "color": "orange",
-       "values": [
-        57.7,
-        52.9,
-        23.0,
-        17.2,
-        14.9,
-        39.4
-       ]
-      },
-      {
-       "name": "no read at all",
-       "color": "violet",
-       "values": [
-        41.6,
-        44.2,
-        24.9,
-        26.9,
-        25.0,
-        31.3
-       ]
-      }
-     ],
-     "labels": false,
-     "caption": "Every LOFT-128k run where the root picks the factor. Groups of fewer than 15 questions are left out."
-    },
-    {
-     "type": "table",
-     "title": "Score (questions) by the compression the root used",
-     "columns": [
-      "",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "all"
-     ],
-     "rows": [
-      [
-       "only ×1 reads",
-       "56.4% (117)",
-       "26.0% (146)",
-       "5.1% (276)",
-       "39.3% (184)",
-       "22.5% (271)",
-       "25.3% (994)"
-      ],
-      [
-       "×1 and compressed reads",
-       "41.3% (223)",
-       "24.1% (170)",
-       "12.2% (90)",
-       "25.8% (177)",
-       "21.4% (71)",
-       "28.0% (731)"
-      ],
-      [
-       "only compressed reads",
-       "57.7% (281)",
-       "52.9% (189)",
-       "23.0% (135)",
-       "17.2% (123)",
-       "14.9% (112)",
-       "39.4% (840)"
-      ],
-      [
-       "no read at all",
-       "41.6% (149)",
-       "44.2% (265)",
-       "24.9% (269)",
-       "26.9% (286)",
-       "25.0% (316)",
-       "31.3% (1285)"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "Compression factor the root chose (share of its reads)",
-     "columns": [
-      "run",
-      "budget",
-      "×1",
-      "×2",
-      "×4",
-      "×8",
-      "compressed though it fit",
-      "reads per question"
-     ],
-     "rows": [
-      [
-       "1 GB test: root picks factor and any size",
-       "1 GB",
-       "37%",
-       "0%",
-       "0%",
-       "63%",
-       "98%",
-       "1.5"
-      ],
-      [
-       "1 GB test: root picks factor and size from a list",
-       "1 GB",
-       "47%",
-       "0%",
-       "0%",
-       "53%",
-       "96%",
-       "1.4"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 25+ chunks",
-       "1 GB",
-       "34%",
-       "0%",
-       "0%",
-       "66%",
-       "99%",
-       "1.4"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 50+ chunks",
-       "1 GB",
-       "39%",
-       "0%",
-       "0%",
-       "61%",
-       "98%",
-       "1.5"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "256 MB",
-       "33%",
-       "0%",
-       "0%",
-       "66%",
-       "74%",
-       "1.9"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "512 MB",
-       "42%",
-       "0%",
-       "1%",
-       "57%",
-       "96%",
-       "1.5"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "1 GB",
-       "56%",
-       "0%",
-       "0%",
-       "44%",
-       "96%",
-       "1.3"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "2 GB",
-       "38%",
-       "0%",
-       "2%",
-       "60%",
-       "100%",
-       "2.0"
-      ],
-      [
-       "First runs: graph order, root picks factor and size",
-       "256 MB",
-       "36%",
-       "0%",
-       "3%",
-       "61%",
-       "96%",
-       "1.3"
-      ],
-      [
-       "First runs: graph order, root picks factor and size",
-       "2 GB",
-       "41%",
-       "0%",
-       "2%",
-       "57%",
-       "100%",
-       "1.4"
-      ],
-      [
-       "First runs: query order, root picks factor and size",
-       "256 MB",
-       "27%",
-       "0%",
-       "0%",
-       "73%",
-       "87%",
-       "1.5"
-      ],
-      [
-       "First runs: query order, root picks factor and size",
-       "2 GB",
-       "32%",
-       "0%",
-       "1%",
-       "66%",
-       "100%",
-       "1.1"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "256 MB",
-       "34%",
-       "0%",
-       "0%",
-       "66%",
-       "82%",
-       "1.6"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "2 GB",
-       "39%",
-       "0%",
-       "0%",
-       "61%",
-       "100%",
-       "1.3"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "256 MB",
-       "35%",
-       "0%",
-       "0%",
-       "64%",
-       "73%",
-       "2.4"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "512 MB",
-       "33%",
-       "0%",
-       "1%",
-       "66%",
-       "88%",
-       "2.1"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "1 GB",
-       "31%",
-       "0%",
-       "0%",
-       "69%",
-       "98%",
-       "2.1"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "2 GB",
-       "30%",
-       "0%",
-       "0%",
-       "70%",
-       "100%",
-       "2.0"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "4 GB",
-       "30%",
-       "0%",
-       "0%",
-       "70%",
-       "100%",
-       "2.3"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "Order the root read from (share of its reads)",
-     "columns": [
-      "run",
-      "budget",
-      "query order",
-      "document order",
-      "graph order",
-      "not from an order",
-      "reads per question"
-     ],
-     "rows": [
-      [
-       "1 GB test: root picks factor and any size",
-       "1 GB",
-       "44%",
-       "23%",
-       "7%",
-       "26%",
-       "1.5"
-      ],
-      [
-       "1 GB test: root picks factor and size from a list",
-       "1 GB",
-       "40%",
-       "29%",
-       "3%",
-       "27%",
-       "1.4"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 25+ chunks",
-       "1 GB",
-       "48%",
-       "24%",
-       "6%",
-       "23%",
-       "1.4"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 50+ chunks",
-       "1 GB",
-       "44%",
-       "23%",
-       "5%",
-       "28%",
-       "1.5"
-      ],
-      [
-       "A3: root picks the order, default read",
-       "No budget",
-       "35%",
-       "10%",
-       "17%",
-       "38%",
-       "2.1"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "256 MB",
-       "39%",
-       "28%",
-       "15%",
-       "19%",
-       "1.2"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "512 MB",
-       "43%",
-       "16%",
-       "18%",
-       "23%",
-       "1.0"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "1 GB",
-       "42%",
-       "15%",
-       "15%",
-       "28%",
-       "1.0"
-      ],
-      [
-       "Compression test: every read ×2",
-       "256 MB",
-       "31%",
-       "34%",
-       "16%",
-       "19%",
-       "1.5"
-      ],
-      [
-       "Compression test: every read ×2",
-       "512 MB",
-       "29%",
-       "34%",
-       "14%",
-       "23%",
-       "1.4"
-      ],
-      [
-       "Compression test: every read ×2",
-       "1 GB",
-       "30%",
-       "34%",
-       "15%",
-       "21%",
-       "1.6"
-      ],
-      [
-       "Compression test: every read ×2",
-       "2 GB",
-       "27%",
-       "36%",
-       "16%",
-       "21%",
-       "1.6"
-      ],
-      [
-       "Compression test: every read ×4",
-       "256 MB",
-       "25%",
-       "44%",
-       "9%",
-       "22%",
-       "1.7"
-      ],
-      [
-       "Compression test: every read ×4",
-       "512 MB",
-       "36%",
-       "36%",
-       "8%",
-       "20%",
-       "2.1"
-      ],
-      [
-       "Compression test: every read ×4",
-       "1 GB",
-       "32%",
-       "38%",
-       "10%",
-       "20%",
-       "2.0"
-      ],
-      [
-       "Compression test: every read ×4",
-       "2 GB",
-       "29%",
-       "46%",
-       "9%",
-       "16%",
-       "2.3"
-      ],
-      [
-       "Compression test: every read ×8",
-       "256 MB",
-       "34%",
-       "33%",
-       "12%",
-       "21%",
-       "2.0"
-      ],
-      [
-       "Compression test: every read ×8",
-       "512 MB",
-       "32%",
-       "40%",
-       "9%",
-       "19%",
-       "2.1"
-      ],
-      [
-       "Compression test: every read ×8",
-       "1 GB",
-       "32%",
-       "40%",
-       "10%",
-       "19%",
-       "2.1"
-      ],
-      [
-       "Compression test: every read ×8",
-       "2 GB",
-       "36%",
-       "39%",
-       "7%",
-       "18%",
-       "2.0"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "256 MB",
-       "36%",
-       "38%",
-       "8%",
-       "19%",
-       "1.9"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "512 MB",
-       "37%",
-       "35%",
-       "9%",
-       "19%",
-       "1.5"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "1 GB",
-       "37%",
-       "27%",
-       "12%",
-       "24%",
-       "1.3"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "2 GB",
-       "36%",
-       "33%",
-       "14%",
-       "18%",
-       "2.0"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "256 MB",
-       "43%",
-       "31%",
-       "7%",
-       "20%",
-       "1.6"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "2 GB",
-       "47%",
-       "20%",
-       "7%",
-       "26%",
-       "1.3"
-      ],
-      [
-       "Wide reads: 100+ chunks, compressed only when needed",
-       "256 MB",
-       "51%",
-       "10%",
-       "13%",
-       "25%",
-       "1.0"
-      ],
-      [
-       "Wide reads: 100+ chunks, compressed only when needed",
-       "2 GB",
-       "50%",
-       "15%",
-       "14%",
-       "20%",
-       "1.2"
-      ],
-      [
-       "Wide reads: 50+ chunks, compressed only when needed",
-       "256 MB",
-       "54%",
-       "8%",
-       "16%",
-       "23%",
-       "1.0"
-      ],
-      [
-       "Wide reads: 50+ chunks, compressed only when needed",
-       "2 GB",
-       "52%",
-       "8%",
-       "16%",
-       "25%",
-       "1.1"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "256 MB",
-       "47%",
-       "28%",
-       "12%",
-       "13%",
-       "2.4"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "512 MB",
-       "46%",
-       "29%",
-       "9%",
-       "15%",
-       "2.1"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "1 GB",
-       "47%",
-       "27%",
-       "13%",
-       "13%",
-       "2.1"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "2 GB",
-       "48%",
-       "25%",
-       "12%",
-       "15%",
-       "2.0"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "4 GB",
-       "46%",
-       "27%",
-       "13%",
-       "14%",
-       "2.3"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "Read size: tokens per read of ordered chunks, before compression",
-     "columns": [
-      "run",
-      "budget",
-      "size set by",
-      "median",
-      "90th percentile",
-      "up to 8k",
-      "8k to 32k",
-      "over 32k"
-     ],
-     "rows": [
-      [
-       "1 GB test: root picks factor and any size",
-       "1 GB",
-       "root picks",
-       "3,589",
-       "10,720",
-       "83%",
-       "16%",
-       "1%"
-      ],
-      [
-       "1 GB test: root picks factor and size from a list",
-       "1 GB",
-       "root picks from a list",
-       "5,509",
-       "14,434",
-       "77%",
-       "20%",
-       "3%"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 25+ chunks",
-       "1 GB",
-       "at least 25 chunks",
-       "13,420",
-       "14,614",
-       "0%",
-       "99%",
-       "1%"
-      ],
-      [
-       "1 GB test: root picks factor, reads of 50+ chunks",
-       "1 GB",
-       "at least 50 chunks",
-       "26,591",
-       "28,929",
-       "5%",
-       "93%",
-       "2%"
-      ],
-      [
-       "A3: root picks the order, default read",
-       "No budget",
-       "default cut",
-       "4,777",
-       "7,567",
-       "100%",
-       "0%",
-       "0%"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "256 MB",
-       "root picks from a list",
-       "5,618",
-       "26,086",
-       "76%",
-       "22%",
-       "2%"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "512 MB",
-       "root picks from a list",
-       "5,513",
-       "13,563",
-       "84%",
-       "12%",
-       "3%"
-      ],
-      [
-       "Compression test: compressed only when a read does not fit",
-       "1 GB",
-       "root picks from a list",
-       "5,529",
-       "13,288",
-       "80%",
-       "15%",
-       "5%"
-      ],
-      [
-       "Compression test: every read ×2",
-       "256 MB",
-       "root picks from a list",
-       "5,455",
-       "12,945",
-       "84%",
-       "16%",
-       "0%"
-      ],
-      [
-       "Compression test: every read ×2",
-       "512 MB",
-       "root picks from a list",
-       "5,634",
-       "13,174",
-       "71%",
-       "29%",
-       "0%"
-      ],
-      [
-       "Compression test: every read ×2",
-       "1 GB",
-       "root picks from a list",
-       "5,719",
-       "13,797",
-       "67%",
-       "31%",
-       "2%"
-      ],
-      [
-       "Compression test: every read ×2",
-       "2 GB",
-       "root picks from a list",
-       "5,715",
-       "25,602",
-       "66%",
-       "30%",
-       "4%"
-      ],
-      [
-       "Compression test: every read ×4",
-       "256 MB",
-       "root picks from a list",
-       "5,756",
-       "25,486",
-       "64%",
-       "36%",
-       "0%"
-      ],
-      [
-       "Compression test: every read ×4",
-       "512 MB",
-       "root picks from a list",
-       "5,582",
-       "25,741",
-       "69%",
-       "27%",
-       "4%"
-      ],
-      [
-       "Compression test: every read ×4",
-       "1 GB",
-       "root picks from a list",
-       "5,555",
-       "27,042",
-       "68%",
-       "24%",
-       "7%"
-      ],
-      [
-       "Compression test: every read ×4",
-       "2 GB",
-       "root picks from a list",
-       "5,659",
-       "28,949",
-       "64%",
-       "26%",
-       "10%"
-      ],
-      [
-       "Compression test: every read ×8",
-       "256 MB",
-       "root picks from a list",
-       "5,540",
-       "14,559",
-       "69%",
-       "29%",
-       "2%"
-      ],
-      [
-       "Compression test: every read ×8",
-       "512 MB",
-       "root picks from a list",
-       "5,555",
-       "25,837",
-       "71%",
-       "23%",
-       "6%"
-      ],
-      [
-       "Compression test: every read ×8",
-       "1 GB",
-       "root picks from a list",
-       "5,552",
-       "26,504",
-       "69%",
-       "24%",
-       "7%"
-      ],
-      [
-       "Compression test: every read ×8",
-       "2 GB",
-       "root picks from a list",
-       "5,540",
-       "25,848",
-       "75%",
-       "18%",
-       "7%"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "256 MB",
-       "root picks from a list",
-       "5,499",
-       "13,754",
-       "79%",
-       "15%",
-       "6%"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "512 MB",
-       "root picks from a list",
-       "5,511",
-       "13,100",
-       "84%",
-       "14%",
-       "2%"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "1 GB",
-       "root picks from a list",
-       "5,525",
-       "13,655",
-       "78%",
-       "19%",
-       "2%"
-      ],
-      [
-       "Compression test: root picks the factor",
-       "2 GB",
-       "root picks from a list",
-       "5,554",
-       "14,582",
-       "73%",
-       "23%",
-       "4%"
-      ],
-      [
-       "First runs: graph order, root picks factor and size",
-       "256 MB",
-       "root picks",
-       "4,419",
-       "7,065",
-       "95%",
-       "3%",
-       "2%"
-      ],
-      [
-       "First runs: graph order, root picks factor and size",
-       "2 GB",
-       "root picks",
-       "4,416",
-       "6,420",
-       "95%",
-       "4%",
-       "2%"
-      ],
-      [
-       "First runs: query order, root picks factor and size",
-       "256 MB",
-       "root picks",
-       "3,328",
-       "10,370",
-       "88%",
-       "10%",
-       "2%"
-      ],
-      [
-       "First runs: query order, root picks factor and size",
-       "2 GB",
-       "root picks",
-       "3,328",
-       "10,638",
-       "86%",
-       "13%",
-       "1%"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "256 MB",
-       "root picks",
-       "3,457",
-       "10,845",
-       "83%",
-       "16%",
-       "1%"
-      ],
-      [
-       "First runs: root picks order, factor and size",
-       "2 GB",
-       "root picks",
-       "3,589",
-       "10,720",
-       "83%",
-       "15%",
-       "1%"
-      ],
-      [
-       "Wide reads: 100+ chunks, compressed only when needed",
-       "256 MB",
-       "at least 100 chunks",
-       "51,931",
-       "57,613",
-       "12%",
-       "12%",
-       "77%"
-      ],
-      [
-       "Wide reads: 100+ chunks, compressed only when needed",
-       "2 GB",
-       "at least 100 chunks",
-       "51,737",
-       "57,553",
-       "11%",
-       "13%",
-       "76%"
-      ],
-      [
-       "Wide reads: 50+ chunks, compressed only when needed",
-       "256 MB",
-       "at least 50 chunks",
-       "26,550",
-       "28,861",
-       "6%",
-       "94%",
-       "0%"
-      ],
-      [
-       "Wide reads: 50+ chunks, compressed only when needed",
-       "2 GB",
-       "at least 50 chunks",
-       "26,591",
-       "28,840",
-       "1%",
-       "98%",
-       "1%"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "256 MB",
-       "root picks",
-       "4,863",
-       "26,031",
-       "71%",
-       "25%",
-       "4%"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "512 MB",
-       "root picks",
-       "5,283",
-       "16,092",
-       "74%",
-       "23%",
-       "3%"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "1 GB",
-       "root picks",
-       "5,049",
-       "15,934",
-       "72%",
-       "26%",
-       "2%"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "2 GB",
-       "root picks",
-       "4,652",
-       "15,985",
-       "76%",
-       "22%",
-       "2%"
-      ],
-      [
-       "LOFT-1M: root picks order, factor and size",
-       "4 GB",
-       "root picks",
-       "5,136",
-       "16,940",
-       "71%",
-       "27%",
-       "3%"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
      "type": "notes",
      "items": [
-      "Counted from every question's saved metrics: the order each read of chunks came from (orderings_read), the factor of every read (factors_used), the size of each read of ordered chunks (reader_input_tokens) and, per question, the reads sent at ×2 or more that would have fit the budget at ×1 (compressed_unneeded). 55 questions per task, 5 tasks per run.",
-      "\"Not from an order\": reads of a slice of the document the root picked itself, not the next chunks of an order. Read sizes count only reads of ordered chunks. \"Compressed though it fit\" is a share of the compressed reads; – where the run did not save it.",
-      "Left out for now: A4 (the root picks the size from 10/25/50/100 chunks with no compression) and A0 to A3 at 256 MB and 2 GB. Not here yet: c128_abl_A5_rootfree_arch, c128_abl_A3_rootorder_arch_n25, c128_abl_A3_rootorder_arch_n50, c128_abl_A3_rootorder_arch_n100 (on Prajna). The new compression runs with the default read size go in when they finish."
+      "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
+      "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB. Not here yet: c128_abl_A5_rootfree_arch, c128_abl_A3_rootorder_arch_n25, c128_abl_A3_rootorder_arch_n50, c128_abl_A3_rootorder_arch_n100 (on Prajna)."
      ]
     }
    ]

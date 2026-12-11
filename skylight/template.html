@@ -109,14 +109,15 @@ svg text{font-family:inherit}
 .hsec{grid-column:1/-1;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
 .hsec:first-child{margin-top:0}
 .hrow{display:contents}
-.stack{display:grid;grid-template-columns:minmax(120px,300px) minmax(160px,1fr) 74px;gap:5px 12px;align-items:center}
-.stack .srow{display:contents}
-.stack .sl{font-size:13px;text-align:right;line-height:1.25}
-.stack .sb{display:flex;gap:2px;height:20px}
-.stack .sg{height:100%;display:flex;align-items:center;justify-content:center;min-width:0;font-size:11px;font-weight:650}
-.stack .sg:first-child{border-radius:4px 0 0 4px}.stack .sg:last-child{border-radius:0 4px 4px 0}.stack .sg:only-child{border-radius:4px}
-.stack .sg:hover,.stack .sg:focus{opacity:.8}
-.stack .sn{font-size:12px;color:var(--muted);white-space:nowrap}
+.chc{display:grid;grid-template-columns:minmax(220px,1.2fr) 2fr;gap:14px 22px;background:#f6f7f8;border-radius:12px;padding:14px 16px;margin:2px 0 10px}
+.chc select{width:100%;border:1px solid #d3d8dc;background:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.chc .olabel{margin-bottom:6px}
+.chpie{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.chpie svg{width:230px;height:230px;flex:none}
+.chleg{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}
+.chleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.chleg b{margin-left:6px}
+@media (max-width:700px){.chc{grid-template-columns:1fr}}
 .hl{font-size:13px;text-align:right;line-height:1.25}
 .ht{height:18px;position:relative;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/calc(100% / var(--n)) 100%}
 .hb{position:absolute;left:0;top:2px;bottom:2px;border-radius:0 4px 4px 0}
@@ -409,25 +410,77 @@ function grouped(b) {
   const aria = `${b.title}. ` + b.groups.map((g, gi) => `${g}: ` + b.series.map(se => `${se.name} ${se.values[gi] == null ? "none" : f1(se.values[gi]) + "%"}`).join(", ")).join("; ");
   return `<h4>${esc(b.title)}</h4>${legend(b.series.map(se => [se.color, se.name]))}<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg></div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
 }
-// A 100% stacked bar per row: how a run's reads (or questions) split over the legend's categories. Each segment
-// carries its share as text when it is wide enough, and as a tooltip always.
-const DARK_TEXT = new Set(["yellow", "aqua", "ref"]);
-function stack(b) {
-  let s = "";
-  for (const sec of b.sections) {
-    if (sec.name) s += `<div class="hsec">${esc(sec.name)}</div>`;
-    for (const r of sec.rows) {
-      const tot = r.parts.reduce((a, v) => a + v, 0) || 1;
-      const segs = r.parts.map((v, i) => {
-        const w = 100 * v / tot, [c, nm] = b.legend[i];
-        return w > 0 ? `<div class="sg" tabindex="0" style="width:${w}%;background:${color(c)};color:${DARK_TEXT.has(c) ? "#1c2430" : "#fff"}" ` +
-          `data-tip="${esc(`${r.label} · ${nm}: ${w.toFixed(0)}%`)}">${w >= 9 ? `${w.toFixed(0)}%` : ""}</div>` : "";
-      }).join("");
-      s += `<div class="srow"><div class="sl">${esc(r.label)}</div><div class="sb">${segs}</div><div class="sn">${esc(r.note || "")}</div></div>`;
-    }
-  }
-  return `<h4>${esc(b.title)}</h4>${legend(b.legend)}<div class="stack">${s}</div>${b.caption ? `<p class="cap">${esc(b.caption)}</p>` : ""}`;
+// ---------- "What the root chose": pick a setting, a task and what to show; one bar or pie chart of the shares.
+const CHB = [];
+const cc = c => c.startsWith("#") ? c : `var(--${c})`;
+const pc = v => v > 0 && v < 1 ? "<1%" : `${Math.round(v)}%`;
+function choices(b) {
+  const i = CHB.push({b, run: b.start, task: "all", show: "order", kind: "bar"}) - 1;
+  return `<div data-chw="${i}">${chBody(i)}</div>`;
 }
+function chBar(dist, sh) {
+  const W = 720, H = 250, ml = 40, mr = 8, mt = 22, mb = 34, n = sh.length, pw = W - ml - mr, ph = H - mt - mb;
+  const top = Math.min(100, Math.max(10, Math.ceil(Math.max(...sh) / 10) * 10)), step = top > 50 ? 20 : 10;
+  const gw = pw / n, bw = Math.min(76, gw * 0.62), y = v => mt + ph - v / top * ph;
+  let s = "";
+  for (let t = 0; t <= top; t += step)
+    s += `<line class="${t ? "grid" : "base"}" x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${ml - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
+  sh.forEach((v, k) => {
+    const x = ml + k * gw + (gw - bw) / 2;
+    if (v > 0) s += `<g class="hv" tabindex="0" data-tip="${esc(`${dist.labels[k]}: ${pc(v)}`)}"><rect x="${x}" y="${mt}" width="${bw}" height="${ph}" fill="transparent"/>` +
+      `<path class="mk" d="${barPath(x, y(v), bw, v / top * ph, 4)}" style="fill:${cc(dist.colors[k])}"/></g>`;
+    s += `<text class="vl" x="${x + bw / 2}" y="${y(v) - 5}" text-anchor="middle">${pc(v)}</text>` +
+      `<text class="gl" x="${x + bw / 2}" y="${H - 12}" text-anchor="middle">${esc(dist.labels[k])}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(dist.labels.map((l, k) => `${l} ${pc(sh[k])}`).join(", "))}">${s}</svg>`;
+}
+function chPie(dist, sh) {
+  const R0 = 104, r0 = 60, c = 115, pt = (a, r) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`;
+  let a = -Math.PI / 2, s = "";
+  sh.forEach((v, k) => {
+    if (!(v > 0)) return;
+    const tip = `data-tip="${esc(`${dist.labels[k]}: ${pc(v)}`)}" tabindex="0" class="hv"`, col = cc(dist.colors[k]);
+    if (v >= 99.95) { s += `<circle ${tip} cx="${c}" cy="${c}" r="${(R0 + r0) / 2}" fill="none" stroke="${col}" stroke-width="${R0 - r0}"/>`; return; }
+    const a1 = a + v / 100 * 2 * Math.PI, big = a1 - a > Math.PI ? 1 : 0;
+    s += `<path ${tip} d="M${pt(a, R0)}A${R0} ${R0} 0 ${big} 1 ${pt(a1, R0)}L${pt(a1, r0)}A${r0} ${r0} 0 ${big} 0 ${pt(a, r0)}Z" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+    a = a1;
+  });
+  const leg = dist.labels.map((l, k) => `<li><i style="background:${cc(dist.colors[k])}"></i>${esc(l)}<b>${pc(sh[k])}</b></li>`).join("");
+  return `<div class="chpie"><svg viewBox="0 0 230 230" role="img" aria-label="${esc(dist.labels.map((l, k) => `${l} ${pc(sh[k])}`).join(", "))}">${s}</svg><ul class="chleg">${leg}</ul></div>`;
+}
+function chBody(i) {
+  const st = CHB[i], b = st.b, r = b.runs.find(x => x.id === st.run) || b.runs[0], dist = b.dists[st.show];
+  const groups = [...new Set(b.runs.map(x => x.group))];
+  const sel = `<select data-ch="${i}" data-k="run" aria-label="Setting">${groups.map(g => `<optgroup label="${esc(g)}">${
+    b.runs.filter(x => x.group === g).map(x => `<option value="${esc(x.id)}"${x.id === r.id ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  const chipsOf = (k, items) => `<div class="ochips">${items.map(([v, t]) =>
+    `<button type="button" class="ochip${st[k] === v ? " active" : ""}" aria-pressed="${st[k] === v}" data-ch="${i}" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`).join("")}</div>`;
+  const counts = r.d[st.show][st.task] || [], tot = counts.reduce((a, v) => a + v, 0), sh = counts.map(v => tot ? 100 * v / tot : 0);
+  const chart = !tot ? `<p class="cap">Nothing to count for this setting and task.</p>` : st.kind === "pie" ? chPie(dist, sh) : chBar(dist, sh);
+  return `<div class="chc"><div><span class="olabel">Setting</span>${sel}</div>` +
+    `<div><span class="olabel">Distribution</span>${chipsOf("show", Object.entries(b.dists).map(([k, d]) => [k, d.name]))}</div>` +
+    `<div><span class="olabel">Task</span>${chipsOf("task", [["all", "All tasks"], ...T.map(t => [t, t])])}</div>` +
+    `<div><span class="olabel">Chart</span>${chipsOf("kind", [["bar", "Bar"], ["pie", "Pie"]])}</div></div>` +
+    (st.kind === "pie" ? chart : `<div class="chart">${chart}</div>`) + `<p class="cap">${tot.toLocaleString()} ${esc(dist.unit)}${r.fixed.includes(st.show) ? " · set by this run, not picked by the root" : ""}</p>`;
+}
+function chRedraw(i, focus) {
+  const w = document.querySelector(`[data-chw="${i}"]`);
+  if (!w) return;
+  w.innerHTML = chBody(i);
+  if (focus) w.querySelector(focus)?.focus();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("button[data-ch]");
+  if (!t) return;
+  CHB[+t.dataset.ch][t.dataset.k] = t.dataset.v;
+  chRedraw(+t.dataset.ch, `button[data-k="${t.dataset.k}"][data-v="${CSS.escape(t.dataset.v)}"]`);
+});
+document.addEventListener("change", e => {
+  const t = e.target.closest && e.target.closest("select[data-ch]");
+  if (!t) return;
+  CHB[+t.dataset.ch].run = t.value;
+  chRedraw(+t.dataset.ch, "select[data-ch]");
+});
 function hbars(b) {
   const vals = b.sections.flatMap(s => s.rows.map(r => r.value)).filter(v => v != null);
   const top = Math.ceil(Math.max(...vals) / 10) * 10, n = top / 10;
@@ -476,7 +529,7 @@ function scatter(b) {
 function block(b) {
   const inner = {
     table: () => b.text ? textTable(b) : scoresTable(b),
-    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), stack: () => stack(b), scatter: () => scatter(b),
+    oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), choices: () => choices(b), scatter: () => scatter(b),
     bullets: () => `${b.intro ? `<p class="cap" style="margin:0 0 4px">${md(b.intro)}</p>` : ""}<ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul>`,
     notes: () => `<details class="notes"><summary>Notes and checks</summary><ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`,
   }[b.type];
