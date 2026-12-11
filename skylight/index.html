@@ -659,7 +659,20 @@ const readItem = v =>
   : v.startsWith("menu:") ? [v, `Root picks ${v.slice(5)} chunks`, `The root picks how many chunks each read carries: ${v.slice(5).replaceAll("/", ", ")}`]
   : v.endsWith("+") ? [v, `${v} chunks per read`, `Every read carries at least ${v.slice(0, -1)} chunks`]
   : [v, v, ""];
-const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T)};
+const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), color: new Map()};
+// Colours follow the run, not its rank: a run keeps its colour while it stays shown, and a newly added run takes the
+// first colour no shown run is using (so adding a setting never repaints the ones already there).
+const colourOf = x => COLORS[EX.color.get(x.r.id)];
+function assignColours(shown) {
+  const ids = new Set(shown.map(x => x.r.id));
+  const kept = new Map([...EX.color].filter(([id]) => ids.has(id)));
+  for (const x of shown) if (!kept.has(x.r.id)) {
+    const used = new Set(kept.values());
+    kept.set(x.r.id, COLORS.findIndex((_, i) => !used.has(i)));
+  }
+  EX.color = kept;
+  return shown.slice().sort((a, b) => [...kept.keys()].indexOf(a.r.id) - [...kept.keys()].indexOf(b.r.id));  // in the order they were added
+}
 const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
 const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
 // As on the main dashboard: every row is a multi-select and a run shows when each of its settings is chosen.
@@ -722,7 +735,7 @@ function svgTask(ss) {
     const start = L + gi * gw + (gw - bw * ss.length) / 2;
     ss.forEach((x, si) => {
       const v = val(x, g), h = v / yMax * ph;
-      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${v.toFixed(1)}%`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${COLORS[si]}"/>`;
+      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${v.toFixed(1)}%`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
     });
     s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : g}</text>`;
   });
@@ -733,21 +746,21 @@ function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
     T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
-    `<th scope="row">${i < COLORS.length ? `<i class="swatch" style="background:${COLORS[i]}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
+    `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(x.r.label)}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc((readItems().find(i => i[0] === VAL.read(x)) || [, x.s.read])[1])}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
   return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
   renderControls();
-  const sweep = EX.view === "sweep", ms = selected(), ss = ms.slice(0, COLORS.length);
+  const sweep = EX.view === "sweep", ms = selected(), ss = assignColours(ms.slice(0, COLORS.length));
   document.querySelectorAll("#settings .oview[data-view]").forEach(b => {
     const on = b.dataset.view === EX.view;
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on);
   });
   const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
-  $("#ex-sum").innerHTML = ss.map((x, i) => `<span class="pill"><i class="swatch" style="background:${COLORS[i]}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
+  $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
     none.map(([, t]) => `<span class="pill ex">${esc(t)}: no run with this ordering / compression / budget / read size</span>`).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
   $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (score)`;
@@ -758,7 +771,7 @@ function renderExplorer(push = true) {
     svg.setAttribute("aria-label", `${$("#ex-title").textContent}. ${c.aria}`);
     svg.innerHTML = c.s;
   } else svg.innerHTML = "";
-  $("#ex-legend").innerHTML = ss.map((x, i) => `<span><i class="swatch" style="background:${COLORS[i]}"></i>${esc(seriesName(x))}</span>`).join("");
+  $("#ex-legend").innerHTML = ss.map(x => `<span><i class="swatch" style="background:${colourOf(x)}"></i>${esc(seriesName(x))}</span>`).join("");
   $("#ex-go").textContent = ms.length > 1 ? `Compare the top ${Math.min(4, ms.length)} →` : "Open it in Compare →";
   $("#ex-tbl").innerHTML = tableHTML(ms);
   if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...LINKED.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(","),
