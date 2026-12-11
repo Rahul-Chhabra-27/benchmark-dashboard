@@ -22,6 +22,7 @@ h1{font-size:24px;margin:0 0 2px;letter-spacing:-.35px}
 main{max-width:1200px;margin:0 auto;padding:22px 24px 64px}
 .lead{color:var(--muted);margin:0 0 14px;max-width:920px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.lead[hidden],.tiles[hidden]{display:none}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:inherit;display:block}
 .tile:hover{border-color:var(--navy)}
 .tile .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -194,8 +195,9 @@ th .sw{margin-right:7px}
 <body>
 <header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
 <main>
-  <p class="lead" id="lead"></p>
-  <div class="tiles" id="tiles"></div>
+  <!-- hidden for now (Dec 11): the scoring note and the five best-result cards; remove `hidden` to show them again -->
+  <p class="lead" id="lead" hidden></p>
+  <div class="tiles" id="tiles" hidden></div>
   <details class="gloss"><summary>What the arms are</summary><div id="gloss"></div></details>
   <section class="cmp orig" id="settings" aria-labelledby="set-h"></section>
   <section class="cmp" id="compare" aria-labelledby="cmp-h"></section>
