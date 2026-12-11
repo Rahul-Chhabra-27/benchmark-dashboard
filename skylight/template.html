@@ -772,7 +772,7 @@ function svgTask(ss) {
 function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
     T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
-  const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(lab(x.r))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
+  const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(plainName(lab(x.r)))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(plainName(x.r.label))}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
