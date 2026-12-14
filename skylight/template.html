@@ -214,7 +214,7 @@ th .sw{margin-right:7px}
 .onote{color:var(--muted);margin:12px 0 0}
 .otable thead th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#69717e;background:#fafafa}
 .otable td.d{color:var(--muted);font-size:12.5px;white-space:nowrap}
-.tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tip{white-space:pre-line;position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.4;padding:6px 9px;border-radius:8px;max-width:340px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
 @media (max-width:760px){
   .cmp{padding:16px 14px}.pick select{max-width:calc(100vw - 150px)}
   .controls{grid-template-columns:1fr}
@@ -223,19 +223,74 @@ th .sw{margin-right:7px}
   .when{text-align:left;padding:0 0 6px;display:flex;gap:8px;align-items:baseline}.when::after{display:none}.when .k{margin-top:0}
   .card{padding:16px 14px}.hbars{grid-template-columns:minmax(96px,40%) minmax(0,1fr) 46px;gap:5px 8px}.hl{font-size:12px}
 }
+/* analytics tab */
+:root{--faint:#98a2ae;--blue-ink:#0f4a96}
+.ax-seg{display:inline-flex;flex-wrap:wrap;background:#e9ecef;border-radius:9px;padding:3px;gap:2px}
+.ax-seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13px;font-weight:600;color:#596271;cursor:pointer;white-space:nowrap}
+.ax-seg button:hover{color:var(--ink)}
+.ax-seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(23,32,43,.15)}
+.ax-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
+.ax-hb{display:flex;flex-direction:column;gap:2px}
+.ax-hbr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px;gap:14px;align-items:center;padding:5px 4px}
+.ax-hbl{display:flex;gap:8px;align-items:center;min-width:0;font-size:13px;line-height:1.35}
+.ax-hbl small{color:var(--muted);font-size:12px}
+.ax-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ax-hbt{height:16px;position:relative}
+.ax-hbt b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.ax-hbv{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.ax-axis{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px;gap:14px;padding:0 4px;margin-top:4px}
+.ax-ticks{position:relative;height:16px;border-top:1px solid var(--line)}
+.ax-ticks span{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ax-effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.ax-effect{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ax-effect:hover{border-color:#a9c9f1}
+.ax-effect:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.ax-effect .t{display:flex;justify-content:space-between;gap:8px;font-weight:650}
+.ax-effect .t span{font-weight:400;color:var(--muted);font-size:12.5px}
+.ax-dv{display:flex;flex-direction:column;gap:6px}
+.ax-dvr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.ax-dvr .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-dvr .l.ref{color:var(--faint)}
+.ax-dvt{height:18px;position:relative}
+.ax-dvt::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #c5ccd4}
+.ax-dvt b{position:absolute;top:2px;bottom:2px}
+.ax-dvt i{position:absolute;top:50%;height:1.5px;background:var(--ink);opacity:.45}
+.ax-dvr .v{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.ax-dvr .v.pos{color:var(--blue-ink)}
+.ax-dvr .v.neg{color:#a83f0c}
+.ax-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+.ax-legend span{display:inline-flex;align-items:center;gap:6px}
+.ax-sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.ax-chart{overflow-x:auto}
+.ax-chart svg{display:block;width:100%;height:auto}
+.ax-gname{fill:var(--muted);font-size:12px}
+.ax-bv{fill:var(--ink);font-size:11px;font-weight:650}
+.ax-tw{overflow-x:auto;margin-top:8px}
+.ax-tw table{border-collapse:collapse;width:100%;font-size:13px}
+.ax-tw th{font-size:12px;font-weight:650;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ax-tw th:first-child,.ax-tw td:first-child{text-align:left}
+.ax-tw td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.ax-tw td.best{font-weight:700;color:var(--good)}
+.ax-tw td.na{color:#cfd5db}
+.ax-tw td.click{cursor:pointer}
+.ax-tw td.click:hover{text-decoration:underline}
+@media (max-width:760px){.ax-hbr,.ax-axis{grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px}.ax-hbl{grid-column:1/-1}.ax-axis>span:first-child{display:none}.ax-dvr{grid-template-columns:minmax(0,110px) minmax(0,1fr) 46px}.ax-effects{grid-template-columns:minmax(0,1fr)}}
 @media print{.jump,.back{display:none}.card,.all{break-inside:avoid}}
 </style>
 </head>
 <body>
-<header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="back" href="../analytics/">Analytics</a><a class="back" href="../">All benchmark results</a></div></div></header>
+<header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
 <main>
-  <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results">Results explorer</button><button type="button" data-tab="analysis">What the root chose</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="timeline">Results by date</button></nav>
+  <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results">Results explorer</button><button type="button" data-tab="analytics">Analytics</button><button type="button" data-tab="analysis">What the root chose</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="timeline">Results by date</button></nav>
   <!-- hidden for now (Dec 11): the scoring note and the five best-result cards; remove `hidden` to show them again -->
   <p class="lead" id="lead" hidden></p>
   <div class="tiles" id="tiles" hidden></div>
   <details class="gloss" data-panel="results"><summary>What the arms are</summary><div id="gloss"></div></details>
   <section class="cmp orig" id="settings" data-panel="results" aria-labelledby="set-h"></section>
   <section class="all" id="all-results" data-panel="results" aria-labelledby="all-h"></section>
+  <section class="cmp" id="ax-best" data-panel="analytics" aria-label="Best score of each method"></section>
+  <section class="cmp" id="ax-eff" data-panel="analytics" aria-label="What each setting changes"></section>
+  <section class="cmp" id="ax-set" data-panel="analytics" aria-label="Each setting, like with like"></section>
   <section class="cmp" id="analysis" data-panel="analysis" aria-labelledby="an-h"></section>
   <section class="cmp" id="compare" data-panel="compare" aria-labelledby="cmp-h"></section>
   <nav class="jump" id="jump" data-panel="timeline" aria-label="Jump to a date"></nav>
@@ -1006,8 +1061,218 @@ $("#analysis").addEventListener("click", e => {
   if (g) { e.preventDefault(); showTab(g.dataset.go, true); window.scrollTo(0, 0); }
 });
 
+// ---------- analytics tab: bar charts first. Best score of each method; what each setting changes, between runs that
+// differ in that one setting only (a "group"); and each setting's groups side by side. Every run with a saved setting
+// counts here, including the ones hidden from the explorer; read-all stays out, as everywhere on the page.
+{
+  const AXLAB = {
+    method: {skylight: "Skylight RLM", archive: "Archive RLM", official: "Official RLM", vanilla: "Vanilla (no RLM)"},
+    len: {"32k": "LOFT-32k", "128k": "LOFT-128k", "1m": "LOFT-1M"},
+    budget: {"0": "No budget", "256": "256 MB", "512": "512 MB", "1024": "1 GB", "2048": "2 GB", "4096": "4 GB"},
+    order: {root: "Root picks", "bm25-query": "Query", "bm25-graph": "Graph", document: "Document"},
+    factor: {x1: "None", x2: "×2", x4: "×4", x8: "×8", root: "Root picks", smallest: "Only when needed"},
+    read: {own: "Default", "25+": "25+ chunks", "50+": "50+ chunks", "100+": "100+ chunks", "200+": "200+ chunks",
+           free: "Root picks", menu: "Root picks (list)", whole: "Whole document", library: "Library default"},
+  };
+  // Words inside run names: full, and short for chart labels.
+  const AXW = {
+    order: {root: "root picks order", "bm25-query": "query order", "bm25-graph": "graph order", document: "document order"},
+    factor: {x1: "no compression", x2: "×2", x4: "×4", x8: "×8", root: "root picks compression", smallest: "compress when needed"},
+    read: {own: "default reads", "25+": "25+ chunk reads", "50+": "50+ chunk reads", "100+": "100+ chunk reads", "200+": "200+ chunk reads",
+           free: "root picks read size", menu: "root picks read size (list)"},
+    budget: {"0": "no budget", "256": "256 MB", "512": "512 MB", "1024": "1 GB", "2048": "2 GB", "4096": "4 GB"},
+    len: {"32k": "LOFT-32k", "128k": "LOFT-128k", "1m": "LOFT-1M"},
+  };
+  const AXS = {
+    order: {root: "root order", "bm25-query": "query order", "bm25-graph": "graph order", document: "doc order"},
+    factor: {x1: "no comp.", x2: "×2", x4: "×4", x8: "×8", root: "root comp.", smallest: "comp. if needed"},
+    read: {own: "default reads", "25+": "25+ chunks", "50+": "50+ chunks", "100+": "100+ chunks", "200+": "200+ chunks", free: "root size", menu: "root size (list)"},
+    budget: AXW.budget, len: {"32k": "32k", "128k": "128k", "1m": "1M"},
+  };
+  const AXV = {len: ["32k", "128k", "1m"], budget: ["0", "256", "512", "1024", "2048", "4096"], order: ["root", "bm25-query", "bm25-graph", "document"],
+    factor: ["x1", "x2", "x4", "x8", "root", "smallest"], read: ["own", "25+", "50+", "100+", "200+", "free", "menu"]};
+  const AXDIMS = [["order", "Ordering"], ["factor", "Compression"], ["read", "Read size"], ["budget", "Memory budget"], ["len", "Document length"]];
+  const AXREF = {order: "document", factor: "x1", read: "own", budget: "256", len: "128k"};
+  const AXBASE = new Set(["vanilla", "official"]);
+  const AXMC = {skylight: "var(--blue)", archive: "var(--aqua)", official: "var(--orange)", vanilla: "var(--ref)"};
+  const AXCAT = ["var(--blue)", "var(--aqua)", "var(--yellow)", "var(--orange)", "var(--violet)", "var(--navy)", "var(--ref)"];
+  const axMed = xs => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+  const axSg = x => (x > 0.049 ? "+" : x < -0.049 ? "−" : "") + Math.abs(x).toFixed(1);
+  const AXR = Object.entries(D.runs).flatMap(([id, r]) => {
+    const s = r.setting;
+    if (!s || !r.perq || String(s.rlm).startsWith("readall")) return [];
+    const n = {method: s.rlm, len: s.len, budget: String(s.budget_mb || 0), order: s.order, factor: s.factor, read: s.read, steps: s.steps ?? null, cost: !!s.cost_shown};
+    if (!AXLAB.method[n.method] || !AXLAB.len[n.len] || !AXLAB.budget[n.budget]) return [];
+    if (!AXBASE.has(n.method) && (!AXLAB.order[n.order] || !AXLAB.factor[n.factor] || !AXV.read.includes(n.read))) return [];
+    const tm = {};
+    for (const t of T) {
+      const xs = (r.perq[t] || []).filter(x => x != null);
+      if (!xs.length) return [];
+      tm[t] = 100 * xs.reduce((a, b) => a + b, 0) / xs.length;
+    }
+    return [{id, s: n, tm, mean: T.reduce((a, t) => a + tm[t], 0) / T.length}];
+  });
+  let axDim = "factor", axMode = "summary", axLen = "128k", axM = "mean";
+  const axSc = (r, m = axM) => m === "mean" ? r.mean : r.tm[m];
+  const axVal = (r, k) => String(r.s[k]);
+  const axMLabel = () => axM === "mean" ? "mean of the five tasks" : axM;
+  const axParts = (r, short = false) => {
+    const s = r.s, W = short ? AXS : AXW, p = [["method", AXLAB.method[s.method]]];
+    if (!AXBASE.has(s.method)) {
+      p.push(["order", W.order[s.order]]);
+      if (s.method === "skylight") p.push(["factor", W.factor[s.factor]], ["read", W.read[s.read]], ["budget", W.budget[s.budget]]);
+      else p.push(["read", W.read[s.read]]);
+      p.push(["steps", s.steps + " steps"]);
+    }
+    p.push(["len", W.len[s.len]]);
+    return p;
+  };
+  const axFull = r => axParts(r).map(p => p[1]).join(" · ");
+  // Names that leave out what every shown run shares, so a name says only what sets the run apart.
+  const axNamer = (rs, skip = [], short = false) => {
+    const keys = new Set(), all = rs.map(r => axParts(r));
+    for (const k of ["method", "order", "factor", "read", "budget", "steps", "len"]) {
+      if (skip.includes(k)) continue;
+      if (new Set(all.map(p => (p.find(x => x[0] === k) || [k, "-"])[1])).size > 1) keys.add(k);
+    }
+    return r => {
+      const p = axParts(r, short), method = p[0][1], rest = p.filter(x => x[0] !== "method" && keys.has(x[0])).map(x => x[1]);
+      if (AXBASE.has(r.s.method)) return method + (keys.has("len") ? " · " + p.find(x => x[0] === "len")[1] : "");
+      return keys.has("method") && r.s.method !== "skylight" ? [method, ...rest].join(" · ") : (rest.join(" · ") || method);
+    };
+  };
+  const axGroups = (dim, rs) => {
+    const by = new Map();
+    for (const r of rs) {
+      const k = JSON.stringify(Object.entries(r.s).filter(x => x[0] !== dim));
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(r);
+    }
+    return [...by.values()].filter(g => new Set(g.map(r => axVal(r, dim))).size > 1)
+      .map(g => g.sort((a, b) => AXV[dim].indexOf(axVal(a, dim)) - AXV[dim].indexOf(axVal(b, dim))));
+  };
+  const axRunsFor = (dim, oneLen) => AXR.filter(r => (dim === "len" || !AXBASE.has(r.s.method)) && (dim === "len" || !oneLen || r.s.len === axLen));
+  // Points gained or lost against the reference choice, over the groups that hold both.
+  const axEffects = (dim, groups, m = axM) => {
+    const out = {};
+    for (const g of groups) {
+      const ref = g.find(r => axVal(r, dim) === AXREF[dim]);
+      if (!ref) continue;
+      for (const r of g) { const v = axVal(r, dim); if (v !== AXREF[dim]) (out[v] = out[v] || []).push(axSc(r, m) - axSc(ref, m)); }
+    }
+    return AXV[dim].filter(v => out[v]).map(v => ({v, med: axMed(out[v]), lo: Math.min(...out[v]), hi: Math.max(...out[v]), n: out[v].length}));
+  };
+  const axSeg = (attr, opts, cur) => `<div class="ax-seg" role="group">${opts.map(([v, n]) =>
+    `<button type="button" data-${attr}="${esc(v)}" aria-pressed="${v === cur}">${esc(n)}</button>`).join("")}</div>`;
+  const axHbars = (items, max) => {
+    const ticks = [];
+    for (let t = 0; t <= max; t += 10) ticks.push(t);
+    return `<div class="ax-hb">${items.map(it => `<div class="ax-hbr" data-tip="${esc(it.tip)}">
+        <div class="ax-hbl"><span class="ax-dot" style="background:${it.c}"></span><span>${it.label}</span></div>
+        <div class="ax-hbt"><b style="width:${100 * it.v / max}%;background:${it.c}"></b></div><span class="ax-hbv">${f1(it.v)}</span></div>`).join("")}</div>
+      <div class="ax-axis"><span></span><div class="ax-ticks">${ticks.map(t => `<span style="left:${100 * t / max}%">${t}</span>`).join("")}</div><span></span></div>`;
+  };
+  const axDiv = (dim, rows, ext) => {
+    const pos = v => 50 + 50 * v / ext;
+    return `<div class="ax-dv"><div class="ax-dvr"><span class="l ref">${esc(AXLAB[dim][AXREF[dim]])} (reference)</span><div class="ax-dvt"></div><span class="v" style="color:var(--faint)">0</span></div>
+      ${rows.map(e => {
+        const a = Math.min(pos(0), pos(e.med)), w = Math.abs(pos(e.med) - pos(0)), up = e.med >= 0, lab = AXLAB[dim][e.v];
+        return `<div class="ax-dvr" data-tip="${esc(`${lab}: median ${axSg(e.med)} points over ${e.n} group${e.n > 1 ? "s" : ""}${e.n > 1 ? `, from ${axSg(e.lo)} to ${axSg(e.hi)}` : ""}`)}">
+          <span class="l">${esc(lab)}</span>
+          <div class="ax-dvt">${e.n > 1 ? `<i style="left:${pos(e.lo)}%;width:${pos(e.hi) - pos(e.lo)}%"></i>` : ""}<b style="left:${a}%;width:${w}%;background:${up ? "var(--blue)" : "var(--orange)"};border-radius:${up ? "0 4px 4px 0" : "4px 0 0 4px"}"></b></div>
+          <span class="v ${up ? "pos" : "neg"}">${axSg(e.med)}</span></div>`;
+      }).join("")}</div>`;
+  };
+  const axGroupBars = (dim, groups) => {
+    const cols = AXV[dim].filter(v => groups.some(g => g.some(r => axVal(r, dim) === v)));
+    const col = v => AXCAT[cols.indexOf(v) % AXCAT.length], nm = axNamer(groups.map(g => g[0]), [dim], true);
+    const ml = 34, mt = 22, ch = 230, lh = 78, gap = 22;
+    let gw = Math.max(80, (1000 - ml - 10) / groups.length);
+    const bw = Math.max(8, Math.min(22, (gw - gap) / cols.length));
+    gw = Math.max(gw, cols.length * bw + gap);
+    const W = ml + groups.length * gw + 10, H = mt + ch + lh;
+    const max = Math.max(50, Math.ceil(Math.max(...groups.flat().map(r => axSc(r))) / 10) * 10), y = v => mt + ch * (1 - v / max);
+    let s = `<div class="ax-legend" style="margin-bottom:10px">${cols.map(v => `<span><i class="ax-sw" style="background:${col(v)}"></i>${esc(AXLAB[dim][v])}</span>`).join("")}</div>
+      <div class="ax-chart"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(Math.min(W, 1000) * 0.72)}px" role="img" aria-label="Score in each group">`;
+    for (let v = 0; v <= max; v += 10) s += `<line class="grid" x1="${ml}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    groups.forEach((g, gi) => {
+      const x0 = ml + gi * gw + (gw - cols.length * bw) / 2, best = Math.max(...g.map(r => axSc(r)));
+      cols.forEach((v, ci) => {
+        const r = g.find(x => axVal(x, dim) === v);
+        if (!r) return;
+        const x = x0 + ci * bw;
+        s += `<rect x="${x + 1}" y="${y(axSc(r))}" width="${bw - 2}" height="${ch * axSc(r) / max}" rx="2" fill="${col(v)}" data-tip="${esc(AXLAB[dim][v] + ": " + f1(axSc(r)) + "%\n" + axFull(r))}"/>`;
+        if (axSc(r) >= best - 0.05) s += `<text class="ax-bv" x="${x + bw / 2}" y="${y(axSc(r)) - 5}" text-anchor="middle">${f1(axSc(r))}</text>`;
+      });
+      const words = nm(g[0]).split(" · "), cx = x0 + cols.length * bw / 2;
+      s += `<text class="ax-gname" x="${cx}" y="${mt + ch + 16}" text-anchor="middle">${words.slice(0, 4).map((w, i) => `<tspan x="${cx}" dy="${i ? 14 : 0}">${esc(w)}</tspan>`).join("")}</text>`;
+    });
+    return s + `</svg></div>`;
+  };
+  const axTable = (dim, groups) => {
+    const cols = AXV[dim].filter(v => groups.some(g => g.some(r => axVal(r, dim) === v))), nm = axNamer(groups.map(g => g[0]), [dim]);
+    return `<h3 style="margin:22px 0 2px;font-size:15px">The numbers</h3><p class="cap" style="margin-top:0">Green: best in the row. Click a score to compare it with the row's best.</p>
+      <div class="ax-tw"><table><thead><tr><th scope="col">Runs that share</th>${cols.map(v => `<th scope="col">${esc(AXLAB[dim][v])}</th>`).join("")}</tr></thead><tbody>
+      ${groups.map(g => {
+        const best = g.reduce((b, r) => axSc(r) > axSc(b) ? r : b);
+        return `<tr><td>${esc(nm(g[0]))}</td>${cols.map(v => {
+          const r = g.find(x => axVal(x, dim) === v);
+          if (!r) return `<td class="na">–</td>`;
+          const isB = axSc(r) >= axSc(best) - 0.05, can = !isB && BYID[best.id] && BYID[r.id];
+          return `<td class="${isB ? "best" : can ? "click" : ""}"${can ? ` data-axcmp="${esc(best.id + "|" + r.id)}"` : ""} data-tip="${esc(axFull(r))}">${f1(axSc(r))}</td>`;
+        }).join("")}</tr>`;
+      }).join("")}</tbody></table></div>`;
+  };
+  const axBest = () => {
+    const best = m => AXR.filter(r => r.s.method === m && r.s.len === "128k").sort((a, b) => b.mean - a.mean)[0];
+    const tops = ["vanilla", "skylight", "archive", "official"].map(best).filter(Boolean), nm = axNamer(AXR.filter(r => r.s.len === "128k"));
+    $("#ax-best").innerHTML = `<h2>Best score of each method</h2><p class="cap" style="margin:3px 0 16px">LOFT-128k, mean of the five tasks (%)</p>` +
+      axHbars(tops.map(r => ({v: r.mean, c: AXMC[r.s.method], tip: axFull(r),
+        label: `<b>${esc(AXBASE.has(r.s.method) ? AXLAB.method[r.s.method] : "Best " + AXLAB.method[r.s.method])}</b>${AXBASE.has(r.s.method) ? "" : ` <small>${esc(nm(r).replace(AXLAB.method[r.s.method] + " · ", ""))}</small>`}`})), 70);
+  };
+  const axEff = () => {
+    const eff = AXDIMS.map(([dim, name]) => [dim, name, axEffects(dim, axGroups(dim, axRunsFor(dim, false)), "mean")]);
+    const ext = Math.max(5, Math.ceil(Math.max(...eff.flatMap(x => x[2].map(e => Math.abs(e.med)))) / 5) * 5);
+    $("#ax-eff").innerHTML = `<h2>What each setting changes</h2><p class="cap" style="margin-top:3px">Points gained or lost against the reference choice, between runs that differ in that setting only (any length). Bar: median; thin line: lowest to highest.</p>
+      <div class="ax-effects">${eff.map(([dim, name, e]) => `<button type="button" class="ax-effect" data-axgo="${dim}"><span class="t">${name}<span>see the groups ↓</span></span>${axDiv(dim, e, ext)}</button>`).join("")}</div>`;
+  };
+  const axSet = () => {
+    const name = AXDIMS.find(x => x[0] === axDim)[1], groups = axGroups(axDim, axRunsFor(axDim, true));
+    const bar = `<div class="ax-bar">${axSeg("axdim", AXDIMS, axDim)}</div><div class="ax-bar">
+      ${axDim === "len" ? "" : axSeg("axlen", AXV.len.map(v => [v, AXLAB.len[v]]), axLen)}
+      ${axSeg("axm", [["mean", "Mean"], ...T.map(t => [t, t])], axM)}
+      ${axSeg("axmode", [["summary", "Summary"], ["groups", "Each group"]], axMode)}</div>`;
+    let body;
+    if (!groups.length) body = `<p class="cap">No two runs here differ in ${name.toLowerCase()} only. Pick another length.</p>`;
+    else if (axMode === "summary") {
+      const e = axEffects(axDim, groups), ext = Math.max(5, Math.ceil(Math.max(...e.flatMap(x => [Math.abs(x.lo), Math.abs(x.hi)])) / 5) * 5);
+      body = `<p class="cap" style="margin:0 0 12px">Points against ${esc(AXLAB[axDim][AXREF[axDim]].toLowerCase())}, ${esc(axMLabel())}. Bar: median over the ${groups.length} groups; thin line: lowest to highest.</p>` +
+        (e.length ? axDiv(axDim, e, ext) : `<p class="cap">No group here holds ${esc(AXLAB[axDim][AXREF[axDim]].toLowerCase())}; see Each group.</p>`) + axTable(axDim, groups);
+    } else {
+      body = `<p class="cap" style="margin:0 0 12px">${esc(axMLabel())}, %. Each cluster: runs that differ in ${name.toLowerCase()} only; the best in a cluster is labelled.</p>` +
+        axGroupBars(axDim, groups) + axTable(axDim, groups);
+    }
+    $("#ax-set").innerHTML = `<h2>${esc(name)}, like with like</h2>${bar}${body}`;
+  };
+  axBest(); axEff(); axSet();
+  $("#ax-eff").addEventListener("click", e => {
+    const b = e.target.closest("[data-axgo]");
+    if (!b) return;
+    axDim = b.dataset.axgo; axSet();
+    $("#ax-set").scrollIntoView({block: "start"});
+  });
+  $("#ax-set").addEventListener("click", e => {
+    const b = e.target.closest("button, td[data-axcmp]");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.axcmp) { sel = d.axcmp.split("|"); renderCompare(); showTab("compare", false); window.scrollTo(0, 0); return; }
+    if (d.axdim) axDim = d.axdim; else if (d.axlen) axLen = d.axlen; else if (d.axm) axM = d.axm; else if (d.axmode) axMode = d.axmode; else return;
+    axSet();
+  });
+}
+
 // ---------- tabs: one section at a time
-const TABS = ["results", "analysis", "compare", "timeline"];
+const TABS = ["results", "analytics", "analysis", "compare", "timeline"];
 function showTab(t, push) {
   document.querySelectorAll("[data-panel]").forEach(el => { el.hidden = el.dataset.panel !== t; });
   document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
