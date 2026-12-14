@@ -15112,7 +15112,7 @@
        "1.60",
        "71%",
        "66%",
-       "582.4k"
+       "687.8k"
       ],
       [
        "256 MB · cost shown",
@@ -15126,7 +15126,7 @@
        "1.36",
        "63%",
        "62%",
-       "445.0k"
+       "472.9k"
       ],
       [
        "512 MB · cost shown",
@@ -15144,6 +15144,7 @@
      "items": [
       "Same setting as the Dec 11 run (the root picks the order and the factor per read, default read size, 30 steps, 1-hour limit per question), with the cost shown: a read's memory over the GPU budget is charged 100 per token fetched back from CPU (once while it is read, and again for every answer token while it stays over the budget); memory within the budget is free.",
       "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), so the two runs differ in that too.",
+      "Cost per question: both runs priced the same way (GPU memory within the budget is free; each token over the budget costs 100 once while it is read, and the memory kept over the budget after compression costs 100 again for every answer token).",
       "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. Code: skylight-wide-reads at 03eaafb."
      ]
     }
@@ -18473,6 +18474,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_abl_A1_graph_2gb": {
@@ -18775,6 +18783,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_abl_A2_query_2gb": {
@@ -19077,6 +19092,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 42545,
+    "qampari": 0,
+    "quest": 178462
    }
   },
   "c128_abl_A3_rootorder_2gb": {
@@ -19379,6 +19401,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 16873,
+    "hotpotqa": 129480,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_abl_A4_rootN_2gb": {
@@ -19687,6 +19716,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 68655,
+    "hotpotqa": 1154735,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_abl_A4_rootN_1gb": {
@@ -19995,6 +20031,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 5011,
+    "hotpotqa": 0,
+    "musique": 171311,
+    "qampari": 274044,
+    "quest": 0
    }
   },
   "c128_abl_A4_rootN_512mb": {
@@ -20303,6 +20346,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 91329,
+    "hotpotqa": 1091809,
+    "musique": 1611076,
+    "qampari": 733000,
+    "quest": 39100
    }
   },
   "c128_abl_A4_rootN_256mb": {
@@ -20611,6 +20661,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 7162,
+    "hotpotqa": 0,
+    "musique": 105295,
+    "qampari": 2194704,
+    "quest": 151953
    }
   },
   "c128_skylight_graph_2gb_kvfix": {
@@ -20913,6 +20970,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 171665
    }
   },
   "c128_skylight_query_2gb_kvfix": {
@@ -21215,6 +21279,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_skylight_2gb_kvfix": {
@@ -21517,6 +21588,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 1447444
    }
   },
   "c128_skylight_2gb_wide50": {
@@ -21819,6 +21897,13 @@
     "read": "50+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 15359782,
+    "qampari": 0,
+    "quest": 5271080
    }
   },
   "c128_skylight_2gb_wide100": {
@@ -22121,6 +22206,13 @@
     "read": "100+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 1447444
    }
   },
   "c128_abl_A0_doc_arch": {
@@ -27865,6 +27957,13 @@
     "read": "25+",
     "steps": 50,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 1544160,
+    "hotpotqa": 1525760,
+    "musique": 0,
+    "qampari": 1337878,
+    "quest": 7787695
    }
   },
   "c128_abl_C_rootfactor_1gb_n50": {
@@ -28167,6 +28266,13 @@
     "read": "50+",
     "steps": 50,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 36293,
+    "hotpotqa": 2771775,
+    "musique": 6149073,
+    "qampari": 96005,
+    "quest": 48925549
    }
   },
   "c128_abl_C_rootN_1gb": {
@@ -28475,6 +28581,13 @@
      100
     ],
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 111749,
+    "hotpotqa": 102205,
+    "musique": 1585838,
+    "qampari": 5898362,
+    "quest": 16324335
    }
   },
   "c128_abl_C_rootfree_1gb": {
@@ -28777,6 +28890,13 @@
     "read": "free",
     "steps": 50,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 5458904,
+    "musique": 3806704,
+    "qampari": 2187998,
+    "quest": 7659782
    }
   },
   "c128_abl_A0_doc_256mb": {
@@ -29079,6 +29199,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 10156,
+    "hotpotqa": 0,
+    "musique": 319662,
+    "qampari": 2413251,
+    "quest": 15955
    }
   },
   "c128_abl_A1_graph_256mb": {
@@ -29381,6 +29508,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 43476,
+    "hotpotqa": 28080,
+    "musique": 92265,
+    "qampari": 2184518,
+    "quest": 208935
    }
   },
   "c128_abl_A2_query_256mb": {
@@ -29683,6 +29817,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 31576,
+    "hotpotqa": 390482,
+    "musique": 772947,
+    "qampari": 1323682,
+    "quest": 74035
    }
   },
   "c128_abl_A3_rootorder_256mb": {
@@ -29985,6 +30126,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 162760,
+    "hotpotqa": 836978,
+    "musique": 294025,
+    "qampari": 744180,
+    "quest": 366524
    }
   },
   "c128_skylight_graph_256mb_kvfix2": {
@@ -30287,6 +30435,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 315962,
+    "musique": 391847,
+    "qampari": 10676353,
+    "quest": 10409258
    }
   },
   "c128_skylight_query_256mb_kvfix2": {
@@ -30589,6 +30744,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 1300280,
+    "hotpotqa": 1119331,
+    "musique": 31073893,
+    "qampari": 24635793,
+    "quest": 67659607
    }
   },
   "c128_skylight_256mb_kvfix2": {
@@ -30891,6 +31053,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 9092953,
+    "hotpotqa": 38358424,
+    "musique": 10525933,
+    "qampari": 16952347,
+    "quest": 29909996
    }
   },
   "c128_skylight_256mb_wide50": {
@@ -31193,6 +31362,13 @@
     "read": "50+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 167167333,
+    "hotpotqa": 154966715,
+    "musique": 161146867,
+    "qampari": 174648484,
+    "quest": 73998527
    }
   },
   "c128_skylight_256mb_wide100": {
@@ -31495,6 +31671,13 @@
     "read": "100+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 396437318,
+    "hotpotqa": 339022487,
+    "musique": 369163324,
+    "qampari": 626671918,
+    "quest": 202917842
    }
   },
   "c1m_skylight_256mb": {
@@ -31797,6 +31980,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 83217442,
+    "hotpotqa": 7001531,
+    "musique": 20639333,
+    "qampari": 57465213,
+    "quest": 70742735
    }
   },
   "c1m_skylight_512mb": {
@@ -32099,6 +32289,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 1053313,
+    "hotpotqa": 335401033,
+    "musique": 39692091,
+    "qampari": 37239565,
+    "quest": 191210435
    }
   },
   "c1m_skylight_1gb": {
@@ -32401,6 +32598,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 19205891,
+    "hotpotqa": 2298976,
+    "musique": 3841405,
+    "qampari": 154323436,
+    "quest": 36526844
    }
   },
   "c1m_skylight_2gb": {
@@ -32703,6 +32907,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 9294055,
+    "quest": 0
    }
   },
   "c1m_skylight_4gb": {
@@ -33005,6 +33216,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 5389287,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_readall2_256mb": {
@@ -33306,6 +33524,13 @@
     "factor": "x1",
     "read": "every",
     "steps": null
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_readall_256mb": {
@@ -33607,6 +33832,13 @@
     "factor": "x1",
     "read": "every",
     "steps": null
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_cmp_x2_256mb": {
@@ -33915,6 +34147,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 203993,
+    "hotpotqa": 683589,
+    "musique": 1093933,
+    "qampari": 1871544,
+    "quest": 222267
    }
   },
   "c128_cmp_x4_256mb": {
@@ -34223,6 +34462,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 677191,
+    "hotpotqa": 1564435,
+    "musique": 169398,
+    "qampari": 463315,
+    "quest": 337538
    }
   },
   "c128_cmp_x8_256mb": {
@@ -34531,6 +34777,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 1821511,
+    "hotpotqa": 463355,
+    "musique": 561093,
+    "qampari": 249329,
+    "quest": 508044
    }
   },
   "c128_cmp_root_256mb": {
@@ -34839,6 +35092,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 652584,
+    "hotpotqa": 1718182,
+    "musique": 1644185,
+    "qampari": 2501678,
+    "quest": 885940
    }
   },
   "c128_cmp_need_256mb": {
@@ -35147,6 +35407,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 71344,
+    "hotpotqa": 979395,
+    "musique": 857367,
+    "qampari": 1460880,
+    "quest": 107231
    }
   },
   "c128_cmp_x2_512mb": {
@@ -35455,6 +35722,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 10353,
+    "hotpotqa": 92158,
+    "musique": 46282,
+    "qampari": 1275907,
+    "quest": 264809
    }
   },
   "c128_cmp_x4_512mb": {
@@ -35763,6 +36037,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 753182,
+    "hotpotqa": 1219233,
+    "musique": 94031,
+    "qampari": 767762,
+    "quest": 556575
    }
   },
   "c128_cmp_x8_512mb": {
@@ -36071,6 +36352,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 1516984,
+    "hotpotqa": 246009,
+    "musique": 413776,
+    "qampari": 113358,
+    "quest": 464022
    }
   },
   "c128_cmp_root_512mb": {
@@ -36379,6 +36667,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 116798,
+    "hotpotqa": 316840,
+    "musique": 601278,
+    "qampari": 371449,
+    "quest": 38875
    }
   },
   "c128_cmp_need_512mb": {
@@ -36687,6 +36982,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 176793,
+    "hotpotqa": 1755816,
+    "musique": 836522,
+    "qampari": 415733,
+    "quest": 291429
    }
   },
   "c128_cmp_x2_1gb": {
@@ -36995,6 +37297,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 129229,
+    "hotpotqa": 47565,
+    "musique": 447567,
+    "qampari": 75693,
+    "quest": 0
    }
   },
   "c128_cmp_x4_1gb": {
@@ -37303,6 +37612,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 351900,
+    "hotpotqa": 192558,
+    "musique": 232525,
+    "qampari": 369589,
+    "quest": 153555
    }
   },
   "c128_cmp_x8_1gb": {
@@ -37611,6 +37927,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 334042,
+    "hotpotqa": 207535,
+    "musique": 678004,
+    "qampari": 14902,
+    "quest": 141973
    }
   },
   "c128_cmp_root_1gb": {
@@ -37919,6 +38242,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 47565,
+    "musique": 227362,
+    "qampari": 1758353,
+    "quest": 1773
    }
   },
   "c128_cmp_need_1gb": {
@@ -38227,6 +38557,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 37240,
+    "hotpotqa": 437793,
+    "musique": 298940,
+    "qampari": 646500,
+    "quest": 241613
    }
   },
   "c128_cmp_x2_2gb": {
@@ -38535,6 +38872,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_cmp_x4_2gb": {
@@ -38843,6 +39187,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 43427,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_cmp_x8_2gb": {
@@ -39151,6 +39502,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_cmp_root_2gb": {
@@ -39459,6 +39817,13 @@
      100
     ],
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 238500
    }
   },
   "c128_cmpdef_root_256mb": {
@@ -39761,6 +40126,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 284691,
+    "hotpotqa": 455716,
+    "musique": 722247,
+    "qampari": 1856407,
+    "quest": 119798
    }
   },
   "c128_cmpdef_root_512mb": {
@@ -40063,6 +40435,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 159587,
+    "hotpotqa": 1162158,
+    "musique": 0,
+    "qampari": 618611,
+    "quest": 424171
    }
   },
   "c128_cmpdef_root_1gb": {
@@ -40365,6 +40744,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 130395,
+    "hotpotqa": 0,
+    "musique": 1165,
+    "qampari": 392160,
+    "quest": 14135
    }
   },
   "c128_cmpdef_root_2gb": {
@@ -40667,6 +41053,13 @@
     "read": "own",
     "steps": 30,
     "cost_shown": false
+   },
+   "cost": {
+    "nq": 420735,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 0
    }
   },
   "c128_skylight_1gb_kvfix": {
@@ -40969,6 +41362,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 28742080,
+    "qampari": 1648235,
+    "quest": 2250093
    }
   },
   "c32_skylight_kvfix": {
@@ -41271,6 +41671,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 14841693,
+    "hotpotqa": 1667178,
+    "musique": 5162920,
+    "qampari": 947160,
+    "quest": 12282011
    }
   },
   "c128_skylight_2gb_wide25": {
@@ -41573,6 +41980,13 @@
     "read": "25+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 1447444
    }
   },
   "c128_skylight_2gb_wide200": {
@@ -41875,6 +42289,13 @@
     "read": "200+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 0,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 1975622
    }
   },
   "c128_skylight_256mb_wide100_root": {
@@ -42177,6 +42598,13 @@
     "read": "100+",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 42604311,
+    "hotpotqa": 52026242,
+    "musique": 10492149,
+    "qampari": 134853529,
+    "quest": 62408049
    }
   },
   "c128_cmpcost_root_256mb": {
@@ -42479,6 +42907,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 10416793,
+    "hotpotqa": 5520358,
+    "musique": 97250293,
+    "qampari": 16510424,
+    "quest": 32941065
    }
   },
   "c128_cmpcost_root_512mb": {
@@ -42781,6 +43216,13 @@
     "read": "free",
     "steps": 30,
     "cost_shown": true
+   },
+   "cost": {
+    "nq": 453031,
+    "hotpotqa": 5411716,
+    "musique": 5762076,
+    "qampari": 3067575,
+    "quest": 9290027
    }
   }
  },
@@ -43646,5 +44088,6 @@
     64
    ]
   }
- }
+ },
+ "cost_rule": "Cost per question, every run priced the same way: GPU memory within the budget is free; each token over the budget costs 100 once while it is read, and the memory kept over the budget after compression costs 100 again for every answer token."
 }

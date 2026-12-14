@@ -27,7 +27,8 @@ scratch["runs"] = {k: v for k, v in scratch["runs"].items() if k not in NEW.valu
 merge(scratch, PULLED)  # raises if a run is unfinished or its scores do not match metrics.json
 for run in NEW.values():
     r = scratch["runs"][run]
-    D["runs"][run] = {"where": "fox", "gpu": GPU, "perq": r["perq"], "setting": r["setting"]}
+    kept = {k: D["runs"][run][k] for k in ("cost",) if k in D["runs"].get(run, {})}  # added by splice_cost.py
+    D["runs"][run] = {"where": "fox", "gpu": GPU, "perq": r["perq"], "setting": r["setting"], **kept}
 
 
 def task_mean(run, t):
@@ -73,12 +74,13 @@ def short(x):
     return f"{x:.0f}"
 
 
-def behaviour(rs):
-    """reads per question, % of reads at x8, % compressed though x1 was free, cost per question, % time limit."""
+def behaviour(rs, run):
+    """reads per question, % of reads at x8, % compressed though x1 was free, cost per question (priced one way,
+    data runs[run]["cost"] from splice_cost.py), questions."""
     reads = sum((r.get("reads") or {}).get("reads", 0) for r in rs)
     x8 = sum(((r.get("reads") or {}).get("factors") or {}).get("x8", 0) for r in rs)
     unneeded = sum((r.get("reads") or {}).get("compressed_unneeded", 0) for r in rs)
-    cost = sum(r.get("cost") or 0 for r in rs) / len(rs)
+    cost = sum(D["runs"][run]["cost"].values()) / len(T)
     return reads / len(rs), 100 * x8 / max(1, reads), 100 * unneeded / max(1, reads), cost, len(rs)
 
 
@@ -90,7 +92,7 @@ for b, lab in BUDGETS:
     rows.append([f"root picks the order and the compression, no cost shown · {lab}"] + [cell(OLD[b], t) for t in T] + [round(mean(OLD[b]), 1)]); runs.append(OLD[b])
     rows.append([f"root picks the order and the compression, cost shown · {lab}"] + [cell(NEW[b], t) for t in T] + [round(mean(NEW[b]), 1)]); runs.append(NEW[b])
     for name, folder, run in (("no cost shown", NOCOST, OLD[b]), ("cost shown", PULLED / "cmpcost", NEW[b])):
-        rpq, x8, unneeded, cost, n = behaviour(records(folder, run))
+        rpq, x8, unneeded, cost, n = behaviour(records(folder, run), run)
         brows.append([f"{lab} · {name}", f"{rpq:.2f}", f"{x8:.0f}%", f"{unneeded:.0f}%", short(cost)])
     assert n == 275, (run, n)
 
@@ -124,6 +126,9 @@ entry = {
             "over the budget); memory within the budget is free.",
             "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), "
             "so the two runs differ in that too.",
+            "Cost per question: both runs priced the same way (GPU memory within the budget is free; each token over "
+            "the budget costs 100 once while it is read, and the memory kept over the budget after compression costs "
+            "100 again for every answer token).",
             "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. "
             "Code: skylight-wide-reads at 03eaafb.",
         ]},

@@ -723,7 +723,11 @@ const isBase = x => BASE.has(VAL.method(x));
 const READS = ["own", "root"];
 const readItem = v => v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget × factor, or 8,192 tokens without a budget"]
   : [v, "Root picks", "The root decides how much each read carries"];
-const EX = {view: "task", len: "128k", f: {}, tasks: new Set(T), color: new Map()};
+const EX = {view: "task", len: "128k", metric: "score", f: {}, tasks: new Set(T), color: new Map()};
+// Cost per question (data: runs[run].cost, by task; priced one way for every run, see D.cost_rule); none without a budget
+const shortCost = v => v == null ? "—" : v >= 1e9 ? (v / 1e9).toFixed(1) + "G" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "k" : String(Math.round(v));
+const costOf = (x, t) => { const c = D.runs[x.r.run] && D.runs[x.r.run].cost; return c && c[t] != null ? c[t] : null; };
+const costMean = x => { const v = shownTasks().map(t => costOf(x, t)); return v.some(c => c == null) ? null : v.reduce((a, c) => a + c, 0) / v.length; };
 // Colours follow the run, not its rank: a run keeps its colour while it stays shown, and a newly added run takes the
 // first colour no shown run is using (so adding a setting never repaints the ones already there).
 const colourOf = x => COLORS[EX.color.get(x.r.id)];
@@ -783,7 +787,7 @@ function renderControls() {
     `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">${chips("budget",
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest">` +
-      `<option>score (all tasks)</option></select></div>` +
+      `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
     row("Method (multi-select)", chips("method", METHODS)) +
     row("Ordering (multi-select)", chips("order", ORDERS)) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
@@ -801,34 +805,42 @@ const seriesName = x => SAME_NAME.has(baseName(x))
 const meanName = () => shownTasks().length === T.length ? "mean" : `mean of ${shownTasks().length}`;
 // One bar per run in each task and in the mean, as in the main dashboard's chart
 function svgTask(ss) {
-  const groups = [...shownTasks(), "mean"], val = (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[T.indexOf(g)]);
+  const cost = EX.metric === "cost", fmt = v => cost ? shortCost(v) : `${v.toFixed(1)}%`;
+  const groups = [...shownTasks(), "mean"], val = cost ? (x, g) => g === "mean" ? costMean(x) : costOf(x, g)
+    : (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[T.indexOf(g)]);
   const W = Math.max(860, groups.length * 140 + 90), H = 400, L = 62, R = 16, Tp = 22, B = 44, ph = H - Tp - B;
-  const yMax = Math.min(100, Math.max(10, Math.ceil(Math.max(...ss.flatMap(x => groups.map(g => val(x, g)))) / 10) * 10));
+  const top = Math.max(0, ...ss.flatMap(x => groups.map(g => val(x, g) || 0)));
+  const step = cost ? (top > 0 ? (m => [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k * 5 >= top))(10 ** Math.floor(Math.log10(top / 5))) : 1) : 10;
+  const yMax = cost ? step * 5 : Math.min(100, Math.max(10, Math.ceil(top / 10) * 10));
   let s = "";
-  for (let v = 0; v <= yMax; v += 10) {
+  for (let v = 0; v <= yMax + 1e-9; v += step) {
     const y = Tp + ph - v / yMax * ph;
-    s += `<line class="og" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="oa" x="${L - 10}" y="${y + 4}" text-anchor="end">${v}%</text>`;
+    s += `<line class="og" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="oa" x="${L - 10}" y="${y + 4}" text-anchor="end">${cost ? shortCost(v) : v + "%"}</text>`;
   }
   const gw = (W - L - R) / groups.length, bw = Math.max(4, Math.min(30, gw * 0.8 / ss.length));
   groups.forEach((g, gi) => {
     const start = L + gi * gw + (gw - bw * ss.length) / 2;
     ss.forEach((x, si) => {
-      const v = val(x, g), h = v / yMax * ph;
-      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${v.toFixed(1)}%`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
+      const v = val(x, g);
+      if (v == null) return;
+      const h = v / yMax * ph;
+      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${fmt(v)}${cost ? " per question" : ""}`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
     });
     s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : g}</text>`;
   });
-  const aria = groups.map(g => `${g === "mean" ? meanName() : g}: ` + ss.map(x => `${seriesName(x)} ${val(x, g).toFixed(1)}%`).join(", ")).join("; ");
+  if (cost && !ss.some(x => groups.some(g => val(x, g) != null)))
+    s = `<text class="oa" x="${W / 2}" y="${H / 2}" text-anchor="middle">No cost for these runs: without a memory budget nothing is charged.</text>`;
+  const aria = groups.map(g => `${g === "mean" ? meanName() : g}: ` + ss.map(x => `${seriesName(x)} ${val(x, g) == null ? "no cost (no budget)" : fmt(val(x, g))}`).join(", ")).join("; ");
   return {W, H, s, aria};
 }
 function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
-    T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col">Finished</th></tr></thead>`;
+    T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col" class="num" title="${esc(D.cost_rule || "")}">Cost</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(plainName(lab(x.r)))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(plainName(x.r.label))}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
-    x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
-  return head + `<tbody>${body || `<tr><td colspan="${T.length + 8}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
+    x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="num">${shortCost(costMean(x))}</td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
+  return head + `<tbody>${body || `<tr><td colspan="${T.length + 9}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
   renderControls();
@@ -861,10 +873,10 @@ function blocked(m, t) {
     fixes.length ? ` Runs exist if you add one of:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
 }
   const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
-  $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
+  $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%${costMean(x) == null ? "" : ` · cost ${shortCost(costMean(x))} per question`}</span>`).join("") +
     none.map(([m, t]) => blocked(m, t)).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
-  $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (score)`;
+  $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (${EX.metric === "cost" ? "cost per question" : "score"})`;
   const svg = $("#ex-chart");
   if (ss.length) {
     const c = svgTask(ss);
@@ -911,6 +923,7 @@ $("#settings").addEventListener("click", e => {
 });
 $("#settings").addEventListener("change", e => {
   if (e.target.id === "ex-len") { EX.len = e.target.value; resetFilters(); renderExplorer(); }
+  else if (e.target.id === "ex-metric") { EX.metric = e.target.value; renderExplorer(); }
   else if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked);
 });
 resetFilters();
