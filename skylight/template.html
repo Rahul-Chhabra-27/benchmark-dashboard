@@ -840,9 +840,29 @@ function renderExplorer(push = true) {
     b.classList.toggle("active", on);
     b.setAttribute("aria-pressed", on);
   });
+// A method with no run in the selection: say which one setting rules it out, with a button to add what was run
+// (e.g. No budget with compression or the cost shown: without a budget nothing is compressed or charged).
+const FACET_NAME = {budget: "Budget", factor: "Compression", order: "Ordering", read: "Read size", cost: "Cost"};
+const valueName = (k, v) => k === "budget" ? bTxt(v) : k === "order" ? (OL[v] || [v, v])[1] : k === "factor" ? (FL[v] || [v, v])[1]
+  : k === "read" ? readItem(v)[1] : k === "cost" ? (COSTS.find(c => c[0] === v) || [v, v])[1] : v;
+function blocked(m, t) {
+  const cands = inLen().filter(x => VAL.method(x) === m && VAL.read(x) !== "other");
+  const fixes = [];
+  for (const k of ["budget", "factor", "order", "read", "cost"]) {
+    if (!facetOn(k)) continue;
+    const vals = [...new Set(cands.filter(x => FACETS.every(j => j === k || !facetOn(j) || EX.f[j].has(VAL[j](x)))).map(VAL[k]))];
+    if (k === "budget") vals.sort((a, b) => (b === "none") - (a === "none") || +a - +b);
+    vals.slice(0, 4).forEach(v => fixes.push(`<button type="button" class="ochip" data-k="${k}" data-v="${esc(v)}">${esc(FACET_NAME[k] + ": " + valueName(k, v))}</button>`));
+  }
+  const why = EX.f.budget.has("none") && EX.f.budget.size === 1 && facetOn("budget") && ![...EX.f.factor].includes("x1")
+    ? " Without a budget nothing is compressed (×1 only)." : EX.f.budget.has("none") && EX.f.budget.size === 1 && facetOn("budget") && !EX.f.cost.has("none")
+    ? " Without a budget nothing is charged, so no run shows the root a cost." : "";
+  return `<span class="pill ex">${esc(t)}: nothing was run with all of these settings together.${esc(why)}${
+    fixes.length ? ` Runs exist if you add one of:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
+}
   const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
   $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%</span>`).join("") +
-    none.map(([, t]) => `<span class="pill ex">${esc(t)}: no run with this ordering / compression / budget / read size</span>`).join("") +
+    none.map(([m, t]) => blocked(m, t)).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
   $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (score)`;
   const svg = $("#ex-chart");
