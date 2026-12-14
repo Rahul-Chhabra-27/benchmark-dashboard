@@ -1027,7 +1027,7 @@ $("#foot").innerHTML = `Source: ${esc(D.source)}. Data: <a href="../data/skyligh
 // itself, not from an order, are left out of the order split).
 const ANB = ANALYSIS && ANALYSIS.blocks.find(b => b.type === "choices");
 const AN = {kind: "bar"};
-const AN_ORD = [["bm25-query", "Query order", "blue"], ["document", "No ordering (document order)", "yellow"], ["bm25-graph", "Graph order", "aqua"], ["self", "A slice it picked itself", "ref"]];
+const AN_ORD = [["bm25-query", "Query order", "blue"], ["document", "No ordering (document order)", "yellow"], ["bm25-graph", "Graph order", "aqua"]];
 const AN_FAC = [["x1", "×1 (none)", "blue"], ["x2", "×2", "aqua"], ["x4", "×4", "yellow"], ["x8", "×8", "orange"]];
 const AN_SIZE = ANB ? ANB.dists.size.labels.map((l, i) => ["s" + i, l + " tokens", ANB.dists.size.colors[i]]) : [];
 // Each task's share of the reads, then the mean over the five tasks, so every task counts the same (as in the scores).

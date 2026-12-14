@@ -121,18 +121,19 @@ free_sz = [x for r in free_runs for x in pool(r)["sz"]]
 own_runs = [r for r in ORDER_OF_RUNS if R[r]["setting"]["read"] == "own"]
 own_sz = [x for r in own_runs for x in pool(r)["sz"]]
 o_tot = sum(ao["o"].values())
-graph_share = ao["o"].get("bm25-graph", 0) / ao["reads"]
-query_share = ao["o"].get("bm25-query", 0) / ao["reads"]
-doc_share = ao["o"].get("document", 0) / ao["reads"]
+graph_share = ao["o"].get("bm25-graph", 0) / o_tot  # shares of the reads that came from an order
+query_share = ao["o"].get("bm25-query", 0) / o_tot
+doc_share = ao["o"].get("document", 0) / o_tot
 pending = [r for r in ["c128_abl_A5_rootfree_arch", "c128_abl_A3_rootorder_arch_n25", "c128_abl_A3_rootorder_arch_n50",
                        "c128_abl_A3_rootorder_arch_n100"] if r not in C]
 
 cmp_root = [r for r in root_factor if r.startswith("c128_cmp_root_")]
 
 # ---------- distributions as stacked bars
-OLEG = [["blue", "query order"], ["yellow", "document order"], ["aqua", "graph order"], ["ref", "a slice it picked itself"]]
+# Only the orderings (Dec 14, user): reads of a slice of the raw text the root cut itself are left out of the order split.
+OLEG = [["blue", "query order"], ["yellow", "document order"], ["aqua", "graph order"]]
 FLEG = [["blue", "×1"], ["aqua", "×2"], ["yellow", "×4"], ["orange", "×8"]]
-o_parts = lambda p: [p["o"].get(k, 0) for k, _ in ORD] + [p["reads"] - sum(p["o"].values())]
+o_parts = lambda p: [p["o"].get(k, 0) for k, _ in ORD]
 f_parts = lambda p: [p["f"].get(k, 0) for k in FAC]
 per_q = lambda p: f"{p['reads'] / p['n']:.1f} reads/q"
 by_len = lambda runs, L: [r for r in runs if R[r]["setting"]["len"] == L]
@@ -285,14 +286,14 @@ entry = {
     "title": "What the root chose",
     "finished": f"Dec 11, from the saved answers of {len(C)} runs (Nov 30 – Dec 7); no new runs",
     "where": "fox" + (" and Prajna" if any(R[r]["where"] == "prajna" for r in C) else ""),
-    "takeaway": (f"Query order for {100 * query_share:.0f}% of reads, graph order for {100 * graph_share:.0f}%; ×8 or ×1 and almost "
+    "takeaway": (f"Of the reads from an order: query order {100 * query_share:.0f}%, graph order {100 * graph_share:.0f}%, document order {100 * doc_share:.0f}%; ×8 or ×1 and almost "
                  f"never ×2 or ×4; {100 * af['un'] / comp_all:.0f}% of compressed reads would have fit uncompressed."),
     "setup": ["Qwen3.5-4B", f"{len(C)} runs"],
     "blocks": [
         picker,
         {"type": "notes", "items": [
-            "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not "
-            "the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
+            "From each question's saved metrics. The order split counts only reads that came from an order (reads of a "
+            "piece of the raw text the root cut itself are left out). Read sizes count reads of ordered chunks, before compression.",
             "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB." + (f" Not here yet: {', '.join(pending)} (on Prajna)." if pending else ""),
         ]},
     ],
