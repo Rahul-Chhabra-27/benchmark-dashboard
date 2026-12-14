@@ -4229,185 +4229,6 @@
    ]
   },
   {
-   "id": "cost-shown",
-   "short": "Cost shown to the root",
-   "start": "2026-12-14",
-   "end": "2026-12-14",
-   "kind": "results",
-   "title": "Showing the root what each read costs: the root still picks ×1, ×2, ×4 or ×8",
-   "finished": "Dec 14, 11:43 – 14:04 IST, on fox",
-   "where": "fox",
-   "takeaway": "Showing the cost does not change the score: +0.8 (-3.9 to +5.6) at 256 MB and +3.7 (-1.5 to +9.1) at 512 MB, both within noise. The root still compresses most reads to ×8, often where ×1 would have cost nothing more, and its cost per question goes up because its reads now go over the budget.",
-   "setup": [
-    "Qwen3.5-4B",
-    "LOFT-128k",
-    "root picks the order",
-    "root picks the compression",
-    "cost shown",
-    "256 MB, 512 MB"
-   ],
-   "blocks": [
-    {
-     "type": "grouped",
-     "title": "Mean of the five tasks",
-     "groups": [
-      "256 MB",
-      "512 MB"
-     ],
-     "series": [
-      {
-       "name": "no cost shown",
-       "color": "blue",
-       "values": [
-        32.2,
-        30.6
-       ]
-      },
-      {
-       "name": "cost shown",
-       "color": "orange",
-       "values": [
-        33.1,
-        34.4
-       ]
-      }
-     ],
-     "labels": true,
-     "caption": "Both runs: for each read the root picks ×1 (none), ×2, ×4 or ×8. Cost shown: after every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost."
-    },
-    {
-     "type": "table",
-     "title": "By task",
-     "columns": [
-      "run (LOFT-128k)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and the compression, no cost shown · 256 MB",
-       50.9,
-       41.8,
-       14.5,
-       29.9,
-       23.9,
-       32.2
-      ],
-      [
-       "the same, each read's cost shown to the root · 256 MB",
-       50.9,
-       40.0,
-       16.4,
-       30.5,
-       27.6,
-       33.1
-      ],
-      [
-       "root picks the order and the compression, no cost shown · 512 MB",
-       52.7,
-       40.0,
-       12.7,
-       26.8,
-       20.9,
-       30.6
-      ],
-      [
-       "the same, each read's cost shown to the root · 512 MB",
-       49.1,
-       38.2,
-       20.0,
-       36.4,
-       28.2,
-       34.4
-      ]
-     ],
-     "best": true,
-     "note": null,
-     "runs": [
-      "c128_cmpdef_root_256mb",
-      "c128_cmpcost_root_256mb",
-      "c128_cmpdef_root_512mb",
-      "c128_cmpcost_root_512mb"
-     ]
-    },
-    {
-     "type": "table",
-     "title": "Cost shown against no cost shown, same questions (points, 95% interval)",
-     "columns": [
-      "budget",
-      "difference"
-     ],
-     "rows": [
-      [
-       "256 MB",
-       "+0.8 (-3.9 to +5.6)"
-      ],
-      [
-       "512 MB",
-       "+3.7 (-1.5 to +9.1)"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "How the root chose",
-     "columns": [
-      "run",
-      "reads per question",
-      "reads at ×8",
-      "compressed though ×1 cost no more",
-      "cost per question"
-     ],
-     "rows": [
-      [
-       "256 MB · no cost shown",
-       "1.60",
-       "71%",
-       "66%",
-       "582.4k"
-      ],
-      [
-       "256 MB · cost shown",
-       "1.50",
-       "60%",
-       "52%",
-       "32.5M"
-      ],
-      [
-       "512 MB · no cost shown",
-       "1.36",
-       "63%",
-       "62%",
-       "445.0k"
-      ],
-      [
-       "512 MB · cost shown",
-       "1.39",
-       "59%",
-       "55%",
-       "4.8M"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "notes",
-     "items": [
-      "Same setting as the Dec 11 run (the root picks the order and the factor per read, default read size, 30 steps, 1-hour limit per question), with the cost shown: a read's memory over the GPU budget is charged 100 per token fetched back from CPU (once while it is read, and again for every answer token while it stays over the budget); memory within the budget is free.",
-      "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), so the two runs differ in that too.",
-      "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. Code: skylight-wide-reads at 03eaafb."
-     ]
-    }
-   ]
-  },
-  {
    "id": "root-choices",
    "short": "What the root chose",
    "start": "2026-12-11",
@@ -15145,6 +14966,185 @@
      "items": [
       "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
       "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cost-shown",
+   "short": "Cost shown to the root",
+   "start": "2026-12-14",
+   "end": "2026-12-14",
+   "kind": "results",
+   "title": "Showing the root what each read costs: the root still picks ×1, ×2, ×4 or ×8",
+   "finished": "Dec 14, 11:43 – 14:04 IST, on fox",
+   "where": "fox",
+   "takeaway": "Showing the cost does not change the score: +0.8 (-3.9 to +5.6) at 256 MB and +3.7 (-1.5 to +9.1) at 512 MB, both within noise. The root still compresses most reads to ×8, often where ×1 would have cost nothing more, and its cost per question goes up because its reads now go over the budget.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order",
+    "root picks the compression",
+    "cost shown",
+    "256 MB, 512 MB"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Mean of the five tasks",
+     "groups": [
+      "256 MB",
+      "512 MB"
+     ],
+     "series": [
+      {
+       "name": "no cost shown",
+       "color": "blue",
+       "values": [
+        32.2,
+        30.6
+       ]
+      },
+      {
+       "name": "cost shown",
+       "color": "orange",
+       "values": [
+        33.1,
+        34.4
+       ]
+      }
+     ],
+     "labels": true,
+     "caption": "Both runs: for each read the root picks ×1 (none), ×2, ×4 or ×8. Cost shown: after every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost."
+    },
+    {
+     "type": "table",
+     "title": "By task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and the compression, no cost shown · 256 MB",
+       50.9,
+       41.8,
+       14.5,
+       29.9,
+       23.9,
+       32.2
+      ],
+      [
+       "root picks the order and the compression, cost shown · 256 MB",
+       50.9,
+       40.0,
+       16.4,
+       30.5,
+       27.6,
+       33.1
+      ],
+      [
+       "root picks the order and the compression, no cost shown · 512 MB",
+       52.7,
+       40.0,
+       12.7,
+       26.8,
+       20.9,
+       30.6
+      ],
+      [
+       "root picks the order and the compression, cost shown · 512 MB",
+       49.1,
+       38.2,
+       20.0,
+       36.4,
+       28.2,
+       34.4
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "c128_cmpdef_root_256mb",
+      "c128_cmpcost_root_256mb",
+      "c128_cmpdef_root_512mb",
+      "c128_cmpcost_root_512mb"
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Cost shown against no cost shown, same questions (points, 95% interval)",
+     "columns": [
+      "budget",
+      "difference"
+     ],
+     "rows": [
+      [
+       "256 MB",
+       "+0.8 (-3.9 to +5.6)"
+      ],
+      [
+       "512 MB",
+       "+3.7 (-1.5 to +9.1)"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "How the root chose",
+     "columns": [
+      "run",
+      "reads per question",
+      "reads at ×8",
+      "compressed though ×1 cost no more",
+      "cost per question"
+     ],
+     "rows": [
+      [
+       "256 MB · no cost shown",
+       "1.60",
+       "71%",
+       "66%",
+       "582.4k"
+      ],
+      [
+       "256 MB · cost shown",
+       "1.50",
+       "60%",
+       "52%",
+       "32.5M"
+      ],
+      [
+       "512 MB · no cost shown",
+       "1.36",
+       "63%",
+       "62%",
+       "445.0k"
+      ],
+      [
+       "512 MB · cost shown",
+       "1.39",
+       "59%",
+       "55%",
+       "4.8M"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Same setting as the Dec 11 run (the root picks the order and the factor per read, default read size, 30 steps, 1-hour limit per question), with the cost shown: a read's memory over the GPU budget is charged 100 per token fetched back from CPU (once while it is read, and again for every answer token while it stays over the budget); memory within the budget is free.",
+      "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), so the two runs differ in that too.",
+      "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. Code: skylight-wide-reads at 03eaafb."
      ]
     }
    ]

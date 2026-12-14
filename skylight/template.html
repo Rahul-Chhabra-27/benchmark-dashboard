@@ -680,8 +680,12 @@ const FACTORS = [
   ["x1", "×1 (no compression)", "Every read at full size"],
   ["root", "Root picks", "The root picks ×1 (none), ×2, ×4 or ×8 for each read (fixed kvpress servers)"],
   ["smallest", "Smallest that fits", "Each read at the smallest of ×1, ×2, ×4, ×8 that fits the budget"],
+  ["cheapest", "Cost model picks", "For each read the cost model picks the factor it prices lowest: ×1 when the read fits the budget, else the lightest factor that makes it fit (the root still sees the cost)"],
   ["x2", "×2", "Every read at ×2"], ["x4", "×4", "Every read at ×4"], ["x8", "×8", "Every read at ×8"]];
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
+const COSTS = [
+  ["none", "Not shown", "The root is not told what its reads cost"],
+  ["shown", "Shown to the root", "After every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost. Reads over the budget are charged instead of cut."]];
 const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)",
   readall: "read-all (no RLM)", readall2: "read-all 2 (no RLM)"};
 const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "default read size", free: "root picks the read size",
@@ -701,7 +705,7 @@ const METHODS = [
   ["vanilla", "vanilla (no RLM)", "The whole document and the question in one call"],
   ["readall", "read-all (no RLM)", "Every part of the document is read, no root"]];
 const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s.rlm === "readall2" ? "readall" : x.s.rlm,
-  budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor,
+  budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor, cost: x => x.s.cost_shown ? "shown" : "none",
   // Two read settings for now (Dec 11): the default cut, or the root picks any size (as A5). Runs that picked from the
   // 10/25/50/100 menu (as A4) or had a minimum per read are left out of the explorer; they stay in their dated entries.
   read: x => x.s.read === "own" ? "own" : x.s.read === "free" ? "root" : "other"};
@@ -710,11 +714,11 @@ const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" ||
 // shown together would otherwise have the same name.
 const plainName = l => l.replace(/\broot's own size\b/g, "default read size").replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size").replace(/\broot picks the order \+ compression\b/g, "root picks the order, the compression and the size");
 let SAME_NAME = new Set();
-const FACETS = ["model", "method", "budget", "order", "factor", "read"];
+const FACETS = ["model", "method", "budget", "order", "factor", "read", "cost"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
 // Arms with no ordering, compression, budget or read-size choice: like the main dashboard's "No compression"
 // baseline, each shows whenever its Method is chosen, whatever the ordering / compression / budget / read rows say.
-const BASE = new Set(["vanilla", "official", "readall"]), BASE_FREE = new Set(["budget", "order", "factor", "read"]);
+const BASE = new Set(["vanilla", "official", "readall"]), BASE_FREE = new Set(["budget", "order", "factor", "read", "cost"]);
 const isBase = x => BASE.has(VAL.method(x));
 const READS = ["own", "root"];
 const readItem = v => v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget × factor, or 8,192 tokens without a budget"]
@@ -746,9 +750,21 @@ function resetFilters() {
           method: new Set(has("method", "skylight") ? ["skylight"] : valuesOf("method")),
           budget: new Set([has("budget", "none") ? "none" : budgetsAt()[0]]),
           order: new Set(valuesOf("order")), factor: new Set(valuesOf("factor")),
-          read: new Set(has("read", "own") ? ["own"] : READS)};
+          read: new Set(has("read", "own") ? ["own"] : READS),
+          cost: new Set(has("cost", "none") ? ["none"] : valuesOf("cost"))};
 }
 const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); if (!set.size) set.add(v); };
+// A setting that was only run together with others (the cost runs read past the budget, so their read size is
+// "Root picks"; the cost model's runs also show the root the cost): switching it on also switches those on,
+// instead of showing nothing. Only when none of its runs would show otherwise.
+// The other settings stay as picked (budget, ordering, method): only runs already matching them are brought in.
+function bringIn(k, v) {
+  const loose = ["factor", "read", "cost"].filter(j => j !== k);
+  const withIt = inLen().filter(x => !isBase(x) && VAL[k](x) === v && VAL.read(x) !== "other");
+  if (!withIt.length || withIt.some(passes)) return;
+  withIt.filter(x => FACETS.every(j => j === k || loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))))
+    .forEach(x => loose.forEach(j => EX.f[j].add(VAL[j](x))));
+}
 function chips(k, items, swatch = false) {
   const have = new Set(valuesOf(k));
   return items.filter(([v]) => have.has(v)).map(([v, text, tip]) => {
@@ -772,6 +788,7 @@ function renderControls() {
     row("Ordering (multi-select)", chips("order", ORDERS)) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
     row("Read size (multi-select)", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
+    row("Cost (multi-select)", chips("cost", COSTS)) +
     row("Tasks (multi-select)", T.map(t =>
       `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join(""));
 }
@@ -860,7 +877,8 @@ $("#settings").addEventListener("click", e => {
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
-    if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t); else toggleSet(EX.f[c.dataset.k], c.dataset.v);
+    if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
+    else { toggleSet(EX.f[c.dataset.k], c.dataset.v); if (EX.f[c.dataset.k].has(c.dataset.v)) bringIn(c.dataset.k, c.dataset.v); }
     renderExplorer();
     return;
   }

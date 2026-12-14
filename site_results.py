@@ -66,7 +66,7 @@ def setting_from_config(c: dict) -> dict:
     elif rule == "fixed":
         s["factor"] = f"x{loop.get('read_factor', 1)}"
     else:
-        s["factor"] = rule if rule in ("root", "smallest") else "root"
+        s["factor"] = rule if rule in ("root", "smallest", "cheapest") else "root"
     if rlm == "vanilla":
         s["read"] = "whole"
     elif rlm == "official":

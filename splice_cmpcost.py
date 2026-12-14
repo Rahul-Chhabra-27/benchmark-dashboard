@@ -88,7 +88,7 @@ fmt = lambda d: f"{d[0]:+.1f} ({d[1]:+.1f} to {d[2]:+.1f})"
 rows, runs, brows = [], [], []
 for b, lab in BUDGETS:
     rows.append([f"root picks the order and the compression, no cost shown · {lab}"] + [cell(OLD[b], t) for t in T] + [round(mean(OLD[b]), 1)]); runs.append(OLD[b])
-    rows.append([f"the same, each read's cost shown to the root · {lab}"] + [cell(NEW[b], t) for t in T] + [round(mean(NEW[b]), 1)]); runs.append(NEW[b])
+    rows.append([f"root picks the order and the compression, cost shown · {lab}"] + [cell(NEW[b], t) for t in T] + [round(mean(NEW[b]), 1)]); runs.append(NEW[b])
     for name, folder, run in (("no cost shown", NOCOST, OLD[b]), ("cost shown", PULLED / "cmpcost", NEW[b])):
         rpq, x8, unneeded, cost, n = behaviour(records(folder, run))
         brows.append([f"{lab} · {name}", f"{rpq:.2f}", f"{x8:.0f}%", f"{unneeded:.0f}%", short(cost)])
