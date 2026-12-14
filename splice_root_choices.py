@@ -37,6 +37,8 @@ def name(run):
         return "LOFT-1M: root picks order, factor and size"
     if run.startswith("c128_cmpdef_root_"):
         return "Compression, default read: root picks the factor"
+    if run.startswith("c128_cmpcost_root_"):
+        return "Cost shown: root picks the factor"
     if run.startswith("c128_cmp_"):
         f = s["factor"]
         return "Compression test: " + ("root picks the factor" if f == "root" else
@@ -155,7 +157,8 @@ def x8_at(prefix_test, b):
 FAMILIES = [("Compression test: root picks the factor", "orange", lambda r: r.startswith("c128_cmp_root_")),
             ("First runs: root picks order, factor and size", "violet", lambda r: r.startswith("c128_skylight_") and "_graph_" not in r and "_query_" not in r),
             ("LOFT-1M: root picks order, factor and size", "blue", lambda r: r.startswith("c1m_")),
-            ("Default read: root picks the factor (new)", "aqua", lambda r: r.startswith("c128_cmpdef_root_"))]
+            ("Default read: root picks the factor (new)", "aqua", lambda r: r.startswith("c128_cmpdef_root_")),
+            ("Cost shown: root picks the factor", "yellow", lambda r: r.startswith("c128_cmpcost_root_"))]
 x8_budget = {"type": "grouped", "title": "Share of reads at ×8, by memory budget", "groups": [blab(b) for b in BUDGETS],
              "series": [{"name": n, "color": c, "values": [x8_at(f, b) for b in BUDGETS]} for n, c, f in FAMILIES
                         if any(f(r) for r in root_factor)], "labels": True,

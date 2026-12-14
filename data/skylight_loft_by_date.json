@@ -4229,18 +4229,197 @@
    ]
   },
   {
+   "id": "cost-shown",
+   "short": "Cost shown to the root",
+   "start": "2026-12-14",
+   "end": "2026-12-14",
+   "kind": "results",
+   "title": "Showing the root what each read costs: the root still picks ×1, ×2, ×4 or ×8",
+   "finished": "Dec 14, 11:43 – 14:04 IST, on fox",
+   "where": "fox",
+   "takeaway": "Showing the cost does not change the score: +0.8 (-3.9 to +5.6) at 256 MB and +3.7 (-1.5 to +9.1) at 512 MB, both within noise. The root still compresses most reads to ×8, often where ×1 would have cost nothing more, and its cost per question goes up because its reads now go over the budget.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order",
+    "root picks the compression",
+    "cost shown",
+    "256 MB, 512 MB"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Mean of the five tasks",
+     "groups": [
+      "256 MB",
+      "512 MB"
+     ],
+     "series": [
+      {
+       "name": "no cost shown",
+       "color": "blue",
+       "values": [
+        32.2,
+        30.6
+       ]
+      },
+      {
+       "name": "cost shown",
+       "color": "orange",
+       "values": [
+        33.1,
+        34.4
+       ]
+      }
+     ],
+     "labels": true,
+     "caption": "Both runs: for each read the root picks ×1 (none), ×2, ×4 or ×8. Cost shown: after every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost."
+    },
+    {
+     "type": "table",
+     "title": "By task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and the compression, no cost shown · 256 MB",
+       50.9,
+       41.8,
+       14.5,
+       29.9,
+       23.9,
+       32.2
+      ],
+      [
+       "the same, each read's cost shown to the root · 256 MB",
+       50.9,
+       40.0,
+       16.4,
+       30.5,
+       27.6,
+       33.1
+      ],
+      [
+       "root picks the order and the compression, no cost shown · 512 MB",
+       52.7,
+       40.0,
+       12.7,
+       26.8,
+       20.9,
+       30.6
+      ],
+      [
+       "the same, each read's cost shown to the root · 512 MB",
+       49.1,
+       38.2,
+       20.0,
+       36.4,
+       28.2,
+       34.4
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "c128_cmpdef_root_256mb",
+      "c128_cmpcost_root_256mb",
+      "c128_cmpdef_root_512mb",
+      "c128_cmpcost_root_512mb"
+     ]
+    },
+    {
+     "type": "table",
+     "title": "Cost shown against no cost shown, same questions (points, 95% interval)",
+     "columns": [
+      "budget",
+      "difference"
+     ],
+     "rows": [
+      [
+       "256 MB",
+       "+0.8 (-3.9 to +5.6)"
+      ],
+      [
+       "512 MB",
+       "+3.7 (-1.5 to +9.1)"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "table",
+     "title": "How the root chose",
+     "columns": [
+      "run",
+      "reads per question",
+      "reads at ×8",
+      "compressed though ×1 cost no more",
+      "cost per question"
+     ],
+     "rows": [
+      [
+       "256 MB · no cost shown",
+       "1.60",
+       "71%",
+       "66%",
+       "582.4k"
+      ],
+      [
+       "256 MB · cost shown",
+       "1.50",
+       "60%",
+       "52%",
+       "32.5M"
+      ],
+      [
+       "512 MB · no cost shown",
+       "1.36",
+       "63%",
+       "62%",
+       "445.0k"
+      ],
+      [
+       "512 MB · cost shown",
+       "1.39",
+       "59%",
+       "55%",
+       "4.8M"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Same setting as the Dec 11 run (the root picks the order and the factor per read, default read size, 30 steps, 1-hour limit per question), with the cost shown: a read's memory over the GPU budget is charged 100 per token fetched back from CPU (once while it is read, and again for every answer token while it stays over the budget); memory within the budget is free.",
+      "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), so the two runs differ in that too.",
+      "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. Code: skylight-wide-reads at 03eaafb."
+     ]
+    }
+   ]
+  },
+  {
    "id": "root-choices",
    "short": "What the root chose",
    "start": "2026-12-11",
    "end": "2026-12-11",
    "kind": "results",
    "title": "What the root chose",
-   "finished": "Dec 11, from the saved answers of 52 runs (Nov 30 – Dec 7); no new runs",
+   "finished": "Dec 11, from the saved answers of 54 runs (Nov 30 – Dec 7); no new runs",
    "where": "fox and Prajna",
-   "takeaway": "Query order for 37% of reads, graph order for 11%; ×8 or ×1 and almost never ×2 or ×4; 91% of compressed reads would have fit uncompressed.",
+   "takeaway": "Query order for 38% of reads, graph order for 11%; ×8 or ×1 and almost never ×2 or ×4; 91% of compressed reads would have fit uncompressed.",
    "setup": [
     "Qwen3.5-4B",
-    "52 runs"
+    "54 runs"
    ],
    "blocks": [
     {
@@ -6601,6 +6780,199 @@
        "mean": 32.2
       },
       {
+       "id": "c128_cmpcost_root_256mb",
+       "label": "Cost shown: root picks the factor · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          44,
+          43,
+          12,
+          12
+         ],
+         "hotpotqa": [
+          36,
+          27,
+          2,
+          21
+         ],
+         "musique": [
+          19,
+          17,
+          9,
+          25
+         ],
+         "qampari": [
+          63,
+          9,
+          2,
+          15
+         ],
+         "quest": [
+          22,
+          8,
+          6,
+          20
+         ],
+         "all": [
+          184,
+          104,
+          31,
+          93
+         ]
+        },
+        "factor": {
+         "nq": [
+          25,
+          0,
+          0,
+          86
+         ],
+         "hotpotqa": [
+          30,
+          0,
+          0,
+          56
+         ],
+         "musique": [
+          32,
+          0,
+          0,
+          38
+         ],
+         "qampari": [
+          46,
+          0,
+          0,
+          43
+         ],
+         "quest": [
+          30,
+          0,
+          0,
+          26
+         ],
+         "all": [
+          163,
+          0,
+          0,
+          249
+         ]
+        },
+        "size": {
+         "nq": [
+          16,
+          29,
+          26,
+          13,
+          13,
+          2,
+          0
+         ],
+         "hotpotqa": [
+          12,
+          21,
+          31,
+          1,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          7,
+          8,
+          19,
+          8,
+          3,
+          0,
+          0
+         ],
+         "qampari": [
+          41,
+          21,
+          9,
+          2,
+          0,
+          1,
+          0
+         ],
+         "quest": [
+          5,
+          11,
+          15,
+          1,
+          4,
+          0,
+          0
+         ],
+         "all": [
+          81,
+          90,
+          100,
+          25,
+          20,
+          3,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          11,
+          15,
+          16,
+          7,
+          6
+         ],
+         "hotpotqa": [
+          19,
+          9,
+          11,
+          14,
+          2
+         ],
+         "musique": [
+          21,
+          19,
+          6,
+          3,
+          6
+         ],
+         "qampari": [
+          25,
+          12,
+          5,
+          5,
+          8
+         ],
+         "quest": [
+          26,
+          22,
+          4,
+          1,
+          2
+         ],
+         "all": [
+          102,
+          77,
+          42,
+          30,
+          24
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Cost shown to the root",
+       "mean": 33.1
+      },
+      {
        "id": "c128_skylight_graph_256mb_kvfix2",
        "label": "First runs: graph order, root picks factor and size · 256 MB",
        "group": "LOFT-128k · 256 MB",
@@ -8937,6 +9309,199 @@
        },
        "src": "Compression, default read",
        "mean": 30.6
+      },
+      {
+       "id": "c128_cmpcost_root_512mb",
+       "label": "Cost shown: root picks the factor · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [],
+       "d": {
+        "order": {
+         "nq": [
+          55,
+          52,
+          6,
+          9
+         ],
+         "hotpotqa": [
+          33,
+          21,
+          3,
+          21
+         ],
+         "musique": [
+          17,
+          4,
+          1,
+          26
+         ],
+         "qampari": [
+          55,
+          10,
+          4,
+          18
+         ],
+         "quest": [
+          18,
+          8,
+          2,
+          19
+         ],
+         "all": [
+          178,
+          95,
+          16,
+          93
+         ]
+        },
+        "factor": {
+         "nq": [
+          24,
+          0,
+          0,
+          98
+         ],
+         "hotpotqa": [
+          31,
+          0,
+          0,
+          47
+         ],
+         "musique": [
+          27,
+          0,
+          0,
+          21
+         ],
+         "qampari": [
+          51,
+          0,
+          0,
+          36
+         ],
+         "quest": [
+          25,
+          0,
+          0,
+          22
+         ],
+         "all": [
+          158,
+          0,
+          0,
+          224
+         ]
+        },
+        "size": {
+         "nq": [
+          19,
+          37,
+          35,
+          16,
+          3,
+          3,
+          0
+         ],
+         "hotpotqa": [
+          9,
+          24,
+          22,
+          1,
+          1,
+          0,
+          0
+         ],
+         "musique": [
+          11,
+          2,
+          5,
+          3,
+          1,
+          0,
+          0
+         ],
+         "qampari": [
+          37,
+          19,
+          10,
+          1,
+          1,
+          1,
+          0
+         ],
+         "quest": [
+          16,
+          4,
+          3,
+          1,
+          4,
+          0,
+          0
+         ],
+         "all": [
+          92,
+          86,
+          75,
+          22,
+          10,
+          4,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          9,
+          12,
+          18,
+          6,
+          10
+         ],
+         "hotpotqa": [
+          20,
+          11,
+          11,
+          10,
+          3
+         ],
+         "musique": [
+          21,
+          26,
+          5,
+          0,
+          3
+         ],
+         "qampari": [
+          21,
+          16,
+          8,
+          3,
+          7
+         ],
+         "quest": [
+          27,
+          21,
+          3,
+          1,
+          3
+         ],
+         "all": [
+          98,
+          86,
+          45,
+          20,
+          26
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "root",
+        "factor": "root",
+        "read": "free"
+       },
+       "src": "Cost shown to the root",
+       "mean": 34.4
       },
       {
        "id": "c128_abl_C_rootfree_1gb",
@@ -14580,185 +15145,6 @@
      "items": [
       "From each question's saved metrics. \"A slice it picked itself\": a read of a part of the document the root chose, not the next chunks of an order. Read sizes count reads of ordered chunks, before compression.",
       "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cost-shown",
-   "short": "Cost shown to the root",
-   "start": "2026-12-14",
-   "end": "2026-12-14",
-   "kind": "results",
-   "title": "Showing the root what each read costs: the root still picks ×1, ×2, ×4 or ×8",
-   "finished": "Dec 14, 11:43 – 14:04 IST, on fox",
-   "where": "fox",
-   "takeaway": "Showing the cost does not change the score: +0.8 (-3.9 to +5.6) at 256 MB and +3.7 (-1.5 to +9.1) at 512 MB, both within noise. The root still compresses most reads to ×8, often where ×1 would have cost nothing more, and its cost per question goes up because its reads now go over the budget.",
-   "setup": [
-    "Qwen3.5-4B",
-    "LOFT-128k",
-    "root picks the order",
-    "root picks the compression",
-    "cost shown",
-    "256 MB, 512 MB"
-   ],
-   "blocks": [
-    {
-     "type": "grouped",
-     "title": "Mean of the five tasks",
-     "groups": [
-      "256 MB",
-      "512 MB"
-     ],
-     "series": [
-      {
-       "name": "no cost shown",
-       "color": "blue",
-       "values": [
-        32.2,
-        30.6
-       ]
-      },
-      {
-       "name": "cost shown",
-       "color": "orange",
-       "values": [
-        33.1,
-        34.4
-       ]
-      }
-     ],
-     "labels": true,
-     "caption": "Both runs: for each read the root picks ×1 (none), ×2, ×4 or ×8. Cost shown: after every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost."
-    },
-    {
-     "type": "table",
-     "title": "By task",
-     "columns": [
-      "run (LOFT-128k)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and the compression, no cost shown · 256 MB",
-       50.9,
-       41.8,
-       14.5,
-       29.9,
-       23.9,
-       32.2
-      ],
-      [
-       "the same, each read's cost shown to the root · 256 MB",
-       50.9,
-       40.0,
-       16.4,
-       30.5,
-       27.6,
-       33.1
-      ],
-      [
-       "root picks the order and the compression, no cost shown · 512 MB",
-       52.7,
-       40.0,
-       12.7,
-       26.8,
-       20.9,
-       30.6
-      ],
-      [
-       "the same, each read's cost shown to the root · 512 MB",
-       49.1,
-       38.2,
-       20.0,
-       36.4,
-       28.2,
-       34.4
-      ]
-     ],
-     "best": true,
-     "note": null,
-     "runs": [
-      "c128_cmpdef_root_256mb",
-      "c128_cmpcost_root_256mb",
-      "c128_cmpdef_root_512mb",
-      "c128_cmpcost_root_512mb"
-     ]
-    },
-    {
-     "type": "table",
-     "title": "Cost shown against no cost shown, same questions (points, 95% interval)",
-     "columns": [
-      "budget",
-      "difference"
-     ],
-     "rows": [
-      [
-       "256 MB",
-       "+0.8 (-3.9 to +5.6)"
-      ],
-      [
-       "512 MB",
-       "+3.7 (-1.5 to +9.1)"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "table",
-     "title": "How the root chose",
-     "columns": [
-      "run",
-      "reads per question",
-      "reads at ×8",
-      "compressed though ×1 cost no more",
-      "cost per question"
-     ],
-     "rows": [
-      [
-       "256 MB · no cost shown",
-       "1.60",
-       "71%",
-       "66%",
-       "582.4k"
-      ],
-      [
-       "256 MB · cost shown",
-       "1.50",
-       "60%",
-       "52%",
-       "32.5M"
-      ],
-      [
-       "512 MB · no cost shown",
-       "1.36",
-       "63%",
-       "62%",
-       "445.0k"
-      ],
-      [
-       "512 MB · cost shown",
-       "1.39",
-       "59%",
-       "55%",
-       "4.8M"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "notes",
-     "items": [
-      "Same setting as the Dec 11 run (the root picks the order and the factor per read, default read size, 30 steps, 1-hour limit per question), with the cost shown: a read's memory over the GPU budget is charged 100 per token fetched back from CPU (once while it is read, and again for every answer token while it stays over the budget); memory within the budget is free.",
-      "One more change came with the cost: reads may now go over the budget (they are charged instead of cut), so the two runs differ in that too.",
-      "Checked: 55 answered questions per task, no errors; the site's scores equal each task's metrics.json. Code: skylight-wide-reads at 03eaafb."
      ]
     }
    ]
