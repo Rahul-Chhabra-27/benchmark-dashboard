@@ -182,6 +182,8 @@ th .sw{margin-right:7px}
 .ochips{display:flex;gap:7px;flex-wrap:wrap}
 .ochip{font:inherit;font-size:13px;border:0;background:#fafafa;border-radius:20px;padding:7px 12px;font-weight:650;color:#596271;cursor:pointer}
 .ochip:hover{background:#f0f4f7}
+.ochip-all{background:none;border:1px dashed #c9cfd6;font-weight:600}
+.ohint{font-size:12.5px;color:#596271;margin:0}
 .ochip.active{background:var(--navy);color:#fff}
 .rsep{display:inline-block;width:1px;height:22px;background:var(--line,#dde2e7);margin:0 6px;vertical-align:middle}
 .oview:disabled{opacity:.45;cursor:default}
@@ -771,6 +773,20 @@ function widen(k) {
       FACETS.every(j => loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))))
     .forEach(x => loose.forEach(j => EX.f[j].add(VAL[j](x))));
 }
+// A plain click picks only that setting in its row, and a run must match every row. If that leaves nothing (e.g.
+// "Shown to the root" while the read size is Default: every cost-shown run is Root picks), the read size, compression
+// and cost rows are switched to what was run with it: the runs needing the fewest rows changed win (the read size is
+// changed first, then the compression, then the cost), and only the rows they need are changed.
+function fit(k) {
+  if (inLen().some(passes)) return;
+  const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
+  const c = inLen().filter(x => !isBase(x) && VAL.read(x) !== "other" && EX.f.method.has(VAL.method(x)) &&
+    FACETS.every(j => loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))));
+  if (!c.length) return;
+  const miss = x => loose.reduce((a, j) => a + (EX.f[j].has(VAL[j](x)) ? 0 : W[j]), 0);
+  const low = Math.min(...c.map(miss)), best = c.filter(x => miss(x) === low);
+  for (const j of loose) if (best.some(x => !EX.f[j].has(VAL[j](x)))) EX.f[j] = new Set(best.map(VAL[j]));
+}
 // The other settings stay as picked (budget, ordering, method): only runs already matching them are brought in.
 function bringIn(k, v) {
   const loose = ["factor", "read", "cost"].filter(j => j !== k);
@@ -780,12 +796,12 @@ function bringIn(k, v) {
     .forEach(x => loose.forEach(j => EX.f[j].add(VAL[j](x))));
 }
 function chips(k, items, swatch = false) {
-  const have = new Set(valuesOf(k));
-  return items.filter(([v]) => have.has(v)).map(([v, text, tip]) => {
+  const have = new Set(valuesOf(k)), shown = items.filter(([v]) => have.has(v));
+  return shown.map(([v, text, tip]) => {
     const on = EX.f[k].has(v);
-    return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(tip)}">${
+    return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(tip + " (Ctrl/⌘-click to add it to the others)")}">${
       swatch ? `<i class="swatch" style="background:${COLORS[0]}"></i>` : ""}${esc(text)}</button>`;
-  }).join("");
+  }).join("") + (shown.length > 1 ? `<button type="button" class="ochip ochip-all" data-k="${k}" data-all="1" title="Every setting in this row">All</button>` : "");
 }
 const row = (label, html) => `<div class="task-filter"><span class="olabel">${label}</span><div class="ochips">${html}</div></div>`;
 function renderControls() {
@@ -794,15 +810,16 @@ function renderControls() {
     `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
       `<option value="${l}"${l === EX.len ? " selected" : ""}>LOFT ${l.toUpperCase()}</option>`).join("")}</select></div>` +
     `<div><span class="olabel">Model</span><div class="ochips">${chips("model", valuesOf("model").map(m => [m, m, m]))}</div></div>` +
-    `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">${chips("budget",
+    `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : ""}</span><div class="ochips">${chips("budget",
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest">` +
       `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
-    row("Method (multi-select)", chips("method", METHODS)) +
-    row("Ordering (multi-select)", chips("order", ORDERS)) +
-    row("Compression factor (multi-select)", chips("factor", FACTORS)) +
-    row("Read size (multi-select)", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
-    row("Cost (multi-select)", chips("cost", COSTS)) +
+    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it; Ctrl/⌘-click to add another, or All.</p>` +
+    row("Method", chips("method", METHODS)) +
+    row("Ordering", chips("order", ORDERS)) +
+    row("Compression factor", chips("factor", FACTORS)) +
+    row("Read size", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
+    row("Cost", chips("cost", COSTS)) +
     row("Tasks (multi-select)", T.map(t =>
       `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join(""));
 }
@@ -881,7 +898,7 @@ function blocked(m, t) {
     ? " Without a budget nothing is charged, so no run shows the root a cost."
     : !EX.f.cost.has("none") && !EX.f.read.has("root") ? " Every run that shows the root the cost lets its reads go past the budget (charged, not cut), so its read size is Root picks." : "";
   return `<span class="pill ex">${esc(t)}: nothing was run with all of these settings together.${esc(why)}${
-    fixes.length ? ` Runs exist if you add one of:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
+    fixes.length ? ` Runs exist with:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
 }
   const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
   $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%${costMean(x) == null ? "" : ` · cost ${shortCost(costMean(x))} per question`}</span>`).join("") +
@@ -920,8 +937,11 @@ $("#settings").addEventListener("click", e => {
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
+    const k = c.dataset.k, v = c.dataset.v, add = e.ctrlKey || e.metaKey || e.shiftKey;
     if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
-    else { toggleSet(EX.f[c.dataset.k], c.dataset.v); if (EX.f[c.dataset.k].has(c.dataset.v)) bringIn(c.dataset.k, c.dataset.v); widen(c.dataset.k); }
+    else if (c.dataset.all) EX.f[k] = new Set(valuesOf(k));
+    else if (add) { toggleSet(EX.f[k], v); if (EX.f[k].has(v)) bringIn(k, v); widen(k); }
+    else { EX.f[k] = new Set([v]); fit(k); }
     renderExplorer();
     return;
   }
