@@ -86,6 +86,8 @@ def setting_from_config(c: dict) -> dict:
         s["read_limit"] = loop.get("read_tokens")
     if rlm == "skylight" and not no_budget:
         s["cost_shown"] = bool((c.get("cost") or {}).get("show_root"))
+        if (c.get("cost") or {}).get("show_history"):
+            s["cost_history"] = True  # the root also sees a summary of its earlier reads' costs (Dec 14)
     return s
 
 

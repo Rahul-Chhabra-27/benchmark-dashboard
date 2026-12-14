@@ -674,7 +674,7 @@ const COLORS = ["#a7441d", "#2c5578", "#df9b76", "#8fbd88", "#37783a", "#76569c"
 // newest is in the explorer; the earlier one stays in its dated entry and in Compare runs.
 const RUNSET = (() => {
   const all = PICK.map(r => ({r, s: D.runs[r.run].setting}));
-  const key = x => [x.s.len, x.s.rlm, x.s.budget_mb, x.s.order, x.s.factor, x.s.read, !!x.s.cost_shown, x.s.steps, D.runs[x.r.run].model || "", (x.s.read_sizes || []).join("/")].join("|");
+  const key = x => [x.s.len, x.s.rlm, x.s.budget_mb, x.s.order, x.s.factor, x.s.read, !!x.s.cost_shown, !!x.s.cost_history, x.s.steps, D.runs[x.r.run].model || "", (x.s.read_sizes || []).join("/")].join("|");
   const when = x => x.r.e.end + x.r.e.start, newest = new Map();
   for (const x of all) if (x.s.read === "own" || x.s.read === "free") { const k = key(x), y = newest.get(k); if (!y || when(x) > when(y)) newest.set(k, x); }
   return all.filter(x => !(x.s.read === "own" || x.s.read === "free") || newest.get(key(x)) === x);
@@ -697,7 +697,8 @@ const FACTORS = [
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
 const COSTS = [
   ["none", "Not shown", "The root is not told what its reads cost"],
-  ["shown", "Shown to the root", "After every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost. Reads over the budget are charged instead of cut."]];
+  ["shown", "Shown to the root", "After every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost. Reads over the budget are charged instead of cut."],
+  ["history", "Shown + earlier reads' costs", "As Shown to the root, and before each read the root also sees how its earlier reads went at each factor (this question and the ones before): how many, how often they found nothing, and what they cost on average."]];
 const METHOD = {skylight: "Skylight RLM", archive: "archive RLM", official: "official RLM", vanilla: "vanilla (no RLM)",
   readall: "read-all (no RLM)", readall2: "read-all 2 (no RLM)"};
 const readShort = s => ({whole: "whole document in one call", library: "the library's own reads", own: "default read size", free: "root picks the read size",
@@ -717,7 +718,7 @@ const METHODS = [
   ["vanilla", "vanilla (no RLM)", "The whole document and the question in one call"],
   ["readall", "read-all (no RLM)", "Every part of the document is read, no root"]];
 const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s.rlm === "readall2" ? "readall" : x.s.rlm,
-  budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor, cost: x => x.s.cost_shown ? "shown" : "none",
+  budget: x => bkey(x.s), order: x => x.s.order, factor: x => x.s.factor, cost: x => x.s.cost_history ? "history" : x.s.cost_shown ? "shown" : "none",
   // Two read settings for now (Dec 11): the default cut, or the root picks any size (as A5). Runs that picked from the
   // 10/25/50/100 menu (as A4) or had a minimum per read are left out of the explorer; they stay in their dated entries.
   read: x => x.s.read === "own" ? "own" : x.s.read === "free" ? "root" : "other"};
@@ -846,7 +847,7 @@ const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(
 // Every run that showed the root the cost is named so (the earlier ones, Dec 1-5, were named before the Cost row
 // existed); the root-picks ones share one name, told apart by date (and steps) when shown together.
 const costName = x => !x.s.cost_shown ? null : x.s.order === "root" && x.s.factor === "root" && x.s.read === "free"
-  ? "root picks the order and the compression, cost shown" : null;
+  ? `root picks the order and the compression, cost shown${x.s.cost_history ? " + earlier reads' costs" : ""}` : null;
 const baseName = x => {
   const b = bTxt(bkey(x.s));
   let l = costName(x) || plainName(x.r.label);
