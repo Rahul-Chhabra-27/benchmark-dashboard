@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Skylight RLM analytics. The page is static; its data, analytics/data.json, is built by build_analytics.py. -->
+<title>Skylight RLM Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: slim white header with the view switch; one column (max 1080px); every view opens with its bar chart,
+   numbers sit under it. Light only, the main dashboard's palette. */
+:root{color-scheme:light;
+  --page:#f6f7f5;--panel:#fff;--ink:#17202b;--muted:#6b7684;--faint:#98a2ae;--line:#e3e7eb;--soft:#f0f2f4;--navy:#294e6e;
+  --blue:#257de0;--orange:#f47230;--aqua:#00b894;--yellow:#f2a600;--violet:#6a4ce2;--ref:#a4adb7;
+  --blue-bg:#eaf2fd;--blue-ink:#0f4a96;--good:#0b7a2a;
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:22px;min-height:52px}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+nav.views{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+nav.views::-webkit-scrollbar{display:none}
+nav.views button{border:0;background:none;font:inherit;font-weight:500;color:var(--muted);padding:16px 10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav.views button:hover{color:var(--ink)}
+nav.views button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+a.out{color:var(--navy);text-decoration:none;font-weight:500;font-size:13px;white-space:nowrap}
+a.out:hover{text-decoration:underline}
+main{padding-block:28px 110px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+h1{font-size:22px;line-height:1.25;letter-spacing:-.02em;margin:0}
+h2{font-size:15px;margin:0;letter-spacing:-.005em}
+.sub{color:var(--muted);font-size:13px;margin:3px 0 0}
+.stack{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;min-width:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 18px;margin-bottom:18px}
+.head>div{min-width:0}
+.empty{color:var(--muted);padding:28px 0;text-align:center;margin:0}
+.num{font-variant-numeric:tabular-nums}
+/* controls */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:20px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#e9ecef;border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(23,32,43,.15)}
+details.more{position:relative}
+details.more summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary .n{background:var(--ink);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
+details.more[open] summary{border-color:#b9c3cd}
+.fpanel{position:absolute;z-index:5;top:calc(100% + 6px);left:0;width:min(640px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(23,32,43,.12);padding:16px 18px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 12px;align-items:center}
+.fl{font-size:12px;font-weight:600;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.chip:hover{color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--blue-bg);border-color:#a9c9f1;color:var(--blue-ink);font-weight:500}
+.fpanel .reset{grid-column:2;justify-self:start;border:0;background:none;color:var(--navy);font:inherit;font-size:12.5px;cursor:pointer;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+/* horizontal bars */
+.hb{display:flex;flex-direction:column;gap:2px}
+.hbr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px;gap:14px;align-items:center;padding:5px 6px;border-radius:7px}
+.hbr.click{cursor:pointer}
+.hbr.click:hover{background:#f7f9fb}
+.hbr.pinned{background:var(--blue-bg)}
+.hbl{display:flex;gap:8px;align-items:center;min-width:0;font-size:13px}
+.hbl .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.hbl .t small{color:var(--muted);font-size:12px}
+.rank{color:var(--faint);font-size:12px;width:20px;text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.hbt{height:16px;position:relative}
+.hbt b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.hbv{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 52px;gap:14px;padding:0 6px;margin-top:4px}
+.axis .ticks{position:relative;height:16px;border-top:1px solid var(--line)}
+.axis .ticks span{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.more-btn{margin-top:10px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+/* diverging bars */
+.dv{display:flex;flex-direction:column;gap:6px}
+.dvr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13px}
+.dvr .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dvr .l.ref{color:var(--faint)}
+.dvt{height:18px;position:relative}
+.dvt::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid #c5ccd4}
+.dvt b{position:absolute;top:2px;bottom:2px}
+.dvt i{position:absolute;top:50%;height:1.5px;background:var(--ink);opacity:.45}
+.dvr .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.dvr .v.pos{color:var(--blue-ink)}
+.dvr .v.neg{color:#a83f0c}
+.dvr .n{grid-column:2;font-size:11px;color:var(--faint);margin-top:-4px}
+.effects{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.effect{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--panel);text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:12px;min-width:0}
+.effect:hover{border-color:#a9c9f1}
+.effect .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.effect .t span{font-weight:400;color:var(--muted);font-size:12.5px}
+.finds{display:flex;flex-direction:column}
+.find{display:grid;grid-template-columns:56px minmax(0,1fr);gap:2px 14px;padding:10px 0;border-top:1px solid var(--soft)}
+.find:first-child{border-top:0}
+.find .d{color:var(--faint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.find p{margin:1px 0 0;color:var(--muted);font-size:13px;max-width:80ch}
+.find a{color:var(--ink);text-decoration:none;font-weight:600}
+.find a:hover{text-decoration:underline}
+details.all summary{cursor:pointer;color:var(--navy);font-size:13px;margin-top:8px;list-style:none}
+details.all summary::-webkit-details-marker{display:none}
+/* svg charts */
+.chartbox{overflow-x:auto}
+svg.chart{display:block;width:100%;height:auto}
+svg text{font-family:var(--font)}
+.grid{stroke:#eceff2}
+.ax{fill:var(--faint);font-size:11.5px}
+.gname{fill:var(--muted);font-size:12px}
+.bv{fill:var(--ink);font-size:11px;font-weight:600}
+rect.gb{cursor:default}
+rect.gb:hover{opacity:.8}
+/* tables */
+.tblwrap{overflow-x:auto;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+td.best{font-weight:700;color:var(--good)}
+td.na{color:#cfd5db}
+td.click{cursor:pointer}
+td.click:hover{text-decoration:underline}
+/* head to head */
+.picks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end}
+.pick label{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.pick select{width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.swap{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;color:var(--muted)}
+.pair{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 14px;align-items:center}
+.pair .tl{font-weight:600;font-size:13px}
+.pbars{display:flex;flex-direction:column;gap:3px;padding:6px 0}
+.pb{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:center}
+.pb .tr{height:13px;position:relative}
+.pb .tr b{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.pb span{font-size:12.5px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.pair .sep{grid-column:1/-1;border-top:1px solid var(--soft)}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.big .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big .v.pos{color:var(--blue-ink)}
+.big .v.neg{color:#a83f0c}
+.badge{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px}
+.badge.a{background:var(--blue-bg);color:var(--blue-ink)}
+.badge.b{background:#fdeadf;color:#a83f0c}
+.badge.n{background:var(--soft);color:var(--muted)}
+.stk{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--soft);min-width:0}
+.stk span{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;border-right:2px solid #fff}
+.stk span:last-child{border-right:0}
+.wl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 14px;align-items:center;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.diffs{font-size:13px;color:var(--muted)}
+.diffs b{color:var(--ink);font-weight:500}
+/* root's choices */
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.1fr);gap:14px;align-items:center;padding:7px 2px;border-top:1px solid var(--soft);font-size:13px}
+.crow.all{border-top:0;font-weight:600}
+.crow .s{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.crow .lab{display:flex;gap:8px;align-items:center;min-width:0}
+.crow .lab span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--ink);color:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tray .wrap{display:flex;align-items:center;gap:14px;min-height:54px;flex-wrap:wrap;padding-block:8px}
+.tray .slot{font-size:13px;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tray .slot b{color:#9cc3f0;margin-right:6px}
+.tray button{border:0;border-radius:7px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tray .go{background:#fff;color:var(--ink)}
+.tray .clear{background:transparent;color:#c9d1da}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:7px;max-width:320px;z-index:30;white-space:pre-line}
+@media (max-width:760px){
+  a.out{display:none}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .hbr,.axis{grid-template-columns:minmax(0,1fr) 52px;gap:4px 10px}
+  .hbr .hbl{grid-column:1/-1}
+  .hbr .hbt{grid-column:1}
+  .axis>span:first-child{display:none}
+  .picks{grid-template-columns:minmax(0,1fr)}
+  .crow{grid-template-columns:minmax(0,1fr) 44px}
+  .crow .cbar{grid-column:1/-1}
+  .fpanel{grid-template-columns:minmax(0,1fr);gap:4px}
+  .fpanel .reset{grid-column:1}
+  .card{padding:18px 16px}
+}
+@media (prefers-reduced-motion:no-preference){.hbt b,.pb .tr b{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <span class="brand">Skylight RLM</span>
+  <nav class="views" id="views" role="tablist" aria-label="Views"></nav>
+  <a class="out" href="../skylight/">Results by date</a>
+  <a class="out" href="../">All benchmarks</a>
+</div></header>
+<main class="wrap"><div id="view"><p class="empty">Loading the runs…</p></div></main>
+<div class="tray" id="tray" hidden></div>
+<div id="tip" hidden></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const f1 = x => x == null || isNaN(x) ? "–" : x.toFixed(1);
+const sg = x => (x > 0.049 ? "+" : x < -0.049 ? "−" : "") + Math.abs(x).toFixed(1);
+const median = xs => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : NaN; };
+
+const VIEWS = [["overview", "Overview"], ["by-setting", "By setting"], ["runs", "All runs"], ["head-to-head", "Head to head"], ["root-choices", "Root's choices"]];
+const LAB = {
+  method: {skylight: "Skylight RLM", archive: "Archive RLM", official: "Official RLM", vanilla: "Vanilla (no RLM)"},
+  len: {"32k": "LOFT-32k", "128k": "LOFT-128k", "1m": "LOFT-1M"},
+  budget: {"0": "No budget", "256": "256 MB", "512": "512 MB", "1024": "1 GB", "2048": "2 GB", "4096": "4 GB"},
+  order: {root: "Root picks", "bm25-query": "Query", "bm25-graph": "Graph", document: "Document"},
+  factor: {x1: "None", x2: "×2", x4: "×4", x8: "×8", root: "Root picks", smallest: "Only when needed"},
+  read: {own: "Default", "25+": "25+ chunks", "50+": "50+ chunks", "100+": "100+ chunks", "200+": "200+ chunks", free: "Root picks", menu: "Root picks (list)", whole: "Whole document", library: "Library default"},
+};
+// Short words used inside run names.
+const NAMEW = {
+  order: {root: "root picks order", "bm25-query": "query order", "bm25-graph": "graph order", document: "document order"},
+  factor: {x1: "no compression", x2: "×2", x4: "×4", x8: "×8", root: "root picks compression", smallest: "compress when needed"},
+  read: {own: "default reads", "25+": "25+ chunk reads", "50+": "50+ chunk reads", "100+": "100+ chunk reads", "200+": "200+ chunk reads", free: "root picks read size", menu: "root picks read size (list)"},
+  budget: {"0": "no budget", "256": "256 MB", "512": "512 MB", "1024": "1 GB", "2048": "2 GB", "4096": "4 GB"},
+  len: {"32k": "LOFT-32k", "128k": "LOFT-128k", "1m": "LOFT-1M"},
+};
+const SHORTW = {
+  method: {skylight: "Skylight", archive: "Archive RLM", official: "Official RLM", vanilla: "Vanilla"},
+  order: {root: "root order", "bm25-query": "query order", "bm25-graph": "graph order", document: "doc order"},
+  factor: {x1: "no comp.", x2: "×2", x4: "×4", x8: "×8", root: "root comp.", smallest: "comp. if needed"},
+  read: {own: "default reads", "25+": "25+ chunks", "50+": "50+ chunks", "100+": "100+ chunks", "200+": "200+ chunks", free: "root size", menu: "root size (list)"},
+  budget: NAMEW.budget, len: {"32k": "32k", "128k": "128k", "1m": "1M"},
+};
+const FVALS = {len: ["32k", "128k", "1m"], method: ["skylight", "archive", "official", "vanilla"],
+  budget: ["0", "256", "512", "1024", "2048", "4096"], order: ["root", "bm25-query", "bm25-graph", "document"],
+  factor: ["x1", "x2", "x4", "x8", "root", "smallest"], read: ["own", "25+", "50+", "100+", "200+", "free", "menu"]};
+const FROWS = [["method", "Method"], ["budget", "Budget"], ["order", "Ordering"], ["factor", "Compression"], ["read", "Read size"]];
+const DIMS = [["order", "Ordering"], ["factor", "Compression"], ["read", "Read size"], ["budget", "Memory budget"], ["len", "Document length"]];
+const REF = {order: "document", factor: "x1", read: "own", budget: "256", len: "128k"};
+const METHOD_C = {skylight: "var(--blue)", archive: "var(--aqua)", official: "var(--orange)", vanilla: "var(--ref)"};
+const CAT = ["var(--blue)", "var(--aqua)", "var(--yellow)", "var(--orange)", "var(--violet)", "var(--navy)", "var(--ref)"];
+const ORD = [["bm25-query", "Query", "var(--blue)", "#fff"], ["bm25-graph", "Graph", "var(--aqua)", "#063b30"], ["document", "Document", "var(--yellow)", "#3d2a00"]];
+const FAC = [["x1", "None (×1)", "var(--blue)", "#fff"], ["x2", "×2", "var(--aqua)", "#063b30"], ["x4", "×4", "var(--yellow)", "#3d2a00"], ["x8", "×8", "var(--orange)", "#fff"]];
+const BASE = new Set(["vanilla", "official"]);
+const TIMELINE = "../skylight/";
+
+let DATA, RUNS, BYID, T, HA, HB;
+let VIEW = "overview", DIM = "factor", MODE = "summary", CMODE = "orders", M = "mean", L = "128k", PIN = [], SHOWALL = false;
+const F = {};
+for (const [k] of FROWS) F[k] = new Set(FVALS[k]);
+
+// --- paired bootstrap (same code as the Skylight page, so the intervals match it) ---
+function pyRandom(seed) {
+  const N = 624, mt = new Uint32Array(N), key = [seed >>> 0];
+  mt[0] = 19650218;
+  for (let i = 1; i < N; i++) { const p = mt[i - 1] ^ (mt[i - 1] >>> 30); mt[i] = (Math.imul(1812433253, p) + i) >>> 0; }
+  let i = 1, j = 0;
+  for (let k = Math.max(N, key.length); k; k--) {
+    const p = mt[i - 1] ^ (mt[i - 1] >>> 30);
+    mt[i] = ((mt[i] ^ Math.imul(p, 1664525)) + key[j] + j) >>> 0;
+    i++; j++;
+    if (i >= N) { mt[0] = mt[N - 1]; i = 1; }
+    if (j >= key.length) j = 0;
+  }
+  for (let k = N - 1; k; k--) {
+    const p = mt[i - 1] ^ (mt[i - 1] >>> 30);
+    mt[i] = ((mt[i] ^ Math.imul(p, 1566083941)) - i) >>> 0;
+    i++;
+    if (i >= N) { mt[0] = mt[N - 1]; i = 1; }
+  }
+  mt[0] = 0x80000000;
+  let idx = N;
+  const next = () => {
+    if (idx >= N) {
+      for (let k = 0; k < N; k++) {
+        const y = (mt[k] & 0x80000000) | (mt[(k + 1) % N] & 0x7fffffff);
+        mt[k] = mt[(k + 397) % N] ^ (y >>> 1) ^ (y & 1 ? 0x9908b0df : 0);
+      }
+      idx = 0;
+    }
+    let y = mt[idx++];
+    y ^= y >>> 11; y ^= (y << 7) & 0x9d2c5680; y ^= (y << 15) & 0xefc60000; y ^= y >>> 18;
+    return y >>> 0;
+  };
+  return () => { const a = next() >>> 5, b = next() >>> 6; return (a * 67108864 + b) / 9007199254740992; };
+}
+function paired(other, ref, tasks, draws = 4000) {
+  const rnd = pyRandom(7), d = {}, mean = xs => xs.reduce((s, x) => s + x, 0) / xs.length;
+  for (const t of tasks) d[t] = other[t].flatMap((x, i) => x == null || ref[t][i] == null ? [] : [100 * (x - ref[t][i])]);
+  const s = [];
+  for (let k = 0; k < draws; k++) {
+    let tot = 0;
+    for (const t of tasks) {
+      const xs = d[t], n = xs.length;
+      let sum = 0;
+      for (let q = 0; q < n; q++) sum += xs[Math.floor(rnd() * n)];
+      tot += sum / n;
+    }
+    s.push(tot / tasks.length);
+  }
+  s.sort((x, y) => x - y);
+  return {p: mean(tasks.map(t => mean(d[t]))), lo: s[Math.floor(0.025 * draws)], hi: s[Math.floor(0.975 * draws) - 1]};
+}
+
+// --- runs and names ---
+const sc = (r, m = M) => m === "mean" ? r.mean : r.tm[m];
+const val = (r, k) => String(r.s[k]);
+const mLabel = () => M === "mean" ? "mean of the five tasks" : M;
+// The parts of a run's setting; baselines have no order, compression, read or budget of their own.
+function parts(r, short = false) {
+  const s = r.s, W = short ? SHORTW : NAMEW, p = [["method", short ? SHORTW.method[s.method] : LAB.method[s.method]]];
+  if (!BASE.has(s.method)) {
+    p.push(["order", W.order[s.order]]);
+    if (s.method === "skylight") p.push(["factor", W.factor[s.factor]], ["read", W.read[s.read]], ["budget", W.budget[s.budget]]);
+    else p.push(["read", W.read[s.read]]);
+    p.push(["steps", s.steps + " steps"]);
+  }
+  p.push(["len", W.len[s.len]]);
+  return p;
+}
+const fullName = r => parts(r).map(([, v]) => v).join(" · ");
+// Names that leave out what every shown run has in common, so each name says only what sets it apart.
+function namer(rs, skip = [], short = false) {
+  const keys = new Set();
+  const all = rs.map(r => parts(r));
+  for (const k of ["method", "order", "factor", "read", "budget", "steps", "len"]) {
+    if (skip.includes(k)) continue;
+    const vs = new Set(all.map(p => (p.find(([a]) => a === k) || [, "∅"])[1]));
+    if (vs.size > 1) keys.add(k);
+  }
+  return r => {
+    const p = parts(r, short), method = p[0][1], rest = p.filter(([k]) => k !== "method" && keys.has(k)).map(([, v]) => v);
+    if (BASE.has(r.s.method)) return method + (keys.has("len") ? " · " + p.find(([k]) => k === "len")[1] : "");
+    // Skylight runs carry no method word: the dot's colour says it.
+    return keys.has("method") && r.s.method !== "skylight" ? [method, ...rest].join(" · ") : (rest.join(" · ") || method);
+  };
+}
+function passes(r, skip) {
+  if (skip !== "len" && r.s.len !== L) return false;
+  if (skip !== "method" && !F.method.has(r.s.method)) return false;
+  if (BASE.has(r.s.method)) return true;
+  for (const k of ["budget", "order", "factor", "read"]) if (k !== skip && !F[k].has(val(r, k))) return false;
+  return true;
+}
+function groupsFor(dim, rs) {
+  const by = new Map();
+  for (const r of rs) {
+    const k = JSON.stringify(Object.entries(r.s).filter(([a]) => a !== dim));
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(r);
+  }
+  return [...by.values()].filter(g => new Set(g.map(r => val(r, dim))).size > 1)
+    .map(g => g.sort((a, b) => FVALS[dim].indexOf(val(a, dim)) - FVALS[dim].indexOf(val(b, dim))));
+}
+const dimRuns = (dim, filtered = true) => RUNS.filter(r => (!filtered || passes(r, dim)) && (dim === "len" || !BASE.has(r.s.method)));
+// Change against the reference choice, over the groups that hold both.
+function effects(dim, groups, m = M) {
+  const out = {};
+  for (const g of groups) {
+    const ref = g.find(r => val(r, dim) === REF[dim]);
+    if (!ref) continue;
+    for (const r of g) { const v = val(r, dim); if (v !== REF[dim]) (out[v] ||= []).push(sc(r, m) - sc(ref, m)); }
+  }
+  return FVALS[dim].filter(v => out[v]).map(v => ({v, med: median(out[v]), lo: Math.min(...out[v]), hi: Math.max(...out[v]), n: out[v].length}));
+}
+
+// --- chart pieces ---
+function hbars(items, {max, click = false, rank = false}) {
+  const ticks = []; for (let t = 0; t <= max; t += max > 80 ? 20 : 10) ticks.push(t);
+  return `<div class="hb">${items.map((it, i) => `<div class="hbr${click ? " click" : ""}${PIN.includes(it.id) ? " pinned" : ""}"${click ? ` data-r="${it.id}" tabindex="0" role="button"` : ""} data-tip="${esc(it.tip || "")}">
+      <div class="hbl">${rank ? `<span class="rank">${i + 1}</span>` : ""}<span class="dot" style="background:${it.c}"></span><span class="t">${it.label}</span></div>
+      <div class="hbt"><b style="width:${100 * it.v / max}%;background:${it.c}"></b></div><span class="hbv">${f1(it.v)}</span></div>`).join("")}</div>
+    <div class="axis"><span></span><div class="ticks">${ticks.map(t => `<span style="left:${100 * t / max}%">${t}</span>`).join("")}</div><span></span></div>`;
+}
+function divbars(rows, ext, refLabel) {
+  const pos = v => 50 + 50 * v / ext;
+  return `<div class="dv"><div class="dvr"><span class="l ref">${esc(refLabel)}</span><div class="dvt"></div><span class="v" style="color:var(--faint)">0</span></div>
+    ${rows.map(e => {
+      const a = Math.min(pos(0), pos(e.med)), w = Math.abs(pos(e.med) - pos(0)), c = e.med >= 0 ? "var(--blue)" : "var(--orange)";
+      return `<div class="dvr" data-tip="${esc(`${e.label}: median ${sg(e.med)} pts over ${e.n} group${e.n > 1 ? "s" : ""}, range ${sg(e.lo)} to ${sg(e.hi)}`)}">
+        <span class="l">${esc(e.label)}</span>
+        <div class="dvt">${e.n > 1 ? `<i style="left:${pos(e.lo)}%;width:${pos(e.hi) - pos(e.lo)}%"></i>` : ""}<b style="left:${a}%;width:${w}%;background:${c};border-radius:${e.med >= 0 ? "0 4px 4px 0" : "4px 0 0 4px"}"></b></div>
+        <span class="v ${e.med >= 0 ? "pos" : "neg"}">${sg(e.med)}</span></div>`;
+    }).join("")}</div>`;
+}
+
+// --- frame ---
+function go(v, write = true) {
+  VIEW = v;
+  $$("#views button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  if (write) history.replaceState(null, "", "#" + (v === "by-setting" ? "by-setting-" + DIM : v));
+  render();
+}
+function route() {
+  let h = location.hash.slice(1);
+  if (h.startsWith("by-setting-")) { const d = h.slice(11); if (DIMS.some(([k]) => k === d)) DIM = d; h = "by-setting"; }
+  go(VIEWS.some(([k]) => k === h) ? h : "overview", false);
+}
+function toolbar({length = true, filters = true, score = true, skip} = {}) {
+  const off = FROWS.filter(([k]) => k !== skip && F[k].size < FVALS[k].length).length;
+  const rows = FROWS.filter(([k]) => k !== skip && !(VIEW === "root-choices" && k === "method"));
+  return `<div class="toolbar">
+    ${length ? `<div class="seg" role="group" aria-label="Length">${FVALS.len.map(v => `<button data-len="${v}" aria-pressed="${L === v}">${LAB.len[v]}</button>`).join("")}</div>` : ""}
+    ${filters ? `<details class="more" id="more"><summary>Filters${off ? ` <span class="n">${off}</span>` : ""}</summary><div class="fpanel">
+      ${rows.map(([k, name]) => `<span class="fl">${name}</span><div class="chips">${FVALS[k].map(v =>
+        `<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-pressed="${F[k].has(v)}">${esc(LAB[k][v])}</button>`).join("")}</div>`).join("")}
+      <button class="reset" id="reset">Reset filters</button></div></details>` : ""}
+    ${score ? `<div class="seg" role="group" aria-label="Score">${["mean", ...T].map(m => `<button data-m="${m}" aria-pressed="${M === m}">${m === "mean" ? "Mean" : m}</button>`).join("")}</div>` : ""}
+  </div>`;
+}
+function render() {
+  const open = $("#more")?.open;
+  $("#view").innerHTML = {overview: viewOverview, "by-setting": viewSetting, runs: viewRuns, "head-to-head": viewH2H, "root-choices": viewChoices}[VIEW]();
+  if (open && $("#more")) $("#more").open = true;
+  renderTray();
+}
+
+// --- overview ---
+function viewOverview() {
+  const best = m => RUNS.filter(r => r.s.method === m && r.s.len === "128k").sort((a, b) => b.mean - a.mean)[0];
+  const tops = ["vanilla", "skylight", "archive", "official"].map(best);
+  const nm = namer(RUNS.filter(r => r.s.len === "128k"));
+  const items = tops.map(r => ({id: r.id, v: r.mean, c: METHOD_C[r.s.method], tip: fullName(r),
+    label: `<b>${esc(BASE.has(r.s.method) ? LAB.method[r.s.method] : "Best " + LAB.method[r.s.method])}</b>${BASE.has(r.s.method) ? "" : ` <small>${esc(nm(r).replace(LAB.method[r.s.method] + " · ", ""))}</small>`}`}));
+  const eff = DIMS.map(([dim, name]) => [dim, name, effects(dim, groupsFor(dim, dimRuns(dim, false)), "mean")]);
+  const ext = Math.max(5, Math.ceil(Math.max(...eff.flatMap(([, , e]) => e.map(x => Math.abs(x.med)))) / 5) * 5);
+  const n = RUNS.length;
+  const [first, ...rest] = [DATA.entries.slice(0, 3), DATA.entries.slice(3)];
+  const find = e => `<div class="find"><span class="d">${esc(fmtDate(e.date))}</span><div><a href="${TIMELINE}#${esc(e.id)}" >${esc(e.short)} →</a><p>${esc(e.takeaway)}</p></div></div>`;
+  return `<div class="stack">
+    <div><h1>Skylight RLM results</h1><p class="sub">Qwen3.5-4B on LOFT · ${n} runs · updated ${esc(fmtDate(DATA.updated))}</p></div>
+    <div class="card"><div class="head"><div><h2>Best score of each method</h2><p class="sub">LOFT-128k, mean of the five tasks (%)</p></div></div>
+      ${hbars(items, {max: 70})}</div>
+    <div class="card"><div class="head"><div><h2>What each setting changes</h2>
+      <p class="sub">Points gained or lost against the first choice, between runs that differ in that setting only. Bar: median; thin line: range.</p></div></div>
+      <div class="effects">${eff.map(([dim, name, e]) => `<button class="effect" data-go="by-setting" data-dim="${dim}">
+        <span class="t">${name}<span>open →</span></span>${divbars(e.map(x => ({...x, label: LAB[dim][x.v]})), ext, LAB[dim][REF[dim]] + " (reference)")}</button>`).join("")}</div></div>
+    <div class="card"><div class="head"><div><h2>Latest findings</h2></div></div>
+      <div class="finds">${first.map(find).join("")}</div>
+      ${rest.length ? `<details class="all"><summary>All ${DATA.entries.length} findings</summary><div class="finds">${rest.map(find).join("")}</div></details>` : ""}</div>
+  </div>`;
+}
+function fmtDate(d) { const x = new Date(String(d).slice(0, 10) + "T00:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-GB", {day: "numeric", month: "short"}); }
+
+// --- by setting ---
+function viewSetting() {
+  const rs = dimRuns(DIM), groups = groupsFor(DIM, rs), name = DIMS.find(([k]) => k === DIM)[1];
+  const head = `<div class="toolbar"><div class="seg" role="group" aria-label="Setting">${DIMS.map(([k, n]) => `<button data-dim="${k}" aria-pressed="${k === DIM}">${n}</button>`).join("")}</div></div>
+    ${toolbar({length: DIM !== "len", skip: DIM})}`;
+  if (!groups.length) return head + `<div class="card"><p class="empty">No two runs here differ in ${name.toLowerCase()} only. Widen the filters or pick another length.</p></div>`;
+  const switcher = `<div class="seg" role="group" aria-label="Chart"><button data-mode="summary" aria-pressed="${MODE === "summary"}">Summary</button><button data-mode="groups" aria-pressed="${MODE === "groups"}">Each group</button></div>`;
+  let body;
+  if (MODE === "summary") {
+    const e = effects(DIM, groups);
+    const ext = Math.max(5, Math.ceil(Math.max(...e.flatMap(x => [Math.abs(x.lo), Math.abs(x.hi)])) / 5) * 5);
+    body = `<div class="card"><div class="head"><div><h2>${name}: change against ${esc(LAB[DIM][REF[DIM]].toLowerCase())}</h2>
+      <p class="sub">Points, ${esc(mLabel())}. Bar: median over the ${groups.length} groups; thin line: lowest to highest.</p></div>${switcher}</div>
+      ${e.length ? divbars(e.map(x => ({...x, label: LAB[DIM][x.v]})), ext, LAB[DIM][REF[DIM]] + " (reference)") : `<p class="empty">No group here holds ${esc(LAB[DIM][REF[DIM]].toLowerCase())}. Switch to Each group.</p>`}
+      <div class="dvr" style="margin-top:6px"><span></span><div class="legend" style="justify-content:space-between"><span>− ${ext} pts</span><span>+ ${ext} pts</span></div><span></span></div></div>`;
+  } else {
+    body = `<div class="card"><div class="head"><div><h2>${name}: score in each group</h2>
+      <p class="sub">${esc(mLabel())}, %. Each cluster: runs that differ in ${name.toLowerCase()} only. The best in a cluster is labelled.</p></div>${switcher}</div>
+      ${groupBars(DIM, groups)}</div>`;
+  }
+  return head + `<div class="stack">${body}${groupTable(DIM, groups)}</div>`;
+}
+function groupBars(dim, groups) {
+  const cols = FVALS[dim].filter(v => groups.some(g => g.some(r => val(r, dim) === v)));
+  const col = v => CAT[cols.indexOf(v) % CAT.length];
+  const nm = namer(groups.map(g => g[0]), [dim], true);
+  const ml = 34, mt = 22, ch = 230, lh = 78, gap = 22;
+  let gw = Math.max(80, (1000 - ml - 10) / groups.length);
+  const bw = Math.max(8, Math.min(22, (gw - gap) / cols.length));
+  gw = Math.max(gw, cols.length * bw + gap);
+  const W = ml + groups.length * gw + 10, H = mt + ch + lh;
+  const max = Math.max(50, Math.ceil(Math.max(...groups.flat().map(r => sc(r))) / 10) * 10), y = v => mt + ch * (1 - v / max);
+  let s = `<div class="legend" style="margin-bottom:10px">${cols.map(v => `<span><i class="sw" style="background:${col(v)}"></i>${esc(LAB[dim][v])}</span>`).join("")}</div>
+    <div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(Math.min(W, 1000) * 0.72)}px" role="img" aria-label="Score per group">`;
+  for (let v = 0; v <= max; v += 10) s += `<line class="grid" x1="${ml}" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  groups.forEach((g, gi) => {
+    const x0 = ml + gi * gw + (gw - cols.length * bw) / 2, best = Math.max(...g.map(r => sc(r)));
+    cols.forEach((v, ci) => {
+      const r = g.find(x => val(x, dim) === v);
+      if (!r) return;
+      const x = x0 + ci * bw, h = ch * sc(r) / max;
+      s += `<rect class="gb" x="${x + 1}" y="${y(sc(r))}" width="${bw - 2}" height="${h}" rx="2" fill="${col(v)}" data-tip="${esc(LAB[dim][v] + ": " + f1(sc(r)) + "%\n" + fullName(r))}"/>`;
+      if (sc(r) >= best - 0.05) s += `<text class="bv" x="${x + bw / 2}" y="${y(sc(r)) - 5}" text-anchor="middle">${f1(sc(r))}</text>`;
+    });
+    const words = nm(g[0]).split(" · "), cx = x0 + cols.length * bw / 2;
+    s += `<text class="gname" x="${cx}" y="${mt + ch + 16}" text-anchor="middle">${words.slice(0, 4).map((w, i) => `<tspan x="${cx}" dy="${i ? 14 : 0}">${esc(w)}</tspan>`).join("")}</text>`;
+  });
+  return s + `</svg></div>`;
+}
+function groupTable(dim, groups) {
+  const cols = FVALS[dim].filter(v => groups.some(g => g.some(r => val(r, dim) === v)));
+  const nm = namer(groups.map(g => g[0]), [dim]);
+  return `<div class="card"><div class="head"><div><h2>The numbers</h2><p class="sub">Green: best in the row. Click a score to compare it with the row's best.</p></div></div>
+    <div class="tblwrap"><table><thead><tr><th>Runs that share</th>${cols.map(v => `<th>${esc(LAB[dim][v])}</th>`).join("")}</tr></thead><tbody>
+    ${groups.map(g => {
+      const best = g.reduce((b, r) => sc(r) > sc(b) ? r : b);
+      return `<tr><td>${esc(nm(g[0]))}</td>${cols.map(v => {
+        const r = g.find(x => val(x, dim) === v);
+        if (!r) return `<td class="na">–</td>`;
+        const isB = sc(r) >= sc(best) - 0.05;
+        return `<td class="${isB ? "best" : "click"}"${isB ? "" : ` data-h2h="${best.id}|${r.id}"`}>${f1(sc(r))}</td>`;
+      }).join("")}</tr>`;
+    }).join("")}</tbody></table></div></div>`;
+}
+
+// --- all runs ---
+function viewRuns() {
+  const rs = RUNS.filter(r => passes(r)).sort((a, b) => sc(b) - sc(a)), nm = namer(rs);
+  const shown = SHOWALL ? rs : rs.slice(0, 20), max = Math.max(50, Math.ceil((rs.length ? sc(rs[0]) : 0) / 10) * 10);
+  return toolbar() + `<div class="card"><div class="head"><div><h2>${rs.length} runs, ${esc(LAB.len[L])}</h2>
+      <p class="sub">Ranked by ${esc(mLabel())} (%). Click two runs to compare them.</p></div>
+      <div class="legend">${Object.entries(METHOD_C).filter(([m]) => rs.some(r => r.s.method === m)).map(([m, c]) => `<span><i class="sw" style="background:${c}"></i>${LAB.method[m]}</span>`).join("")}</div></div>
+    ${rs.length ? hbars(shown.map(r => ({id: r.id, v: sc(r), c: METHOD_C[r.s.method], label: esc(nm(r)), tip: fullName(r)})), {max, click: true, rank: true}) : `<p class="empty">No runs match these filters.</p>`}
+    ${rs.length > 20 ? `<button class="more-btn" id="showall">${SHOWALL ? "Show the top 20" : `Show all ${rs.length}`}</button>` : ""}</div>`;
+}
+function renderTray() {
+  const el = $("#tray");
+  el.hidden = !PIN.length || VIEW !== "runs";
+  if (el.hidden) return;
+  el.innerHTML = `<div class="wrap">${PIN.map((id, i) => `<span class="slot"><b>${i ? "B" : "A"}</b>${esc(fullName(BYID[id]))}</span>`).join("")}
+    ${PIN.length === 2 ? `<button class="go" id="pin-go">Compare →</button>` : `<span class="slot" style="flex:0 0 auto;color:#c9d1da">Pick one more</span>`}
+    <button class="clear" id="pin-clear">Clear</button></div>`;
+}
+
+// --- head to head ---
+function runOptions(sel) {
+  const out = [];
+  for (const len of FVALS.len) for (const m of FVALS.method) {
+    const rs = RUNS.filter(r => r.s.len === len && r.s.method === m).sort((a, b) => b.mean - a.mean);
+    if (!rs.length) continue;
+    out.push(`<optgroup label="${LAB.len[len]} · ${LAB.method[m]}">${rs.map(r => {
+      const rest = parts(r).filter(([k]) => k !== "method" && k !== "len").map(([, v]) => v).join(" · ");
+      return `<option value="${r.id}"${r.id === sel ? " selected" : ""}>${esc(f1(r.mean) + " · " + (rest || LAB.method[m]))}</option>`;
+    }).join("")}</optgroup>`);
+  }
+  return out.join("");
+}
+function viewH2H() {
+  const A = BYID[HA], B = BYID[HB], all = paired(A.q, B.q, T), per = T.map(t => paired(A.q, B.q, [t]));
+  const max = Math.max(50, Math.ceil(Math.max(A.mean, B.mean, ...T.flatMap(t => [A.tm[t], B.tm[t]])) / 10) * 10);
+  const verdict = all.lo > 0 ? `<span class="badge a">A clearly higher</span>` : all.hi < 0 ? `<span class="badge b">B clearly higher</span>` : `<span class="badge n">No clear difference</span>`;
+  const dlab = {method: "method", len: "length", budget: "budget", order: "ordering", factor: "compression", read: "read size", steps: "steps"};
+  const diff = Object.keys(dlab).filter(k => A.s[k] !== B.s[k]);
+  const showv = (k, r) => k === "steps" ? (r.s.steps ? r.s.steps + " steps" : "–") : (LAB[k]?.[val(r, k)] || "–");
+  const row = (lab, a, b, bold) => `<span class="tl"${bold ? "" : ` style="font-weight:500"`}>${lab}</span><div class="pbars">
+    <div class="pb"><div class="tr"><b style="width:${100 * a / max}%;background:var(--blue)"></b></div><span>${f1(a)}</span></div>
+    <div class="pb"><div class="tr"><b style="width:${100 * b / max}%;background:var(--orange)"></b></div><span>${f1(b)}</span></div></div>`;
+  const wl = T.map(t => {
+    let a = 0, b = 0, e = 0;
+    A.q[t].forEach((x, i) => { const y = B.q[t][i]; if (x == null || y == null) return; if (x > y + 1e-9) a++; else if (y > x + 1e-9) b++; else e++; });
+    const n = a + b + e;
+    return `<span>${t}</span><div class="stk">${[[a, "var(--blue)", "#fff", "A higher"], [e, "#e3e7eb", "var(--ink)", "Same"], [b, "var(--orange)", "#fff", "B higher"]].map(([k, c, ink, lab]) =>
+      k ? `<span style="width:${100 * k / n}%;background:${c};color:${ink}" data-tip="${lab}: ${k} of ${n} questions">${k / n >= 0.07 ? k : ""}</span>` : "").join("")}</div>`;
+  }).join("");
+  return `<div class="stack"><div class="card"><div class="picks">
+      <div class="pick"><label for="ha"><i class="sw" style="background:var(--blue)"></i>Run A</label><select id="ha">${runOptions(HA)}</select></div>
+      <button class="swap" id="swap" aria-label="Swap A and B">⇄</button>
+      <div class="pick"><label for="hb"><i class="sw" style="background:var(--orange)"></i>Run B</label><select id="hb">${runOptions(HB)}</select></div></div></div>
+    <div class="card"><div class="head"><div><h2>Score by task</h2><p class="sub">% correct; top bar A, lower bar B</p></div>
+      <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>A</span><span><i class="sw" style="background:var(--orange)"></i>B</span></div></div>
+      <div class="pair">${row("Mean", A.mean, B.mean, true)}<span class="sep"></span>${T.map(t => row(t, A.tm[t], B.tm[t])).join("")}</div></div>
+    <div class="two"><div class="card"><div class="head"><div><h2>A minus B</h2><p class="sub">Same questions, 95% interval</p></div></div>
+      <div class="big"><span class="v ${all.p >= 0 ? "pos" : "neg"}">${sg(all.p)} pts</span>${verdict}</div>
+      <p class="sub" style="margin-top:6px">Interval ${sg(all.lo)} to ${sg(all.hi)}</p>
+      <div class="tblwrap" style="margin-top:12px"><table><tbody>${T.map((t, i) => `<tr><td>${t}</td><td><b>${sg(per[i].p)}</b></td><td style="color:var(--muted)">${sg(per[i].lo)} to ${sg(per[i].hi)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="diffs" style="margin-top:12px">${diff.length ? "What differs: " + diff.map(k => `${dlab[k]} <b>${esc(showv(k, A))} → ${esc(showv(k, B))}</b>`).join(", ") : "Same settings."}</p></div>
+    <div class="card"><div class="head"><div><h2>Question by question</h2><p class="sub">Which run scores higher on each question</p></div></div>
+      <div class="wl">${wl}</div>
+      <div class="legend" style="margin-top:12px"><span><i class="sw" style="background:var(--blue)"></i>A higher</span><span><i class="sw" style="background:#e3e7eb"></i>Same</span><span><i class="sw" style="background:var(--orange)"></i>B higher</span></div></div></div>
+  </div>`;
+}
+
+// --- root's choices ---
+function viewChoices() {
+  const rs = RUNS.filter(r => passes(r, "method") && DATA.choices[r.id]).sort((a, b) => sc(b) - sc(a)), nm = namer(rs);
+  const keys = CMODE === "orders" ? ORD : FAC, tasks = M === "mean" ? T : [M];
+  const count = ids => { const c = {}; for (const id of ids) for (const t of tasks) for (const [k, n] of Object.entries(DATA.choices[id][t]?.[CMODE] || {})) c[k] = (c[k] || 0) + n; return c; };
+  const bar = c => {
+    const tot = keys.reduce((s, [k]) => s + (c[k] || 0), 0);
+    return `<div class="cbar"><div class="stk">${tot ? keys.map(([k, lab, col, ink]) => c[k] ? `<span style="width:${100 * c[k] / tot}%;background:${col};color:${ink}" data-tip="${lab}: ${c[k]} of ${tot} reads">${c[k] / tot >= 0.08 ? Math.round(100 * c[k] / tot) + "%" : ""}</span>` : "").join("") : ""}</div></div>`;
+  };
+  return toolbar() + `<div class="card"><div class="head"><div><h2>${CMODE === "orders" ? "Where the reads came from" : "Compression of each read"}</h2>
+      <p class="sub">Share of all reads${M === "mean" ? "" : " on " + esc(M)}. A fixed setting shows as 100%. Score: ${esc(mLabel())}.</p></div>
+      <div class="seg" role="group" aria-label="Choice"><button data-cmode="orders" aria-pressed="${CMODE === "orders"}">Ordering</button><button data-cmode="factors" aria-pressed="${CMODE === "factors"}">Compression</button></div></div>
+    <div class="legend" style="margin-bottom:10px">${keys.map(([, lab, col]) => `<span><i class="sw" style="background:${col}"></i>${lab}</span>`).join("")}</div>
+    ${rs.length ? `<div class="crow all"><span>All ${rs.length} runs</span><span></span>${bar(count(rs.map(r => r.id)))}</div>
+      ${rs.map(r => `<div class="crow" data-tip="${esc(fullName(r))}"><div class="lab"><span class="dot" style="background:${METHOD_C[r.s.method]}"></span><span>${esc(nm(r))}</span></div><span class="s">${f1(sc(r))}</span>${bar(count([r.id]))}</div>`).join("")}`
+      : `<p class="empty">No runs with recorded choices match these filters.</p>`}</div>`;
+}
+
+// --- events ---
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, .hbr.click, td[data-h2h]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.view) go(d.view);
+  else if (d.len) { L = d.len; render(); }
+  else if (d.f) { const s = F[d.f]; s.has(d.v) ? s.delete(d.v) : s.add(d.v); render(); }
+  else if (d.m) { M = d.m; render(); }
+  else if (d.go) { if (d.dim) DIM = d.dim; go(d.go); window.scrollTo(0, 0); }
+  else if (d.dim) { DIM = d.dim; history.replaceState(null, "", "#by-setting-" + DIM); render(); }
+  else if (d.mode) { MODE = d.mode; render(); }
+  else if (d.cmode) { CMODE = d.cmode; render(); }
+  else if (d.h2h) { [HA, HB] = d.h2h.split("|"); go("head-to-head"); window.scrollTo(0, 0); }
+  else if (t.id === "reset") { for (const [k] of FROWS) F[k] = new Set(FVALS[k]); render(); }
+  else if (t.id === "showall") { SHOWALL = !SHOWALL; render(); }
+  else if (t.id === "swap") { [HA, HB] = [HB, HA]; render(); }
+  else if (t.id === "pin-go") { [HA, HB] = PIN; PIN = []; go("head-to-head"); window.scrollTo(0, 0); }
+  else if (t.id === "pin-clear") { PIN = []; render(); }
+  else if (d.r) { PIN = PIN.includes(d.r) ? PIN.filter(x => x !== d.r) : [...PIN, d.r].slice(-2); render(); }
+});
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList?.contains("hbr")) { e.preventDefault(); e.target.click(); } });
+document.addEventListener("change", e => {
+  if (e.target.id === "ha") { HA = e.target.value; render(); }
+  if (e.target.id === "hb") { HB = e.target.value; render(); }
+});
+document.addEventListener("click", e => { const m = $("#more"); if (m?.open && !m.contains(e.target)) m.open = false; }, true);
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest?.("[data-tip]");
+  if (!t || !t.dataset.tip) { tip.hidden = true; return; }
+  tip.textContent = t.dataset.tip;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect(), x = Math.min(e.clientX + 14, innerWidth - r.width - 8), y = e.clientY + 16 + r.height > innerHeight ? e.clientY - r.height - 10 : e.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+
+function init(d) {
+  DATA = d; T = d.tasks;
+  RUNS = d.runs.map(r => {
+    const tm = {};
+    for (const t of T) { const xs = r.q[t].filter(x => x != null); tm[t] = 100 * xs.reduce((a, b) => a + b, 0) / xs.length; }
+    return {...r, tm, mean: T.reduce((a, t) => a + tm[t], 0) / T.length};
+  });
+  BYID = Object.fromEntries(RUNS.map(r => [r.id, r]));
+  const best = m => RUNS.filter(r => r.s.method === m && r.s.len === "128k").sort((a, b) => b.mean - a.mean)[0];
+  HA = best("skylight").id; HB = best("official").id;
+  $("#views").innerHTML = VIEWS.map(([k, n]) => `<button role="tab" data-view="${k}" aria-selected="false">${n}</button>`).join("");
+  route();
+}
+addEventListener("hashchange", route);
+fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.json(); }).then(init)
+  .catch(e => { $("#view").innerHTML = `<p class="empty">Could not load the results (${esc(e.message)}). Reload the page to try again.</p>`; });
+</script>
+</body>
+</html>
