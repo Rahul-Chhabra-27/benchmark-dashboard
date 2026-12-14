@@ -761,6 +761,16 @@ const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); 
 // A setting that was only run together with others (the cost runs read past the budget, so their read size is
 // "Root picks"; the cost model's runs also show the root the cost): switching it on also switches those on,
 // instead of showing nothing. Only when none of its runs would show otherwise.
+// After any click that leaves no run of a chosen method (e.g. only "Shown to the root" with the Default read size:
+// every cost-shown run reads past the budget, so its read size is Root picks), widen the read size, compression or
+// cost to what was run with the rest of the settings, instead of showing nothing. Budget, ordering and method stay.
+function widen(k) {
+  if (inLen().some(passes)) return;
+  const loose = ["read", "factor", "cost"].filter(j => j !== k);
+  inLen().filter(x => !isBase(x) && VAL.read(x) !== "other" && EX.f.method.has(VAL.method(x)) &&
+      FACETS.every(j => loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))))
+    .forEach(x => loose.forEach(j => EX.f[j].add(VAL[j](x))));
+}
 // The other settings stay as picked (budget, ordering, method): only runs already matching them are brought in.
 function bringIn(k, v) {
   const loose = ["factor", "read", "cost"].filter(j => j !== k);
@@ -868,7 +878,8 @@ function blocked(m, t) {
   }
   const why = EX.f.budget.has("none") && EX.f.budget.size === 1 && facetOn("budget") && ![...EX.f.factor].includes("x1")
     ? " Without a budget nothing is compressed (×1 only)." : EX.f.budget.has("none") && EX.f.budget.size === 1 && facetOn("budget") && !EX.f.cost.has("none")
-    ? " Without a budget nothing is charged, so no run shows the root a cost." : "";
+    ? " Without a budget nothing is charged, so no run shows the root a cost."
+    : !EX.f.cost.has("none") && !EX.f.read.has("root") ? " Every run that shows the root the cost lets its reads go past the budget (charged, not cut), so its read size is Root picks." : "";
   return `<span class="pill ex">${esc(t)}: nothing was run with all of these settings together.${esc(why)}${
     fixes.length ? ` Runs exist if you add one of:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
 }
@@ -910,7 +921,7 @@ $("#settings").addEventListener("click", e => {
   if (c) {
     if (c.disabled) return;
     if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
-    else { toggleSet(EX.f[c.dataset.k], c.dataset.v); if (EX.f[c.dataset.k].has(c.dataset.v)) bringIn(c.dataset.k, c.dataset.v); }
+    else { toggleSet(EX.f[c.dataset.k], c.dataset.v); if (EX.f[c.dataset.k].has(c.dataset.v)) bringIn(c.dataset.k, c.dataset.v); widen(c.dataset.k); }
     renderExplorer();
     return;
   }
