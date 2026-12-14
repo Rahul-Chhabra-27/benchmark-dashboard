@@ -670,7 +670,15 @@ if (fromHash != null) {
 // ---------- results explorer, built like the main dashboard: chips you click on and off, By task / Budget sweep, bars per task
 // Each run's setting is read from its saved config (data: runs[id].setting); missing combinations are left out, never estimated.
 const COLORS = ["#a7441d", "#2c5578", "#df9b76", "#8fbd88", "#37783a", "#76569c", "#d4a82f", "#397f89", "#c5668a", "#61748a"];  // the main dashboard's colours, in its order
-const RUNSET = PICK.map(r => ({r, s: D.runs[r.run].setting}));
+// One run per setting: when the same setting was run again (e.g. cost shown at 256 MB, Dec 3-4 and Dec 14), only the
+// newest is in the explorer; the earlier one stays in its dated entry and in Compare runs.
+const RUNSET = (() => {
+  const all = PICK.map(r => ({r, s: D.runs[r.run].setting}));
+  const key = x => [x.s.len, x.s.rlm, x.s.budget_mb, x.s.order, x.s.factor, x.s.read, !!x.s.cost_shown, x.s.steps, D.runs[x.r.run].model || "", (x.s.read_sizes || []).join("/")].join("|");
+  const when = x => x.r.e.end + x.r.e.start, newest = new Map();
+  for (const x of all) if (x.s.read === "own" || x.s.read === "free") { const k = key(x), y = newest.get(k); if (!y || when(x) > when(y)) newest.set(k, x); }
+  return all.filter(x => !(x.s.read === "own" || x.s.read === "free") || newest.get(key(x)) === x);
+})();
 const LENS = ["32k", "128k", "1m"];
 const bkey = s => s.budget_mb == null ? "none" : String(s.budget_mb);
 const bTxt = k => k === "none" ? "No budget" : +k >= 1024 ? `${+k / 1024} GB` : `${k} MB`;
@@ -779,6 +787,7 @@ function widen(k) {
 // "Shown to the root" while the read size is Default: every cost-shown run is Root picks), the read size, compression
 // and cost rows are switched to what was run with it: the runs needing the fewest rows changed win (the read size is
 // changed first, then the compression, then the cost), and only the rows they need are changed.
+const MULTI = new Set(["order"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14)
 function fit(k) {
   if (inLen().some(passes)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
@@ -816,9 +825,9 @@ function renderControls() {
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest">` +
       `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
-    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it; Ctrl/⌘-click to add another, or All.</p>` +
+    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it (Ordering: click to add or remove); Ctrl/⌘-click to add another, or All.</p>` +
     row("Method", chips("method", METHODS)) +
-    row("Ordering", chips("order", ORDERS)) +
+    row("Ordering (multi-select)", chips("order", ORDERS)) +
     row("Compression factor", chips("factor", FACTORS)) +
     row("Read size", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
     row("Cost", chips("cost", COSTS)) +
@@ -959,7 +968,7 @@ $("#settings").addEventListener("click", e => {
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
-    const k = c.dataset.k, v = c.dataset.v, add = e.ctrlKey || e.metaKey || e.shiftKey;
+    const k = c.dataset.k, v = c.dataset.v, add = e.ctrlKey || e.metaKey || e.shiftKey || MULTI.has(k);
     if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
     else if (c.dataset.all) EX.f[k] = new Set(valuesOf(k));
     else if (add) { toggleSet(EX.f[k], v); if (EX.f[k].has(v)) bringIn(k, v); widen(k); }
