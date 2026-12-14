@@ -962,7 +962,7 @@ function blocked(m, t) {
   $("#ex-tbl").innerHTML = tableHTML(ms);
   renderAnalysis();
   if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...LINKED.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(","),
-    [...EX.f.read].join(","), [...EX.f.method].join(",")]
+    [...EX.f.read].join(","), [...EX.f.method].join(","), [...EX.f.cost].join(",")]
     .map(encodeURIComponent).join("/"));
 }
 $("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer</h2>
@@ -1010,6 +1010,7 @@ if (setHash != null) {
   if (view === "sweep" || view === "task") EX.view = view;
   LINKED.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
   if (rest[5]) EX.f.method = new Set(rest[5].split(","));
+  if (rest[6]) EX.f.cost = new Set(rest[6].split(","));  // links made before Dec 14 have no cost: Not shown
   if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
   if (rest[4]) EX.f.read = new Set(rest[4].split(",").map(v => v === "own" ? v : "root"));  // older links named each read setting
 }
