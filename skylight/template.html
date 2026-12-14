@@ -571,7 +571,8 @@ function allRows() {
 }
 // Hidden for now (Dec 11): the ordering runs A0 to A3 at 256 MB and 2 GB (ordering is compared without a budget).
 // They stay in their dated entries; they are left out of the explorer and Compare.
-const HIDDEN_RUNS = new Set(["A0_doc", "A1_graph", "A2_query", "A3_rootorder"].flatMap(a => ["256mb", "2gb"].map(b => `c128_abl_${a}_${b}`)));
+// A3 (root picks the order, x1) at 256 MB and 2 GB is shown again (Dec 14): the x1 side of "does the root's compression help".
+const HIDDEN_RUNS = new Set(["A0_doc", "A1_graph", "A2_query"].flatMap(a => ["256mb", "2gb"].map(b => `c128_abl_${a}_${b}`)));
 // Also hidden (Dec 11): A4, the root picking the read size from 10/25/50/100 chunks; A5 (any size) is the one kept.
 ["arch", "256mb", "512mb", "1gb", "2gb"].forEach(b => HIDDEN_RUNS.add(`c128_abl_A4_rootN_${b}`));
 // Also hidden (Dec 14): C, root picks the order, the compression and the size with the cost shown at 1 GB, 50 steps (Dec 2).
