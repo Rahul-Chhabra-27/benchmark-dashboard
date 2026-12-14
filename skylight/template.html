@@ -715,7 +715,7 @@ const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" ||
 // Run names say only "root picks the size"; which way it picked (a menu or any size) is added only when two runs
 // shown together would otherwise have the same name.
 const plainName = l => l.replace(/\broot's own size\b/g, "default read size").replace(/ \(10\/25\/50\/100\)/g, "").replace(/\band any size\b/g, "and the size").replace(/\broot picks any size\b/g, "root picks the size").replace(/\broot picks the order \+ compression\b/g, "root picks the order, the compression and the size");
-let SAME_NAME = new Set();
+let SAME_NAME = new Map();
 const FACETS = ["model", "method", "budget", "order", "factor", "read", "cost"];
 const LINKED = ["budget", "order", "factor"];  // the facets a #setting= link has held from the start, in its order
 // Arms with no ordering, compression, budget or read-size choice: like the main dashboard's "No compression"
@@ -826,9 +826,25 @@ function renderControls() {
 const shownTasks = () => T.filter(t => EX.tasks.has(t));
 const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[T.indexOf(t)]), 0) / shownTasks().length;
 const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(a));
-const baseName = x => { const b = bTxt(bkey(x.s)), l = plainName(x.r.label); return l.includes(b) ? l : `${l} · ${b}`; };
-const seriesName = x => SAME_NAME.has(baseName(x))
-  ? `${baseName(x)} (${x.s.read === "menu" ? `from ${(x.s.read_sizes || []).join("/")} chunks` : x.s.read === "free" ? "any size" : drange(x.r.e.end, x.r.e.end)})` : baseName(x);
+// Every run that showed the root the cost is named so (the earlier ones, Dec 1-5, were named before the Cost row
+// existed); the root-picks ones share one name, told apart by date (and steps) when shown together.
+const costName = x => !x.s.cost_shown ? null : x.s.order === "root" && x.s.factor === "root" && x.s.read === "free"
+  ? "root picks the order and the compression, cost shown" : null;
+const baseName = x => {
+  const b = bTxt(bkey(x.s));
+  let l = costName(x) || plainName(x.r.label);
+  if (x.s.cost_shown && !/cost shown/.test(l)) l = l.includes(b) ? l.replace(b, `cost shown · ${b}`) : `${l}, cost shown`;
+  return l.includes(b) ? l : `${l} · ${b}`;
+};
+const nameBits = x => ({read: x.s.read === "menu" ? `from ${(x.s.read_sizes || []).join("/")} chunks` : x.s.read === "free" ? "any size" : "default read size",
+  steps: `${x.s.steps} steps`, date: drange(x.r.e.start, x.r.e.end)});
+// SAME_NAME: name -> the bits that differ between the runs shown under it (read size, steps, date)
+const seriesName = x => {
+  const keys = SAME_NAME.get(baseName(x));
+  if (!keys) return baseName(x);
+  const bits = nameBits(x);
+  return `${baseName(x)} (${(keys.length ? keys : ["date"]).map(k => bits[k]).join(", ")})`;
+};
 const meanName = () => shownTasks().length === T.length ? "mean" : `mean of ${shownTasks().length}`;
 // One bar per run in each task and in the mean, as in the main dashboard's chart
 function svgTask(ss) {
@@ -873,7 +889,11 @@ function renderExplorer(push = true) {
   renderControls();
   const sweep = EX.view === "sweep", ms = selected(), ss = assignColours(ms.slice(0, COLORS.length));
   EX.shown = ss;
-  const names = ms.map(baseName); SAME_NAME = new Set(names.filter((n, i) => names.indexOf(n) !== i));
+  const names = ms.map(baseName); SAME_NAME = new Map();
+  for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) {
+    const grp = ms.filter(x => baseName(x) === n).map(nameBits);
+    SAME_NAME.set(n, ["read", "steps", "date"].filter(k => new Set(grp.map(g => g[k])).size > 1));
+  }
   document.querySelectorAll("#settings .oview[data-view]").forEach(b => {
     const on = b.dataset.view === EX.view;
     b.classList.toggle("active", on);
