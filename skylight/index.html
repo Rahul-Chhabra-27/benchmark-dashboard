@@ -757,7 +757,13 @@ const inLen = () => RUNSET.filter(x => x.s.len === EX.len);
 const facetOn = k => !(k === "budget" && EX.view === "sweep");  // the budget sweep uses every budget, as on the main dashboard
 // As on the main dashboard: every row is a multi-select and a run shows when each of its settings is chosen.
 // Nothing is greyed out; a combination nobody ran is simply left out.
-const passes = x => FACETS.every(k => (BASE_FREE.has(k) && isBase(x)) || !facetOn(k) || EX.f[k].has(VAL[k](x)));
+// Without a budget nothing is compressed or charged, so the Compression and Cost rows do not apply to no-budget runs:
+// they show whenever No budget is picked and the other rows match (as the no-budget point of each setting).
+const NOBUDGET_FREE = new Set(["factor", "cost"]);
+const passes = x => FACETS.every(k => (BASE_FREE.has(k) && isBase(x)) || (NOBUDGET_FREE.has(k) && x.s.budget_mb == null) || !facetOn(k) || EX.f[k].has(VAL[k](x)));
+// A run that answers the picked settings themselves (not only a no-budget run let through above), used to decide
+// whether a click left nothing and other rows must be switched.
+const counts = x => passes(x) && (x.s.budget_mb != null || ![...EX.f.budget].some(b => b !== "none") || !facetOn("budget"));
 const valuesOf = k => [...new Set((BASE_FREE.has(k) ? inLen().filter(x => !isBase(x)) : inLen()).map(VAL[k]))];
 const budgetsAt = () => valuesOf("budget").sort((a, b) => (b === "none") - (a === "none") || +a - +b);
 function resetFilters() {
@@ -777,7 +783,7 @@ const toggleSet = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); 
 // every cost-shown run reads past the budget, so its read size is Root picks), widen the read size, compression or
 // cost to what was run with the rest of the settings, instead of showing nothing. Budget, ordering and method stay.
 function widen(k) {
-  if (inLen().some(passes)) return;
+  if (inLen().some(counts)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k);
   inLen().filter(x => !isBase(x) && VAL.read(x) !== "other" && EX.f.method.has(VAL.method(x)) &&
       FACETS.every(j => loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))))
@@ -789,7 +795,7 @@ function widen(k) {
 // changed first, then the compression, then the cost), and only the rows they need are changed.
 const MULTI = new Set(["order", "factor"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14)
 function fit(k) {
-  if (inLen().some(passes)) return;
+  if (inLen().some(counts)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
   const c = inLen().filter(x => !isBase(x) && VAL.read(x) !== "other" && EX.f.method.has(VAL.method(x)) &&
     FACETS.every(j => loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))));
@@ -802,7 +808,7 @@ function fit(k) {
 function bringIn(k, v) {
   const loose = ["factor", "read", "cost"].filter(j => j !== k);
   const withIt = inLen().filter(x => !isBase(x) && VAL[k](x) === v && VAL.read(x) !== "other");
-  if (!withIt.length || withIt.some(passes)) return;
+  if (!withIt.length || withIt.some(counts)) return;
   withIt.filter(x => FACETS.every(j => j === k || loose.includes(j) || !facetOn(j) || EX.f[j].has(VAL[j](x))))
     .forEach(x => loose.forEach(j => EX.f[j].add(VAL[j](x))));
 }
@@ -898,7 +904,14 @@ function tableHTML(ms) {
 }
 function renderExplorer(push = true) {
   renderControls();
-  const sweep = EX.view === "sweep", ms = selected(), ss = assignColours(ms.slice(0, COLORS.length));
+  // Listed by setting (the best setting first), and within a setting by budget: No budget, 256 MB, 512 MB, 1 GB, 2 GB.
+  const best = selected(), bud = x => x.s.budget_mb == null ? -1 : x.s.budget_mb;
+  const setting = x => baseName(x).replace(` · ${bTxt(bkey(x.s))}`, ""), rank = new Map();
+  best.forEach(x => { if (!rank.has(setting(x))) rank.set(setting(x), rank.size); });
+  const byBudget = xs => xs.slice().sort((a, b) => rank.get(setting(a)) - rank.get(setting(b)) || bud(a) - bud(b));
+  const sweep = EX.view === "sweep", ms = byBudget(best);
+  assignColours(best.slice(0, COLORS.length));
+  const ss = byBudget(best.slice(0, COLORS.length));
   EX.shown = ss;
   const names = ms.map(baseName); SAME_NAME = new Map();
   for (const n of new Set(names.filter((n, i) => names.indexOf(n) !== i))) {
