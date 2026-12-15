@@ -151,6 +151,7 @@ svg text{font-family:inherit}
 .nqcount button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
 .nqcount td.z{color:var(--axis)}
 .nqcount thead th{text-align:right}.nqcount thead th:first-child{text-align:left}
+.nqstory tbody th{min-width:0;white-space:nowrap}.nqstory td{min-width:200px;font-size:12.5px;line-height:1.45}
 .nqlist td:nth-child(2){min-width:220px}.nqlist td:nth-child(5){min-width:110px}
 .nqdots{white-space:nowrap}.nqdots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 @media (max-width:700px){.anbars{grid-template-columns:1fr}.tabs{margin:-4px -12px 4px;padding:10px 12px}}
@@ -1175,6 +1176,9 @@ function renderNQ() {
     `<tr><th><b>Score</b> (subspan EM, %)</th>${NQ.versions.map(v => `<td class="num"><b>${f1(v.score)}</b></td>`).join("")}</tr></tbody></table></div>`;
   el.innerHTML = `<div class="cardtop"><h2 id="nq-h">NQ: how every answer ended, version by version</h2></div>` +
     `<p class="cap" style="margin:2px 0 10px">${esc(NQ.note)} Click a slice or a number to list its questions.</p>` +
+    (NQ.story ? `<div class="block" style="margin:0 0 22px"><h4>What each version changed</h4><div class="tw"><table class="nqstory"><thead><tr><th>Version</th>` +
+      `<th>What went wrong before</th><th>What we changed</th><th>What happened</th></tr></thead><tbody>${NQ.story.map(([v, a, b, c]) =>
+      `<tr><th><b>${esc(v)}</b></th><td>${md(a)}</td><td>${md(b)}</td><td>${md(c)}</td></tr>`).join("")}</tbody></table></div></div>` : "") +
     legend(NQ.cats.map(([, lab, col]) => [col, lab])) +
     `<div class="nqpies">${NQ.versions.map(v => `<figure><figcaption><b>${esc(v.label)}</b><span>${esc(v.what)}</span></figcaption>${nqPie(v)}</figure>`).join("")}</div>` +
     `<div class="block"><h4>The same numbers (questions out of 55)</h4>${table}</div>` + nqList();
