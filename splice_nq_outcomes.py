@@ -89,9 +89,12 @@ ENDS = {
     "error_loop_broken": "errors in a row", "sub_call_limit": "ran out of reads", "run_timeout": "1 h limit",
     "order_repeat_broken": "same order too often",
 }
+HIDE = {"v1", "v6"}  # hidden on the page for now (Dec 15); their data stays in the input file
 versions = []
 for key, v in S.items():
     if key.startswith("_"):
+        continue
+    if key in HIDE:
         continue
     for r in v["rows"]:
         assert r["cat"] in {c[0] for c in CATS}, r
@@ -106,11 +109,10 @@ for key, v in S.items():
     assert abs(100 * right / 55 - v["score"]) < 0.06, (key, right, v["score"])
 D["nq_outcomes"] = {
     "cats": CATS,
-    "story": STORY,
+    "story": [s for s in STORY if s[0] not in HIDE | {"v2"}],  # v2 fixed v1 and had no run
     "versions": versions,
     "questions": {str(k): q for k, q in S["_questions"].items()},
-    "note": "First 55 NQ questions, LOFT-128k, no memory budget. v2 has no run of its own; v5 only changes list "
-            "questions, so on NQ it is v4. v7 and v8 are added when their NQ runs finish.",
+    "note": "First 55 NQ questions, LOFT-128k, no memory budget. v5 only changes list questions, so on NQ it is v4.",
 }
 DATA.write_text(json.dumps(D, ensure_ascii=False, indent=1) + "\n")
 print("nq_outcomes:", ", ".join(f"{v['id']} {v['score']}" for v in versions))

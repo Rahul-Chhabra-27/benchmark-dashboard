@@ -1141,7 +1141,7 @@ $("#analysis").addEventListener("click", e => {
 // ---------- "NQ answers" tab (Dec 15): how every NQ question ended for each version of the order choice, as a donut
 // per version (counts out of 55), the counts as a table, and the questions of the picked version and group.
 const NQ = D.nq_outcomes, NQS = {v: null, c: null};
-if (NQ) { NQS.v = NQ.versions[NQ.versions.length - 2].id; NQS.c = "same"; }  // start on v4: close, but scored wrong
+if (NQ) { NQS.v = (NQ.versions.find(v => v.id === "v4") || NQ.versions[NQ.versions.length - 1]).id; NQS.c = "same"; }  // start on v4: close, but scored wrong
 const nqCol = c => cc(NQ.cats.find(k => k[0] === c)[2]);
 const nqName = c => NQ.cats.find(k => k[0] === c)[1];
 function nqPie(v) {
