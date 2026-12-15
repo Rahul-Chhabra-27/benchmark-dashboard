@@ -1,0 +1,4487 @@
+{
+ "root": {
+  "label": "Root picks",
+  "run": "o128_root_nobudget",
+  "score": 61.8,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "right",
+    "pred": "the following day",
+    "gold": [
+     "the following day"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "Spain",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "September 13, 2012",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "Haliaeetus",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "right",
+    "pred": "Kobol's Last Gleaming",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 3,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "Nala",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "Christopher Lloyd",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "Glenn Close",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "the Ramones",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "threw",
+    "pred": "7",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 21,
+    "cat": "wrong",
+    "pred": "December 19, 1971",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 22,
+    "cat": "wrong",
+    "pred": "['Regina']",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "wrong",
+    "pred": "['Acadia National Park']",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 25,
+    "cat": "threw",
+    "pred": "['Ministry of Corporate Affairs', 354]",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "['primal rib']",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "Heath Ledger",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "right",
+    "pred": "Gravity",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "repetition_broken",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 29,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "max_steps",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "Jack Lord",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "same",
+    "pred": "non ferrous",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "max_steps",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 33,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "max_steps",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 34,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "max_steps",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "['Nepal']",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "right",
+    "pred": "Rocky",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "right",
+    "pred": "cell nucleus",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "['Richard Parker']",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "Geoffrey Dyson Palmer",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "2018",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "CeCe Drake",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "final_called",
+    "reads": 5,
+    "read_right": 3,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "Grisha Alekandrovich Nikolaev",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 43,
+    "cat": "right",
+    "pred": "serous membrane",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "1932",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "ranout",
+    "pred": "NOT FOUND",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "repetition_broken",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "rubidium-85",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "[\"Nelson's Sparrow\"]",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "Malayalam",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "['David Ben-Gurion']",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 50,
+    "cat": "same",
+    "pred": "['Manchus']",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "max_steps",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "['Michael Jackson and Lionel Richie']",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "max_steps",
+    "reads": 5,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "wrong",
+    "pred": "['Jawaharlal Nehru Centre for Advanced Scientific Research', '809']",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "final_called",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 55,
+    "cat": "right",
+    "pred": "to condense steam",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "metaphase",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "ranout",
+    "pred": "NOT FOUND",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "repetition_broken",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 58,
+    "cat": "wrong",
+    "pred": "['bureaucratic government']",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": "['.java']",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "2003"
+    ],
+    "end": "max_steps",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "['2% to 16%']",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 40,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "Amanda Leighton",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "Castleford",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   }
+  ]
+ },
+ "ladder": {
+  "label": "Ladder",
+  "run": "o128_ladder_nobudget",
+  "score": 67.3,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "wrong",
+    "pred": "583, WWE Raw",
+    "gold": [
+     "the following day"
+    ],
+    "end": "error_loop_broken",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "Spain",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "September 13, 2012",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "['Haliaeetus', 283]",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "wrong",
+    "pred": "After returning to Galactica and being interrogated by Colonel Tigh",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 7
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "Nala",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "['Christopher Lloyd']",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "Glenn Close",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "the Ramones",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "wrong",
+    "pred": "7",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 21,
+    "cat": "right",
+    "pred": "September 1972",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 22,
+    "cat": "wrong",
+    "pred": "Regina",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "wrong",
+    "pred": "Mars Hill",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 1,
+    "no": 3
+   },
+   {
+    "q": 25,
+    "cat": "threw",
+    "pred": "Ministry of Corporate Affairs",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "primal rib",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "Heath Ledger",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "same",
+    "pred": "gravitation",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "repetition_broken",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 29,
+    "cat": "right",
+    "pred": "['Lykan HyperSport', 158]",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "Jack Lord",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "right",
+    "pred": "non-ferrous",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "right",
+    "pred": "Sauron",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 33,
+    "cat": "right",
+    "pred": "Akbar the Great",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "final_called",
+    "reads": 8,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 34,
+    "cat": "right",
+    "pred": "24 November 1949",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "final_called",
+    "reads": 5,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "Nepal",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "max_steps",
+    "reads": 20,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "right",
+    "pred": "cell nucleus",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 7,
+    "read_right": 2,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "Richard Parker",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "Geoffrey Dyson Palmer",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "2018",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "CeCe Drake",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "Grisha",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "final_called",
+    "reads": 7,
+    "read_right": 2,
+    "yes": 1,
+    "no": 2
+   },
+   {
+    "q": 43,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "max_steps",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "1942, 236, 237",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "repetition_broken",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "right",
+    "pred": "Phosphorus pentoxide, 422",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "repetition_broken",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "rubidium-85",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "Nelson's Sparrow",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "Malayalam",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "David Ben-Gurion",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 50,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "max_steps",
+    "reads": 5,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "max_steps",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "Michael Jackson and Lionel Richie",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "max_steps",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "wrong",
+    "pred": "['Jawaharlal Nehru Centre for Advanced Scientific Research', 809]",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 55,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "max_steps",
+    "reads": 0,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "metaphase",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "right",
+    "pred": "pineapple",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "error_loop_broken",
+    "reads": 10,
+    "read_right": 1,
+    "yes": 0,
+    "no": 9
+   },
+   {
+    "q": 58,
+    "cat": "wrong",
+    "pred": "bureaucratic government",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": ".java",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "right",
+    "pred": "2002-2003",
+    "gold": [
+     "2003"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "2% to 16%",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 1,
+    "no": 2
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "Amanda Leighton",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "['Castleford', 841]",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 9,
+    "read_right": 2,
+    "yes": 0,
+    "no": 0
+   }
+  ]
+ },
+ "v1": {
+  "label": "v1 judge",
+  "run": "o128_judge_nobudget",
+  "score": 70.9,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "threw",
+    "pred": "['September 24, 2012']",
+    "gold": [
+     "the following day"
+    ],
+    "end": "final_called",
+    "reads": 9,
+    "read_right": 2,
+    "yes": 0,
+    "no": 7
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "Spain",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "['September 13, 2012']",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "Haliaeetus",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "right",
+    "pred": "Kobol's Last Gleaming",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "repeated_answer",
+    "reads": 5,
+    "read_right": 4,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "['Nala']",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "['Christopher Lloyd']",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "['Glenn Close']",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "['the Ramones']",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "right",
+    "pred": "seven",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 21,
+    "cat": "wrong",
+    "pred": "December 19, 1971",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 22,
+    "cat": "right",
+    "pred": "['Hook']",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "same",
+    "pred": "Cadillac Mountain",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 25,
+    "cat": "right",
+    "pred": "Indian government ministry",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "['primal rib']",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "['Heath Ledger']",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "same",
+    "pred": "['gravitation']",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 29,
+    "cat": "right",
+    "pred": "Lykan HyperSport",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 6,
+    "read_right": 2,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "['Jack Lord']",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "same",
+    "pred": "['non ferrous']",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "threw",
+    "pred": "NOT FOUND",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "repetition_broken",
+    "reads": 12,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 33,
+    "cat": "gaveup",
+    "pred": "",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "abstained",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 22
+   },
+   {
+    "q": 34,
+    "cat": "wrong",
+    "pred": "1948",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "Nepal",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "right",
+    "pred": "['Rocky']",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "right",
+    "pred": "cell nucleus",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "repeated_answer",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "Richard Parker",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "['Geoffrey Dyson Palmer']",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "['2018']",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "CeCe Drake",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "repeated_answer",
+    "reads": 4,
+    "read_right": 3,
+    "yes": 0,
+    "no": 3
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "Grisha Alekandrovich Nikolaev",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "repeated_answer",
+    "reads": 4,
+    "read_right": 3,
+    "yes": 0,
+    "no": 3
+   },
+   {
+    "q": 43,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "abstained",
+    "reads": 5,
+    "read_right": 2,
+    "yes": 0,
+    "no": 11
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "December 23, 1942",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "right",
+    "pred": "Phosphorus pentoxide",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "['rubidium-85']",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "[\"Nelson's Sparrow\"]",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "Malayalam",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "David Ben-Gurion",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 50,
+    "cat": "right",
+    "pred": "['Manchuria']",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "gaveup",
+    "pred": "",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "abstained",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 22
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "['Michael Jackson and Lionel Richie']",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "right",
+    "pred": "['Ludacris']",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "wrong",
+    "pred": "['Jawaharlal Nehru Centre for Advanced Scientific Research', 809]",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 1,
+    "no": 8
+   },
+   {
+    "q": 55,
+    "cat": "right",
+    "pred": "to condense steam",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "metaphase",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "wrong",
+    "pred": "tourism",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "final_called",
+    "reads": 5,
+    "read_right": 0,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 58,
+    "cat": "same",
+    "pred": "imperial",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": "['.java']",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "right",
+    "pred": "2002-2003",
+    "gold": [
+     "2003"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "['2% to 16%']",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "['Amanda Leighton']",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "['Castleford']",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   }
+  ]
+ },
+ "v3": {
+  "label": "v3 judge",
+  "run": "o128_judge3_nobudget",
+  "score": 76.4,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "right",
+    "pred": "the following day",
+    "gold": [
+     "the following day"
+    ],
+    "end": "repetition_broken",
+    "reads": 9,
+    "read_right": 2,
+    "yes": 0,
+    "no": 19
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "Spain",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "September 13, 2012",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "Haliaeetus",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "threw",
+    "pred": "101",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 10,
+    "read_right": 1,
+    "yes": 0,
+    "no": 15
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "['Nala']",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "Christopher Lloyd",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "Glenn Close",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "the Ramones",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "right",
+    "pred": "seven",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 21,
+    "cat": "right",
+    "pred": "September 1972",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 1,
+    "no": 2
+   },
+   {
+    "q": 22,
+    "cat": "right",
+    "pred": "['Hook']",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "same",
+    "pred": "Cadillac Mountain",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 25,
+    "cat": "right",
+    "pred": "Indian government ministry",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "['primal rib']",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "['Heath Ledger']",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "max_steps",
+    "reads": 38,
+    "read_right": 0,
+    "yes": 0,
+    "no": 49
+   },
+   {
+    "q": 29,
+    "cat": "right",
+    "pred": "['Lykan HyperSport']",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "final_called",
+    "reads": 8,
+    "read_right": 2,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "['Jack Lord']",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "same",
+    "pred": "['non ferrous']",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "right",
+    "pred": "Sauron",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 6,
+    "read_right": 1,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 33,
+    "cat": "right",
+    "pred": "['Akbar the Great']",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 34,
+    "cat": "wrong",
+    "pred": "1948",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "repeated_answer",
+    "reads": 5,
+    "read_right": 0,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "Nepal",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "right",
+    "pred": "['Rocky']",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "right",
+    "pred": "cell nucleus",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "repeated_answer",
+    "reads": 4,
+    "read_right": 3,
+    "yes": 0,
+    "no": 5
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "Richard Parker",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "['Geoffrey Dyson Palmer']",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "2018",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "CeCe Drake",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "repeated_answer",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "Grisha Alekandrovich Nikolaev",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "repeated_answer",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 43,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "abstained",
+    "reads": 4,
+    "read_right": 2,
+    "yes": 0,
+    "no": 10
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "December 23, 1942",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "right",
+    "pred": "Phosphorus pentoxide",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "rubidium-85",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "[\"Nelson's Sparrow\"]",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "Malayalam",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "David Ben-Gurion",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 1,
+    "no": 2
+   },
+   {
+    "q": 50,
+    "cat": "right",
+    "pred": "['Jurchen Aisin Gioro clan in Manchuria']",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "gaveup",
+    "pred": "",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "abstained",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 18
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "['Michael Jackson and Lionel Richie']",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "right",
+    "pred": "Ludacris",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "same",
+    "pred": "Bangalore",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "agreed_answer_fallback",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 5
+   },
+   {
+    "q": 55,
+    "cat": "right",
+    "pred": "to condense steam",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "metaphase",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "max_steps",
+    "reads": 5,
+    "read_right": 0,
+    "yes": 0,
+    "no": 4
+   },
+   {
+    "q": 58,
+    "cat": "same",
+    "pred": "imperial",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": ".java",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "right",
+    "pred": "2002-2003",
+    "gold": [
+     "2003"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "2% to 16%",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "['Amanda Leighton']",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "['Castleford']",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   }
+  ]
+ },
+ "v4": {
+  "label": "v4 / v5 judge",
+  "run": "o128_judge4_nobudget",
+  "score": 76.4,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "threw",
+    "pred": "September 24, 2012",
+    "gold": [
+     "the following day"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 1,
+    "no": 3
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "Spain",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "September 13, 2012",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "Haliaeetus",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "right",
+    "pred": "In the episode \"Kobol's Last Gleaming",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "repeated_answer",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "Nala",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "Christopher Lloyd",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "Glenn Close",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "the Ramones",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "right",
+    "pred": "['seven']",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 1
+   },
+   {
+    "q": 21,
+    "cat": "right",
+    "pred": "September 1972",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 22,
+    "cat": "right",
+    "pred": "['Hook']",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "same",
+    "pred": "Cadillac Mountain",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 25,
+    "cat": "right",
+    "pred": "Indian government ministry",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "primal rib",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "Heath Ledger",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "same",
+    "pred": "gravitation",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 29,
+    "cat": "right",
+    "pred": "Lykan HyperSport",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "final_called",
+    "reads": 9,
+    "read_right": 3,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "Jack Lord",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "same",
+    "pred": "non ferrous",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "ranout",
+    "pred": "NOT FOUND",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "repetition_broken",
+    "reads": 9,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 33,
+    "cat": "right",
+    "pred": "Akbar the Great",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 34,
+    "cat": "right",
+    "pred": "24 November 1949",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "Nepal",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "right",
+    "pred": "['Rocky']",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "right",
+    "pred": "cell nucleus",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 39,
+    "read_right": 3,
+    "yes": 0,
+    "no": 8
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "Richard Parker",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "Geoffrey Dyson Palmer",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "['2018']",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "CeCe Drake",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "Grisha Alekandrovich Nikolaev",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "repeated_answer",
+    "reads": 3,
+    "read_right": 3,
+    "yes": 0,
+    "no": 2
+   },
+   {
+    "q": 43,
+    "cat": "right",
+    "pred": "serous membrane",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "repeated_answer",
+    "reads": 6,
+    "read_right": 3,
+    "yes": 0,
+    "no": 12
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "December 23, 1942",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "right",
+    "pred": "Phosphorus pentoxide",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "rubidium-85",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "Nelson's Sparrow",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "['Malayalam']",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "David Ben-Gurion",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 5,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 50,
+    "cat": "right",
+    "pred": "Manchuria",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "ranout",
+    "pred": "NOT FOUND",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "repetition_broken",
+    "reads": 2,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "['Michael Jackson', 'Lionel Richie']",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "ranout",
+    "pred": "NOT FOUND",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "repetition_broken",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "same",
+    "pred": "Bangalore",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 55,
+    "cat": "right",
+    "pred": "to condense the steam coming out of the cylinders or turbines",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "['metaphase']",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "max_steps",
+    "reads": 21,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 58,
+    "cat": "same",
+    "pred": "imperial",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": ".java",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "right",
+    "pred": "2002–2003",
+    "gold": [
+     "2003"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "['2% to 16%']",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 1
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "Amanda Leighton",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "['Castleford']",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   }
+  ]
+ },
+ "v6": {
+  "label": "v6 (dropped)",
+  "run": "o128_judge6_nobudget",
+  "score": 67.3,
+  "rows": [
+   {
+    "q": 10,
+    "cat": "threw",
+    "pred": "2012",
+    "gold": [
+     "the following day"
+    ],
+    "end": "max_steps_read_answer",
+    "reads": 10,
+    "read_right": 1,
+    "yes": 0,
+    "no": 49
+   },
+   {
+    "q": 11,
+    "cat": "right",
+    "pred": "['Spain']",
+    "gold": [
+     "Spain",
+     "Taíno",
+     "indigenous Taíno people"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 12,
+    "cat": "right",
+    "pred": "September 13, 2012",
+    "gold": [
+     "September 13, 2012"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 13,
+    "cat": "right",
+    "pred": "Haliaeetus",
+    "gold": [
+     "Haliaeetus"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 14,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "Kobol's Last Gleaming"
+    ],
+    "end": "abstained",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 16
+   },
+   {
+    "q": 15,
+    "cat": "right",
+    "pred": "['Nala']",
+    "gold": [
+     "Nala"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 16,
+    "cat": "right",
+    "pred": "['Christopher Lloyd']",
+    "gold": [
+     "Christopher Lloyd"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 17,
+    "cat": "right",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "gold": [
+     "Charlotte of Mecklenburg-Strelitz"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 18,
+    "cat": "right",
+    "pred": "Glenn Close",
+    "gold": [
+     "Glenn Close"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 19,
+    "cat": "right",
+    "pred": "['the Ramones']",
+    "gold": [
+     "the Ramones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 20,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "at least seven",
+     "at least seven players",
+     "seven"
+    ],
+    "end": "max_steps",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 47
+   },
+   {
+    "q": 21,
+    "cat": "right",
+    "pred": "September 1972",
+    "gold": [
+     "September 1972"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 22,
+    "cat": "right",
+    "pred": "['Hook']",
+    "gold": [
+     "Hook"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 23,
+    "cat": "right",
+    "pred": "2011",
+    "gold": [
+     "2011"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 24,
+    "cat": "wrong",
+    "pred": "['Maine']",
+    "gold": [
+     "the summit of Cadillac Mountain"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 0,
+    "no": 1
+   },
+   {
+    "q": 25,
+    "cat": "wrong",
+    "pred": "['Ministry of Corporate Affairs']",
+    "gold": [
+     "Indian government"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 26,
+    "cat": "right",
+    "pred": "primal rib",
+    "gold": [
+     "the primal rib"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 27,
+    "cat": "right",
+    "pred": "['Heath Ledger']",
+    "gold": [
+     "Ledger"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 28,
+    "cat": "same",
+    "pred": "gravitation",
+    "gold": [
+     "Gravity",
+     "Gravity, or gravitation"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 29,
+    "cat": "ranout",
+    "pred": "",
+    "gold": [
+     "The Lykan Hypersport"
+    ],
+    "end": "max_steps",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 30,
+    "cat": "right",
+    "pred": "['Jack Lord']",
+    "gold": [
+     "Jack Lord",
+     "John Joseph Patrick Ryan"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 31,
+    "cat": "same",
+    "pred": "['non ferrous']",
+    "gold": [
+     "non-ferrous"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 32,
+    "cat": "gaveup",
+    "pred": "",
+    "gold": [
+     "Sauron"
+    ],
+    "end": "abstained",
+    "reads": 8,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 33,
+    "cat": "right",
+    "pred": "Akbar the Great",
+    "gold": [
+     "Akbar the Great",
+     "Babur"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 1,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 34,
+    "cat": "right",
+    "pred": "24 November 1949",
+    "gold": [
+     "24 November 1949"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 1,
+    "yes": 1,
+    "no": 3
+   },
+   {
+    "q": 35,
+    "cat": "right",
+    "pred": "Nepal",
+    "gold": [
+     "Nepal"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 36,
+    "cat": "right",
+    "pred": "['Rocky']",
+    "gold": [
+     "Rocky"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 37,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "cell nucleus",
+     "in the cell nucleus"
+    ],
+    "end": "abstained",
+    "reads": 6,
+    "read_right": 2,
+    "yes": 0,
+    "no": 3
+   },
+   {
+    "q": 38,
+    "cat": "right",
+    "pred": "Richard Parker",
+    "gold": [
+     "Richard Parker"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 39,
+    "cat": "right",
+    "pred": "['Geoffrey Dyson Palmer']",
+    "gold": [
+     "Geoffrey Dyson Palmer",
+     "Geoffrey Dyson Palmer, OBE"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 40,
+    "cat": "same",
+    "pred": "['2018']",
+    "gold": [
+     "9 to 25 February 2018"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 41,
+    "cat": "right",
+    "pred": "['CeCe Drake']",
+    "gold": [
+     "CeCe Drake"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 42,
+    "cat": "right",
+    "pred": "['Grisha']",
+    "gold": [
+     "Grisha"
+    ],
+    "end": "final_called",
+    "reads": 2,
+    "read_right": 2,
+    "yes": 1,
+    "no": 1
+   },
+   {
+    "q": 43,
+    "cat": "threw",
+    "pred": "",
+    "gold": [
+     "Serous Membrane",
+     "the visceral membrane"
+    ],
+    "end": "abstained",
+    "reads": 3,
+    "read_right": 1,
+    "yes": 0,
+    "no": 14
+   },
+   {
+    "q": 44,
+    "cat": "wrong",
+    "pred": "December 23, 1942",
+    "gold": [
+     "June 22, 1942"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 45,
+    "cat": "right",
+    "pred": "Phosphorus pentoxide",
+    "gold": [
+     "Phosphorus pentoxide"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 46,
+    "cat": "right",
+    "pred": "rubidium-85",
+    "gold": [
+     "rubidium-85"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 47,
+    "cat": "right",
+    "pred": "[\"Nelson's Sparrow\"]",
+    "gold": [
+     "\"Nelson's Sparrow\"",
+     "Nelson's Sparrow"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 48,
+    "cat": "right",
+    "pred": "['Malayalam']",
+    "gold": [
+     "Malayalam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 49,
+    "cat": "right",
+    "pred": "David Ben-Gurion",
+    "gold": [
+     "David Ben-Gurion"
+    ],
+    "end": "final_called",
+    "reads": 24,
+    "read_right": 1,
+    "yes": 0,
+    "no": 1
+   },
+   {
+    "q": 50,
+    "cat": "right",
+    "pred": "Manchuria",
+    "gold": [
+     "Manchuria"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 51,
+    "cat": "gaveup",
+    "pred": "",
+    "gold": [
+     "February 27, 2015",
+     "February 27, 2015"
+    ],
+    "end": "abstained",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 52,
+    "cat": "wrong",
+    "pred": "['Michael Jackson', 'Lionel Richie']",
+    "gold": [
+     "produced by Quincy Jones"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 53,
+    "cat": "right",
+    "pred": "Ludacris",
+    "gold": [
+     "Ludacris"
+    ],
+    "end": "final_called",
+    "reads": 4,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 54,
+    "cat": "wrong",
+    "pred": "['Jawaharlal Nehru Centre for Advanced Scientific Research', 1]",
+    "gold": [
+     "Jakkur, Bangalore, India"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 55,
+    "cat": "right",
+    "pred": "['to condense the steam coming out of the cylinders or turbines']",
+    "gold": [
+     "condense the steam"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 56,
+    "cat": "right",
+    "pred": "['metaphase']",
+    "gold": [
+     "metaphase"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 57,
+    "cat": "wrong",
+    "pred": "['food and clothing']",
+    "gold": [
+     "coffee",
+     "honey",
+     "livestock"
+    ],
+    "end": "final_called",
+    "reads": 3,
+    "read_right": 0,
+    "yes": 0,
+    "no": 0
+   },
+   {
+    "q": 58,
+    "cat": "same",
+    "pred": "imperial",
+    "gold": [
+     "imperial rule"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 0,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 59,
+    "cat": "right",
+    "pred": ".java",
+    "gold": [
+     ".java"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 60,
+    "cat": "right",
+    "pred": "2002-2003",
+    "gold": [
+     "2003"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 61,
+    "cat": "right",
+    "pred": "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+    "gold": [
+     "Coire",
+     "Corey",
+     "Corie"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 62,
+    "cat": "right",
+    "pred": "['2% to 16%']",
+    "gold": [
+     "2%"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 63,
+    "cat": "right",
+    "pred": "['Amanda Leighton']",
+    "gold": [
+     "Amanda Leighton"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   },
+   {
+    "q": 64,
+    "cat": "right",
+    "pred": "['Castleford']",
+    "gold": [
+     "Castleford"
+    ],
+    "end": "final_called",
+    "reads": 1,
+    "read_right": 1,
+    "yes": 1,
+    "no": 0
+   }
+  ]
+ },
+ "_questions": {
+  "10": "when does monday night raw come on hulu",
+  "11": "who did puerto rico belong to before the u.s",
+  "12": "when did season 4 of glee come out",
+  "13": "what is the genus of a bald eagle",
+  "14": "when does boomer find out she a cylon",
+  "15": "what is the female lion called in lion king",
+  "16": "who plays the woodsman in over the garden wall",
+  "17": "who introduced the first chrismas tree to the uk",
+  "18": "who played cruella de vil in 101 dalmatians",
+  "19": "who sang the song i wanna be sedated",
+  "20": "how many players on the line of scrimmage in american football",
+  "21": "when did the tv show the waltons first air",
+  "22": "who is emma dating in once upon a time",
+  "23": "when was the last time giants won superbowl",
+  "24": "where does the sun hit the us first",
+  "25": "who is the authority or governing body of mca",
+  "26": "where does prime rib come from on a cow",
+  "27": "who plays joker in batman the dark knight",
+  "28": "what is the common name for gravitational force",
+  "29": "fast and furious 7 red car abu dhabi",
+  "30": "who played the original steve mcgarrett on hawaii five-o",
+  "31": "is aluminium a ferrous or non ferrous metal",
+  "32": "who has a ring of power in lotr",
+  "34": "when did hyderabad became a part of india",
+  "35": "vikram samvat calender is official in which country",
+  "36": "who won the oscar for best picture in 1976",
+  "37": "where is the protien made in the cell",
+  "38": "what is the tigers name in life of pi",
+  "39": "who played lionel in as time goes by",
+  "40": "when does mexico play in the winter olympics",
+  "41": "who is the head a in pretty little liars",
+  "42": "what does g stand for in ncis los angeles",
+  "43": "what is the membrane on the surface of the stomach called",
+  "44": "when did it become law to stand for the national anthem",
+  "45": "what is the name of the compound p4010",
+  "46": "krypton-85 decays by emission of a beta particle. the product of this decay is",
+  "47": "which episode does gideon die in criminal minds",
+  "48": "first jnanpith award was an autor of which language",
+  "49": "who was the first signatory of the israeli declaration of independence",
+  "50": "where did the rulers of the qing dynasty originate",
+  "52": "who made the song we are the world",
+  "53": "who sings the rap in baby by justin bieber",
+  "54": "jawaharlal nehru centre for advanced scientific research jakkur campus",
+  "55": "why does cooling water run through the condenser",
+  "56": "when does a cell have condensed visible chromosomes also known as sister chromatids",
+  "57": "what was hawaii's primary export to the united states",
+  "58": "what type of government did the ming dynasty have",
+  "59": "what is the filename extension used for all java source files",
+  "60": "when was the last time unc did not make the ncaa tournament",
+  "61": "different ways to spell corey for a boy",
+  "62": "what percentage of the population is naturally blonde",
+  "63": "who plays poppy in the beat goes on",
+  "64": "a town in west yorkshire on the river aire home to a rugby league team",
+  "33": "the era of the great mughals began with the accession of",
+  "51": "when did where are you now come out"
+ }
+}
