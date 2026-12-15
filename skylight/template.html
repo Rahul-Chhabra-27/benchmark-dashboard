@@ -218,7 +218,7 @@ th .sw{margin-right:7px}
 </style>
 </head>
 <body>
-<header><div class="head"><div><h1>Skylight RLM on LOFT: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
+<header><div class="head"><div><h1>Skylight RLM on LOFT and RULER: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results">Results explorer</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="timeline">Results by date</button></nav>
   <!-- hidden for now (Dec 11): the scoring note and the five best-result cards; remove `hidden` to show them again -->
@@ -236,7 +236,12 @@ th .sw{margin-right:7px}
 <script>const DATA = /*__DATA__*/null;</script>
 <script>
 (() => {
-const D = DATA, T = D.tasks;
+const D = DATA, T = D.tasks, RT = D.ruler_tasks || [], RSHORT = D.ruler_short || {};
+// Benchmarks (Dec 15): LOFT (32k, 128k, 1M: the five LOFT tasks) and RULER-128K (13 tasks), from each run's setting.len
+const tasksOf = len => len === "ruler128k" ? RT : T;
+const tl = t => RSHORT[t] || t;
+const benchName = l => l === "ruler128k" ? "RULER 128K" : `LOFT ${l.toUpperCase()}`;
+const benchShort = l => l === "ruler128k" ? "RULER-128K" : `LOFT-${l}`;
 // Hidden for now (Dec 11): the read-all entry and its runs, everywhere on the page. Empty this set to show them again.
 const HIDDEN_ENTRIES = new Set(["read-all"]);
 D.entries = D.entries.filter(e => !HIDDEN_ENTRIES.has(e.id));
@@ -555,16 +560,17 @@ function allRows() {
   const out = [], seen = new Set();
   for (const e of D.entries.slice().sort((a, b) => a.end.localeCompare(b.end)))
     for (const b of e.blocks) {
-      if (b.type !== "table" || b.text || !b.columns.includes("nq")) continue;
-      const len0 = /32k/.test(b.columns[0] + b.title) ? "32k" : "128k";
+      const ruler = b.bench === "ruler128k";
+      if (b.type !== "table" || b.text || !(ruler || b.columns.includes("nq"))) continue;
+      const len0 = ruler ? "ruler128k" : /32k/.test(b.columns[0] + b.title) ? "32k" : "128k", nt = tasksOf(len0).length;
       b.rows.forEach((r, i) => {
         // one row per run: a run can show up again under another name in a later entry (the x1 side of a comparison)
-        const tasks = r.slice(1, 6), wd = !!(r[1] && r[1].withdrawn), run = (b.runs || [])[i] || null;
+        const tasks = r.slice(1, 1 + nt), wd = !!(r[1] && r[1].withdrawn), run = (b.runs || [])[i] || null;
         const len = run ? D.runs[run].setting.len : len0;  // a run's own length, from its saved config
         const id = run || `${e.id}|${r[0]}|${len}`;
         if (seen.has(id)) return;
         seen.add(id);
-        out.push({id, run, e, label: r[0], len, tasks, mean: num(r[6]) ?? null, wd});
+        out.push({id, run, e, label: r[0], len, tasks, mean: num(r[1 + nt]) ?? null, wd});
       });
     }
   return out;
@@ -583,27 +589,29 @@ const PICK = ALL.filter(r => r.run && !r.wd), BYID = Object.fromEntries(PICK.map
 const SLOT = ["blue", "orange", "aqua", "yellow"], NEWEST = D.entries.slice().sort((a, b) => (b.end + b.start).localeCompare(a.end + a.start));
 let sel = ["c128_abl_A3_rootorder_arch", "c128_abl_A3_rootorder_arch_n25"];
 const signed = x => { const v = x.toFixed(1); return v.startsWith("-") ? "−" + v.slice(1) : "+" + v; };
-const lab = r => r.label + (r.len === "32k" ? " (LOFT-32k)" : "");
+const lab = r => r.label + (r.len === "32k" ? " (LOFT-32k)" : r.len === "ruler128k" ? " (RULER-128K)" : "");
 const runName = r => `${lab(r)} (${drange(r.e.start, r.e.end)}, ${r.e.short})`;
 const where = r => { const w = D.runs[r.run]; return w.where === "prajna" ? `Prajna, ${w.gpu}` : w.where; };
 function options(cur) {
   return `<option value=""${cur ? "" : " selected"}>Choose a run…</option>` + NEWEST.map(e => {
     const rs = PICK.filter(r => r.e === e);
     return rs.length ? `<optgroup label="${esc(`${drange(e.start, e.end)} · ${e.short}`)}">${rs.map(r =>
-      `<option value="${esc(r.id)}"${r.id === cur ? " selected" : ""}>${esc(r.label)} · LOFT-${r.len} · ${f1(r.mean)}%</option>`).join("")}</optgroup>` : "";
+      `<option value="${esc(r.id)}"${r.id === cur ? " selected" : ""}>${esc(r.label)} · ${benchShort(r.len)} · ${f1(r.mean)}%</option>`).join("")}</optgroup>` : "";
   }).join("");
 }
 function diffRow(o, ref, i) {
+  const TT = tasksOf(ref.len);
   const sw = `<i class="sw" style="background:${color(SLOT[i])}"></i>`;
   const name = `<th scope="row">${sw}${esc(lab(o))}<span class="src">${esc(drange(o.e.start, o.e.end) + " · " + o.e.short)}</span></th>`;
+  if (tasksOf(o.len) !== TT) return `<tr>${name}<td class="num" colspan="${TT.length + 1}">—</td><td><span class="vd na">not paired: another benchmark</span></td></tr>`;
   if (o.len !== ref.len) {
-    return `<tr>${name}${T.map((t, j) => `<td class="num">${signed(num(o.tasks[j]) - num(ref.tasks[j]))}</td>`).join("")}<td class="num"><b>${signed(o.mean - ref.mean)}</b></td><td><span class="vd na">not paired: different questions</span></td></tr>`;
+    return `<tr>${name}${TT.map((t, j) => `<td class="num">${signed(num(o.tasks[j]) - num(ref.tasks[j]))}</td>`).join("")}<td class="num"><b>${signed(o.mean - ref.mean)}</b></td><td><span class="vd na">not paired: different questions</span></td></tr>`;
   }
-  const st = paired(D.runs[o.run].perq, D.runs[ref.run].perq, T);
-  const cells = T.map(t => {
+  const st = paired(D.runs[o.run].perq, D.runs[ref.run].perq, TT);
+  const cells = TT.map(t => {
     const xs = st.d[t], m = xs.reduce((a, x) => a + x, 0) / xs.length;
     const up = xs.filter(x => x > 1e-9).length, dn = xs.filter(x => x < -1e-9).length;
-    return `<td class="num" data-tip="${esc(`${t}: higher on ${up}, lower on ${dn}, the same on ${xs.length - up - dn} of ${xs.length} questions`)}"><b>${signed(m)}</b><span class="qn">${up}↑ ${dn}↓</span></td>`;
+    return `<td class="num" data-tip="${esc(`${tl(t)}: higher on ${up}, lower on ${dn}, the same on ${xs.length - up - dn} of ${xs.length} questions`)}"><b>${signed(m)}</b><span class="qn">${up}↑ ${dn}↓</span></td>`;
   }).join("");
   const vd = st.lo > 0 ? `<span class="vd up">▲ clearly higher</span>` : st.hi < 0 ? `<span class="vd dn">▼ clearly lower</span>` : `<span class="vd eq">≈ within noise</span>`;
   return `<tr>${name}${cells}<td class="num"><b>${signed(st.p)}</b> <span class="ci">[${signed(st.lo)}, ${signed(st.hi)}]</span></td><td>${vd}</td></tr>`;
@@ -611,13 +619,15 @@ function diffRow(o, ref, i) {
 function compareOut() {
   const picked = sel.map((id, i) => [BYID[id], i]).filter(([r]) => r);
   if (picked.length < 2) return `<p class="cap">Choose at least two runs.</p>`;
-  const [[ref]] = picked, rest = picked.slice(1);
-  const dhead = `<thead><tr><th scope="col">compared with the reference</th>${T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">mean [95% interval]</th><th scope="col">verdict</th></tr></thead>`;
+  const [[ref]] = picked, rest = picked.slice(1), TT = tasksOf(ref.len);
+  const mixed = picked.some(([r]) => tasksOf(r.len) !== TT);
+  const dhead = `<thead><tr><th scope="col">compared with the reference</th>${TT.map(t => `<th scope="col" class="num">${tl(t)}</th>`).join("")}<th scope="col" class="num">mean [95% interval]</th><th scope="col">verdict</th></tr></thead>`;
   const diff = `<h4>Difference from the reference: ${esc(runName(ref))}</h4><div class="tw"><table>${dhead}<tbody>${rest.map(([o, i]) => diffRow(o, ref, i)).join("")}</tbody></table></div>
-    <p class="cap">Points, the compared run minus the reference. Mean: of the five tasks, each first averaged over its questions. The 95% interval resamples the questions within each task 4,000 times, keeping the pairs (the same question in both runs), as in the findings. <b>Clearly higher / lower</b>: the interval leaves out 0; with 55 questions per task, a gap under about 5 points is usually within noise. ↑ ↓: questions on which the run scored higher / lower than the reference.</p>`;
+    <p class="cap">Points, the compared run minus the reference. Mean: of the ${TT.length} tasks, each first averaged over its questions. The 95% interval resamples the questions within each task 4,000 times, keeping the pairs (the same question in both runs), as in the findings. <b>Clearly higher / lower</b>: the interval leaves out 0; with 55 questions per task, a gap under about 5 points is usually within noise. ↑ ↓: questions on which the run scored higher / lower than the reference.</p>`;
   const warns = [];
   const lens = new Set(picked.map(([r]) => r.len));
-  if (lens.size > 1) warns.push("LOFT-32k and LOFT-128k ask different questions about different documents, so a 32k run and a 128k run are not paired and get no interval.");
+  if (mixed) warns.push("LOFT and RULER are different benchmarks with different tasks: only runs of the reference's benchmark are compared with it.");
+  else if (lens.size > 1) warns.push("LOFT-32k and LOFT-128k ask different questions about different documents, so a 32k run and a 128k run are not paired and get no interval.");
   const ws = new Set(picked.map(([r]) => D.runs[r.run].where));
   if (ws.size > 1) warns.push("These runs ran on different machines (" + picked.map(([r]) => `${lab(r)}: ${where(r)}`).join("; ") + "), so a difference also includes the machine.");
   for (const [r] of picked) {
@@ -626,9 +636,10 @@ function compareOut() {
   }
   const ents = new Set(picked.map(([r]) => r.e.id));
   if (ents.size > 1) warns.push("The runs come from different campaigns, which can differ in more than the arm (budget, steps, read size): see their setups in the timeline.");
-  const scoresTbl = scoresTable({title: "Scores", columns: ["run", ...T, "mean"], best: true,
+  if (mixed) return diff + `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
+  const scoresTbl = scoresTable({title: "Scores", columns: ["run", ...TT.map(tl), "mean"], best: true,
     rows: picked.map(([r]) => [runName(r), ...r.tasks, r.mean])});
-  const chart = grouped({title: "Scores by task", groups: [...T, "mean"], labels: picked.length <= 3,
+  const chart = grouped({title: "Scores by task", groups: [...TT.map(tl), "mean"], labels: picked.length <= 3,
     series: picked.map(([r, i]) => ({name: runName(r), color: SLOT[i], values: [...r.tasks.map(num), r.mean]}))});
   return diff + (warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "") +
     `<div class="block">${chart}</div><div class="block">${scoresTbl}</div>`;
@@ -680,7 +691,7 @@ const RUNSET = (() => {
   for (const x of all) if (x.s.read === "own" || x.s.read === "free") { const k = key(x), y = newest.get(k); if (!y || when(x) > when(y)) newest.set(k, x); }
   return all.filter(x => !(x.s.read === "own" || x.s.read === "free") || newest.get(key(x)) === x);
 })();
-const LENS = ["32k", "128k", "1m"];
+const LENS = ["32k", "128k", "1m", "ruler128k"];
 const bkey = s => s.budget_mb == null ? "none" : String(s.budget_mb);
 const bTxt = k => k === "none" ? "No budget" : +k >= 1024 ? `${+k / 1024} GB` : `${k} MB`;
 const ORDERS = [
@@ -688,6 +699,7 @@ const ORDERS = [
   ["bm25-graph", "Graph order", "BM25 graph order, built without looking at the question"],
   ["bm25-query", "Query order", "Chunks ranked by BM25 against the question"],
   ["root", "Root picks", "The root picks graph, query or document order"],
+  ["judge", "Root picks + checks its answer", "The root picks the order, checks each answer against the passage around its evidence, and reads another order when it is not confident (Dec 15)"],
   ["every", "Every part", "No order and no root: every part of the document is read, the same parts for every question"]];
 const FACTORS = [
   ["x1", "×1 (no compression)", "Every read at full size"],
@@ -708,6 +720,7 @@ const readShort = s => ({whole: "whole document in one call", library: "the libr
 function otherText(s) {
   const p = [METHOD[s.rlm], readShort(s)];
   if (s.steps) p.push(`${s.steps} steps`);
+  if (s.read_fill) p.push("every read filled to the budget");
   if (s.read_limit) p.push(`reads cut at ${s.read_limit.toLocaleString("en-US")} tokens`);
   if (s.cost_shown != null) p.push(s.cost_shown ? "root sees the cost" : "root does not see the cost");
   return p.join(" · ");
@@ -739,6 +752,7 @@ const READS = ["own", "root"];
 const readItem = v => v === "own" ? [v, "Default (root does not pick)", "Every read is cut at a fixed size: the budget × factor, or 8,192 tokens without a budget"]
   : [v, "Root picks", "The root decides how much each read carries"];
 const EX = {view: "task", len: "128k", metric: "score", f: {}, tasks: new Set(T), color: new Map()};
+const TK = () => tasksOf(EX.len);  // the tasks of the benchmark picked in the explorer
 // Cost per question (data: runs[run].cost, by task; priced one way for every run, see D.cost_rule); none without a budget
 const shortCost = v => v == null ? "—" : v >= 1e9 ? (v / 1e9).toFixed(1) + "G" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "k" : String(Math.round(v));
 const costOf = (x, t) => { const c = D.runs[x.r.run] && D.runs[x.r.run].cost; return c && c[t] != null ? c[t] : null; };
@@ -828,11 +842,11 @@ function renderControls() {
   const lens = LENS.filter(l => RUNSET.some(x => x.s.len === l));
   $("#ex-ctl").innerHTML =
     `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
-      `<option value="${l}"${l === EX.len ? " selected" : ""}>LOFT ${l.toUpperCase()}</option>`).join("")}</select></div>` +
+      `<option value="${l}"${l === EX.len ? " selected" : ""}>${benchName(l)}</option>`).join("")}</select></div>` +
     `<div><span class="olabel">Model</span><div class="ochips">${chips("model", valuesOf("model").map(m => [m, m, m]))}</div></div>` +
     `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : ""}</span><div class="ochips">${chips("budget",
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
-    `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest">` +
+    `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="${EX.len === "ruler128k" ? "RULER's string match: the share of the expected strings in the answer" : "subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest"}">` +
       `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
     `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it (Ordering and Compression: click to add or remove); Ctrl/⌘-click to add another, or All.</p>` +
     row("Method", chips("method", METHODS)) +
@@ -840,11 +854,11 @@ function renderControls() {
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
     row("Read size", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
     row("Cost", chips("cost", COSTS)) +
-    row("Tasks (multi-select)", T.map(t =>
-      `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}">${t}</button>`).join(""));
+    row("Tasks (multi-select)", TK().map(t =>
+      `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}" title="${esc(t)}">${esc(tl(t))}</button>`).join(""));
 }
-const shownTasks = () => T.filter(t => EX.tasks.has(t));
-const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[T.indexOf(t)]), 0) / shownTasks().length;
+const shownTasks = () => TK().filter(t => EX.tasks.has(t));
+const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[TK().indexOf(t)]), 0) / shownTasks().length;
 const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(a));
 // Every run that showed the root the cost is named so (the earlier ones, Dec 1-5, were named before the Cost row
 // existed); the root-picks ones share one name, told apart by date (and steps) when shown together.
@@ -865,13 +879,13 @@ const seriesName = x => {
   const bits = nameBits(x);
   return `${baseName(x)} (${(keys.length ? keys : ["date"]).map(k => bits[k]).join(", ")})`;
 };
-const meanName = () => shownTasks().length === T.length ? "mean" : `mean of ${shownTasks().length}`;
+const meanName = () => shownTasks().length === TK().length ? "mean" : `mean of ${shownTasks().length}`;
 // One bar per run in each task and in the mean, as in the main dashboard's chart
 function svgTask(ss) {
   const cost = EX.metric === "cost", fmt = v => cost ? shortCost(v) : `${v.toFixed(1)}%`;
   const groups = [...shownTasks(), "mean"], val = cost ? (x, g) => g === "mean" ? costMean(x) : costOf(x, g)
-    : (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[T.indexOf(g)]);
-  const W = Math.max(860, groups.length * 140 + 90), H = 400, L = 62, R = 16, Tp = 22, B = 44, ph = H - Tp - B;
+    : (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[TK().indexOf(g)]);
+  const W = Math.max(860, groups.length * (groups.length > 8 ? 76 : 140) + 90), H = 400, L = 62, R = 16, Tp = 22, B = 44, ph = H - Tp - B;
   const top = Math.max(0, ...ss.flatMap(x => groups.map(g => val(x, g) || 0)));
   const step = cost ? (top > 0 ? (m => [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k * 5 >= top))(10 ** Math.floor(Math.log10(top / 5))) : 1) : 10;
   const yMax = cost ? step * 5 : Math.min(100, Math.max(10, Math.ceil(top / 10) * 10));
@@ -887,23 +901,23 @@ function svgTask(ss) {
       const v = val(x, g);
       if (v == null) return;
       const h = v / yMax * ph;
-      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : g} · ${seriesName(x)} · ${fmt(v)}${cost ? " per question" : ""}`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
+      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : tl(g)} · ${seriesName(x)} · ${fmt(v)}${cost ? " per question" : ""}`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
     });
-    s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : g}</text>`;
+    s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : esc(tl(g))}</text>`;
   });
   if (cost && !ss.some(x => groups.some(g => val(x, g) != null)))
-    s = `<text class="oa" x="${W / 2}" y="${H / 2}" text-anchor="middle">No cost for these runs: without a memory budget nothing is charged.</text>`;
-  const aria = groups.map(g => `${g === "mean" ? meanName() : g}: ` + ss.map(x => `${seriesName(x)} ${val(x, g) == null ? "no cost (no budget)" : fmt(val(x, g))}`).join(", ")).join("; ");
+    s = `<text class="oa" x="${W / 2}" y="${H / 2}" text-anchor="middle">${EX.len === "ruler128k" ? "No cost was computed for the RULER runs." : "No cost for these runs: without a memory budget nothing is charged."}</text>`;
+  const aria = groups.map(g => `${g === "mean" ? meanName() : tl(g)}: ` + ss.map(x => `${seriesName(x)} ${val(x, g) == null ? "no cost (no budget)" : fmt(val(x, g))}`).join(", ")).join("; ");
   return {W, H, s, aria};
 }
 function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
-    T.map(t => `<th scope="col" class="num">${t}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col" class="num" title="${esc(D.cost_rule || "")}">Cost</th><th scope="col">Finished</th></tr></thead>`;
+    TK().map(t => `<th scope="col" class="num" title="${esc(t)}">${esc(tl(t))}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col" class="num" title="${esc(D.cost_rule || "")}">Cost</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(plainName(lab(x.r)))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(plainName(x.r.label))}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
     x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="num">${shortCost(costMean(x))}</td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
-  return head + `<tbody>${body || `<tr><td colspan="${T.length + 9}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
+  return head + `<tbody>${body || `<tr><td colspan="${TK().length + 9}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
   renderControls();
@@ -951,7 +965,7 @@ function blocked(m, t) {
   $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%${costMean(x) == null ? "" : ` · cost ${shortCost(costMean(x))} per question`}</span>`).join("") +
     none.map(([m, t]) => blocked(m, t)).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
-  $("#ex-title").textContent = `LOFT ${EX.len.toUpperCase()} — ${sweep ? "budget sweep, every budget" : "selected filters"} (${EX.metric === "cost" ? "cost per question" : "score"})`;
+  $("#ex-title").textContent = `${benchName(EX.len)} — ${sweep ? "budget sweep, every budget" : "selected filters"} (${EX.metric === "cost" ? "cost per question" : "score"})`;
   const svg = $("#ex-chart");
   if (ss.length) {
     const c = svgTask(ss);
@@ -1000,7 +1014,7 @@ $("#settings").addEventListener("click", e => {
   }
 });
 $("#settings").addEventListener("change", e => {
-  if (e.target.id === "ex-len") { EX.len = e.target.value; resetFilters(); renderExplorer(); }
+  if (e.target.id === "ex-len") { EX.len = e.target.value; EX.tasks = new Set(TK()); resetFilters(); renderExplorer(); }
   else if (e.target.id === "ex-metric") { EX.metric = e.target.value; renderExplorer(); }
   else if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked);
 });
@@ -1008,12 +1022,12 @@ resetFilters();
 const setHash = (location.hash.match(/^#setting=(.*)$/) || [])[1];
 if (setHash != null) {
   const [l, view, ...rest] = setHash.split("/").map(decodeURIComponent);
-  if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; resetFilters(); }
+  if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; EX.tasks = new Set(TK()); resetFilters(); }
   if (view === "sweep" || view === "task") EX.view = view;
   LINKED.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
   if (rest[5]) EX.f.method = new Set(rest[5].split(","));
   if (rest[6]) EX.f.cost = new Set(rest[6].split(","));  // links made before Dec 14 have no cost: Not shown
-  if (rest[3]) { const ts = rest[3].split(",").filter(t => T.includes(t)); if (ts.length) EX.tasks = new Set(ts); }
+  if (rest[3]) { const ts = rest[3].split(",").filter(t => TK().includes(t)); if (ts.length) EX.tasks = new Set(ts); }
   if (rest[4]) EX.f.read = new Set(rest[4].split(",").map(v => v === "own" ? v : "root"));  // older links named each read setting
 }
 

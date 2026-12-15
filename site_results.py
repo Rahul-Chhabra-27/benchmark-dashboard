@@ -32,8 +32,9 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 METHOD = {"skylight": "Skylight RLM", "archive": "archive RLM", "official": "official RLM", "vanilla": "vanilla",
           "readall": "read-all", "readall2": "read-all 2"}
 ORDER = {"document": "document order", "bm25-graph": "graph order", "bm25-query": "query order",
-         "root": "root picks the order", "every": None}
+         "root": "root picks the order", "judge": "root picks the order and checks its answer", "every": None}
 FACTOR = {"x1": "x1", "root": "root picks x1/x2/x4/x8", "smallest": "compressed only when needed",
+          "cheapest": "cost model picks x1/x2/x4/x8",
           "x2": "every read at x2", "x4": "every read at x4", "x8": "every read at x8"}
 
 
@@ -56,6 +57,8 @@ def setting_from_config(c: dict) -> dict:
         s["order"] = "every"
     elif choice == "root" and len(ordering) > 1:
         s["order"] = "root"
+    elif choice == "judge" and len(ordering) > 1:
+        s["order"] = "judge"  # the root picks the order, judges each answer and reads another order when not sure (Dec 15)
     else:
         s["order"] = ordering[0] if ordering else "document"
     factors, rule = comp.get("factors") or [1], loop.get("factor_rule")
@@ -81,6 +84,8 @@ def setting_from_config(c: dict) -> dict:
         s["read"] = "free"  # the root may make a read any size: offloaded past the budget, or a raised cap (A5)
     else:
         s["read"] = "own"  # every read cut at a fixed size: the budget, or 8,192 tokens without one
+        if rule == "escalate" and not no_budget:
+            s["read_fill"] = True  # and every read filled up to that size with the next chunks of its order
     s["steps"] = None if rlm in ("vanilla", "readall", "readall2") else loop.get("max_steps")
     if no_budget and rlm not in ("vanilla", "official"):
         s["read_limit"] = loop.get("read_tokens")
