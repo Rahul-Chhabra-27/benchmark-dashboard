@@ -67,7 +67,7 @@ WHY = {  # question -> (group, why), read by hand from the reads and the code ce
                     "\"bureaucratic government\" from text it printed."),
     60: ("printed", "Found 2 matching chunks, then printed chunk text for 50 steps and never read one."),
 }
-LATER = [("ladder", "Ladder"), ("v3", "v3"), ("v4", "v4/v5")]  # v1 and v6 are hidden on the page for now
+LATER = [("ladder", "Ladder"), ("v3", "v3"), ("v4", "v4/v5"), ("v91", "v9.1")]  # v1 and v6 are hidden on the page for now
 ORDER = {"bm25-query": "query", "bm25-graph": "graph", "document": "document", None: "fallback"}
 
 

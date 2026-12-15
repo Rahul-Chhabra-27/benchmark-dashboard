@@ -26,6 +26,7 @@ CATS = [  # key, label, colour (the page's palette)
     ["same", "Close, but scored wrong (too short or worded differently)", "aqua"],
     ["threw", "Read the right answer, then did not give it", "orange"],
     ["wrong", "Wrong answer (no read had the right one)", "violet"],
+    ["noevid", "No answer: no evidence was judged yes (v9)", "#d6409f"],
     ["gaveup", "No answer: gave up", "yellow"],
     ["ranout", "No answer: ran out of steps, reads or time", "ref"],
 ]
@@ -36,6 +37,8 @@ WHAT = {  # what each version changed, in a few words
     "v3": "two checks; new reads after a no",
     "v4": "sees the passage; names the ask",
     "v6": "a 'part' marker (dropped)",
+    "v9": "every answer needs its own evidence",
+    "v91": "v9, whole-document read quotes evidence",
 }
 STORY = [  # version, what went wrong before, what we changed, what happened (md: **bold**, `code`)
     ["Root picks", "Starting point.",
@@ -81,14 +84,40 @@ STORY = [  # version, what went wrong before, what we changed, what happened (md
      "v7 plus `order_by_query(\"words\")`: rank the chunks for any words, such as the name the last link found; a "
      "chain example in the prompt.",
      "Musique **40.0** (v5 34.5), within noise (a rerun flips about 11 of 55). Rerun and NQ in progress."],
+    ["v9", "Agreement counted as evidence: two orders giving the same answer ended the question, and the code's own "
+     "stops (3 reads agree, out of steps) gave answers nobody judged.",
+     "Every answer needs `CONFIDENT: yes` on its own evidence; agreement is not evidence. The code's stops judge the "
+     "answer's evidence too; with no yes, read the whole document once (as vanilla) and judge that; still no, no answer "
+     "(its best guess is logged).",
+     "NQ **69.1** (both repeats). Fixed Sauron and Ludacris, but 7 ended with no answer, most with the right best guess "
+     "(with the guess 81.8). Bug: the whole-document read answered in list form with no evidence sentence, so the "
+     "check saw nothing. Musique: 9 right of 21 hard questions where v4 had 4."],
+    ["v9.1", "v9's whole-document read gave no evidence sentence, so right answers failed the check.",
+     "That read asks the plain question for `EVIDENCE` then `ANSWER`; an answer with no quoted sentence is judged on "
+     "the passage where it appears in the document.",
+     "NQ **74.5** (v4 76.4); with the best guess 80.0. Fixed 4 (the following day, Sauron, February 27, 2015, "
+     "Ludacris). Lost 5: the judge said no to right answers (Kobol's Last Gleaming, cell nucleus), yes to a year for a "
+     "person (1556 for Akbar), and gave up on seven and serous membrane."],
 ]
 ENDS = {
     "final_called": "gave its answer", "abstained": "gave up", "max_steps": "ran out of steps",
     "max_steps_read_answer": "ran out of steps (last read's answer)", "repetition_broken": "loop cut",
     "repeated_answer": "3 reads in a row gave this answer", "agreed_answer_fallback": "2 reads agreed (code)",
     "error_loop_broken": "errors in a row", "sub_call_limit": "ran out of reads", "run_timeout": "1 h limit",
-    "order_repeat_broken": "same order too often",
+    "order_repeat_broken": "same order too often", "final_without_yes": "FINAL without a yes, 3 times",
+    "final_in_prose": "gave its answer",
 }
+HOW = {"evidence_yes": "its evidence judged yes", "whole_read_yes": "whole document read, judged yes",
+       "no_evidence": "no evidence judged yes, so no answer"}
+
+
+def ended(end):
+    """How a question ended; judge v9 adds what its evidence check did (`repeated_answer>no_evidence`)."""
+    if ">" in end:
+        first, then = end.split(">", 1)
+        return f"{ENDS.get(first, first)}; {HOW.get(then, then)}"
+    return ENDS.get(end, end)
+
 HIDE = {"v1", "v6"}  # hidden on the page for now (Dec 15); their data stays in the input file
 versions = []
 for key, v in S.items():
@@ -101,7 +130,8 @@ for key, v in S.items():
     versions.append({
         "id": key, "label": v["label"], "run": v["run"], "what": WHAT[key], "score": v["score"],
         # q, group, answer given, gold, how it ended, reads, reads with the right answer, judge yes, judge no
-        "rows": [[r["q"], r["cat"], r["pred"], r["gold"][0] if r["gold"] else "", ENDS.get(r["end"], r["end"]),
+        "rows": [[r["q"], r["cat"], r["pred"] or (f"none (best guess: {r['guess']})" if r.get("guess") else ""),
+                  r["gold"][0] if r["gold"] else "", ended(r["end"]),
                   r["reads"], r["read_right"], r["yes"], r["no"]] for r in v["rows"]],
     })
     assert len(versions[-1]["rows"]) == 55, key

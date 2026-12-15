@@ -51114,6 +51114,11 @@
     "violet"
    ],
    [
+    "noevid",
+    "No answer: no evidence was judged yes (v9)",
+    "#d6409f"
+   ],
+   [
     "gaveup",
     "No answer: gave up",
     "yellow"
@@ -51166,6 +51171,18 @@
     "The judge rarely searched the text for the next name in a chain.",
     "v7 plus `order_by_query(\"words\")`: rank the chunks for any words, such as the name the last link found; a chain example in the prompt.",
     "Musique **40.0** (v5 34.5), within noise (a rerun flips about 11 of 55). Rerun and NQ in progress."
+   ],
+   [
+    "v9",
+    "Agreement counted as evidence: two orders giving the same answer ended the question, and the code's own stops (3 reads agree, out of steps) gave answers nobody judged.",
+    "Every answer needs `CONFIDENT: yes` on its own evidence; agreement is not evidence. The code's stops judge the answer's evidence too; with no yes, read the whole document once (as vanilla) and judge that; still no, no answer (its best guess is logged).",
+    "NQ **69.1** (both repeats). Fixed Sauron and Ludacris, but 7 ended with no answer, most with the right best guess (with the guess 81.8). Bug: the whole-document read answered in list form with no evidence sentence, so the check saw nothing. Musique: 9 right of 21 hard questions where v4 had 4."
+   ],
+   [
+    "v9.1",
+    "v9's whole-document read gave no evidence sentence, so right answers failed the check.",
+    "That read asks the plain question for `EVIDENCE` then `ANSWER`; an answer with no quoted sentence is judged on the passage where it appears in the document.",
+    "NQ **74.5** (v4 76.4); with the best guess 80.0. Fixed 4 (the following day, Sauron, February 27, 2015, Ludacris). Lost 5: the judge said no to right answers (Kobol's Last Gleaming, cell nucleus), yes to a year for a person (1556 for Akbar), and gave up on seven and serous membrane."
    ]
   ],
   "versions": [
@@ -53624,6 +53641,1234 @@
       0
      ]
     ]
+   },
+   {
+    "id": "v9",
+    "label": "v9 evidence",
+    "run": "o128_judge9_nobudget",
+    "what": "every answer needs its own evidence",
+    "score": 69.1,
+    "rows": [
+     [
+      10,
+      "threw",
+      "none (best guess: ['the following day'])",
+      "the following day",
+      "gave up",
+      5,
+      3,
+      0,
+      7
+     ],
+     [
+      11,
+      "right",
+      "Spain",
+      "Spain",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      12,
+      "right",
+      "September 13, 2012",
+      "September 13, 2012",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      13,
+      "right",
+      "Haliaeetus",
+      "Haliaeetus",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      14,
+      "noevid",
+      "none (best guess: In the episode \"Kobol's Last Gleaming)",
+      "Kobol's Last Gleaming",
+      "2 reads agreed (code); no evidence judged yes, so no answer",
+      7,
+      2,
+      0,
+      0
+     ],
+     [
+      15,
+      "right",
+      "Nala",
+      "Nala",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      16,
+      "right",
+      "Christopher Lloyd",
+      "Christopher Lloyd",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      17,
+      "right",
+      "Charlotte of Mecklenburg-Strelitz",
+      "Charlotte of Mecklenburg-Strelitz",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      18,
+      "right",
+      "Glenn Close",
+      "Glenn Close",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      19,
+      "right",
+      "the Ramones",
+      "the Ramones",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      20,
+      "noevid",
+      "none (best guess: ['seven'])",
+      "at least seven",
+      "gave up; no evidence judged yes, so no answer",
+      7,
+      4,
+      1,
+      12
+     ],
+     [
+      21,
+      "right",
+      "September 1972",
+      "September 1972",
+      "gave its answer",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      22,
+      "right",
+      "['Hook']",
+      "Hook",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      23,
+      "right",
+      "2011",
+      "2011",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      24,
+      "wrong",
+      "['Mars Hill', 'West Quoddy Head']",
+      "the summit of Cadillac Mountain",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      25,
+      "right",
+      "Indian government ministry",
+      "Indian government",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      26,
+      "right",
+      "primal rib",
+      "the primal rib",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      27,
+      "right",
+      "Heath Ledger",
+      "Ledger",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      28,
+      "same",
+      "gravitation",
+      "Gravity",
+      "gave its answer",
+      5,
+      0,
+      1,
+      0
+     ],
+     [
+      29,
+      "noevid",
+      "none (best guess: ['Lykan HyperSport'])",
+      "The Lykan Hypersport",
+      "loop cut; no evidence judged yes, so no answer",
+      8,
+      2,
+      0,
+      0
+     ],
+     [
+      30,
+      "right",
+      "Jack Lord",
+      "Jack Lord",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      31,
+      "same",
+      "non ferrous",
+      "non-ferrous",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      32,
+      "noevid",
+      "none (best guess: ['Sauron'])",
+      "Sauron",
+      "loop cut; no evidence judged yes, so no answer",
+      6,
+      1,
+      0,
+      0
+     ],
+     [
+      33,
+      "noevid",
+      "none (best guess: ['1556'])",
+      "Akbar the Great",
+      "gave up; no evidence judged yes, so no answer",
+      6,
+      0,
+      0,
+      0
+     ],
+     [
+      34,
+      "right",
+      "24 November 1949",
+      "24 November 1949",
+      "gave its answer",
+      3,
+      1,
+      1,
+      3
+     ],
+     [
+      35,
+      "right",
+      "Nepal",
+      "Nepal",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      36,
+      "right",
+      "Rocky",
+      "Rocky",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      37,
+      "noevid",
+      "none (best guess: cell nucleus)",
+      "cell nucleus",
+      "3 reads in a row gave this answer; no evidence judged yes, so no answer",
+      8,
+      5,
+      0,
+      9
+     ],
+     [
+      38,
+      "right",
+      "Richard Parker",
+      "Richard Parker",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      39,
+      "right",
+      "['Geoffrey Dyson Palmer']",
+      "Geoffrey Dyson Palmer",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      40,
+      "same",
+      "['2018']",
+      "9 to 25 February 2018",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      41,
+      "right",
+      "CeCe Drake",
+      "CeCe Drake",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      42,
+      "right",
+      "Grisha Alekandrovich Nikolaev",
+      "Grisha",
+      "3 reads in a row gave this answer; its evidence judged yes",
+      3,
+      3,
+      0,
+      2
+     ],
+     [
+      43,
+      "right",
+      "serous membrane",
+      "Serous Membrane",
+      "ran out of steps (last read's answer); its evidence judged yes",
+      7,
+      3,
+      0,
+      49
+     ],
+     [
+      44,
+      "wrong",
+      "December 23, 1942",
+      "June 22, 1942",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      45,
+      "right",
+      "Phosphorus pentoxide",
+      "Phosphorus pentoxide",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      46,
+      "right",
+      "rubidium-85",
+      "rubidium-85",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      47,
+      "right",
+      "Nelson's Sparrow",
+      "\"Nelson's Sparrow\"",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      48,
+      "right",
+      "Malayalam",
+      "Malayalam",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      49,
+      "right",
+      "David Ben-Gurion",
+      "David Ben-Gurion",
+      "gave its answer",
+      3,
+      3,
+      1,
+      4
+     ],
+     [
+      50,
+      "right",
+      "Manchuria",
+      "Manchuria",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      51,
+      "noevid",
+      "none (best guess: ['February 27, 2015'])",
+      "February 27, 2015",
+      "loop cut; no evidence judged yes, so no answer",
+      4,
+      1,
+      0,
+      0
+     ],
+     [
+      52,
+      "wrong",
+      "['Michael Jackson and Lionel Richie']",
+      "produced by Quincy Jones",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      53,
+      "right",
+      "Ludacris",
+      "Ludacris",
+      "gave its answer",
+      3,
+      1,
+      1,
+      1
+     ],
+     [
+      54,
+      "same",
+      "Bangalore",
+      "Jakkur, Bangalore, India",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      55,
+      "right",
+      "to condense the steam coming out of the cylinders or turbines",
+      "condense the steam",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      56,
+      "right",
+      "metaphase",
+      "metaphase",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      57,
+      "wrong",
+      "food and clothing",
+      "coffee",
+      "gave its answer",
+      16,
+      0,
+      1,
+      0
+     ],
+     [
+      58,
+      "same",
+      "imperial",
+      "imperial rule",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      59,
+      "right",
+      ".java",
+      ".java",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      60,
+      "right",
+      "2002-2003",
+      "2003",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      61,
+      "right",
+      "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+      "Coire",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      62,
+      "right",
+      "2% to 16%",
+      "2%",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      63,
+      "right",
+      "Amanda Leighton",
+      "Amanda Leighton",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      64,
+      "right",
+      "['Castleford']",
+      "Castleford",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ]
+    ]
+   },
+   {
+    "id": "v91",
+    "label": "v9.1 evidence",
+    "run": "o128_judge91_nobudget",
+    "what": "v9, whole-document read quotes evidence",
+    "score": 74.5,
+    "rows": [
+     [
+      10,
+      "right",
+      "the following day",
+      "the following day",
+      "gave up; whole document read, judged yes",
+      5,
+      3,
+      0,
+      6
+     ],
+     [
+      11,
+      "right",
+      "Spain",
+      "Spain",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      12,
+      "right",
+      "September 13, 2012",
+      "September 13, 2012",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      13,
+      "right",
+      "Haliaeetus",
+      "Haliaeetus",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      14,
+      "noevid",
+      "none (best guess: In the episode \"Kobol's Last Gleaming)",
+      "Kobol's Last Gleaming",
+      "3 reads in a row gave this answer; no evidence judged yes, so no answer",
+      4,
+      3,
+      0,
+      0
+     ],
+     [
+      15,
+      "right",
+      "Nala",
+      "Nala",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      16,
+      "right",
+      "Christopher Lloyd",
+      "Christopher Lloyd",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      17,
+      "right",
+      "Charlotte of Mecklenburg-Strelitz",
+      "Charlotte of Mecklenburg-Strelitz",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      18,
+      "right",
+      "Glenn Close",
+      "Glenn Close",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      19,
+      "right",
+      "the Ramones",
+      "the Ramones",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      20,
+      "threw",
+      "none (best guess: 7)",
+      "at least seven",
+      "gave up",
+      31,
+      3,
+      1,
+      35
+     ],
+     [
+      21,
+      "right",
+      "September 1972",
+      "September 1972",
+      "gave its answer",
+      1,
+      0,
+      1,
+      1
+     ],
+     [
+      22,
+      "right",
+      "['Hook']",
+      "Hook",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      23,
+      "right",
+      "2011",
+      "2011",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      24,
+      "wrong",
+      "['Mars Hill', 'West Quoddy Head']",
+      "the summit of Cadillac Mountain",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      25,
+      "right",
+      "Indian government ministry",
+      "Indian government",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      26,
+      "right",
+      "primal rib",
+      "the primal rib",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      27,
+      "right",
+      "Heath Ledger",
+      "Ledger",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      28,
+      "same",
+      "gravitation",
+      "Gravity",
+      "gave its answer",
+      5,
+      0,
+      1,
+      0
+     ],
+     [
+      29,
+      "right",
+      "Lykan HyperSport",
+      "The Lykan Hypersport",
+      "3 reads in a row gave this answer; its evidence judged yes",
+      9,
+      3,
+      0,
+      0
+     ],
+     [
+      30,
+      "right",
+      "Jack Lord",
+      "Jack Lord",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      31,
+      "same",
+      "non ferrous",
+      "non-ferrous",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      32,
+      "right",
+      "Sauron",
+      "Sauron",
+      "gave its answer",
+      5,
+      1,
+      1,
+      0
+     ],
+     [
+      33,
+      "wrong",
+      "1556",
+      "Akbar the Great",
+      "gave up; whole document read, judged yes",
+      6,
+      0,
+      0,
+      0
+     ],
+     [
+      34,
+      "right",
+      "24 November 1949",
+      "24 November 1949",
+      "gave its answer",
+      4,
+      1,
+      1,
+      3
+     ],
+     [
+      35,
+      "right",
+      "Nepal",
+      "Nepal",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      36,
+      "right",
+      "['Rocky']",
+      "Rocky",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      37,
+      "noevid",
+      "none (best guess: cell nucleus)",
+      "cell nucleus",
+      "2 reads agreed (code); no evidence judged yes, so no answer",
+      9,
+      4,
+      0,
+      21
+     ],
+     [
+      38,
+      "right",
+      "Richard Parker",
+      "Richard Parker",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      39,
+      "right",
+      "['Geoffrey Dyson Palmer']",
+      "Geoffrey Dyson Palmer",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      40,
+      "same",
+      "['2018']",
+      "9 to 25 February 2018",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      41,
+      "right",
+      "CeCe Drake",
+      "CeCe Drake",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      42,
+      "right",
+      "Grisha Alekandrovich Nikolaev",
+      "Grisha",
+      "3 reads in a row gave this answer; its evidence judged yes",
+      3,
+      3,
+      0,
+      3
+     ],
+     [
+      43,
+      "noevid",
+      "none (best guess: visceral membrane)",
+      "Serous Membrane",
+      "gave up; no evidence judged yes, so no answer",
+      7,
+      3,
+      0,
+      24
+     ],
+     [
+      44,
+      "wrong",
+      "December 23, 1942",
+      "June 22, 1942",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      45,
+      "right",
+      "Phosphorus pentoxide",
+      "Phosphorus pentoxide",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      46,
+      "right",
+      "rubidium-85",
+      "rubidium-85",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      47,
+      "right",
+      "Nelson's Sparrow",
+      "\"Nelson's Sparrow\"",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      48,
+      "right",
+      "Malayalam",
+      "Malayalam",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      49,
+      "right",
+      "David Ben-Gurion",
+      "David Ben-Gurion",
+      "gave its answer",
+      6,
+      6,
+      1,
+      5
+     ],
+     [
+      50,
+      "right",
+      "Manchuria",
+      "Manchuria",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      51,
+      "right",
+      "February 27, 2015",
+      "February 27, 2015",
+      "loop cut; whole document read, judged yes",
+      5,
+      1,
+      0,
+      0
+     ],
+     [
+      52,
+      "wrong",
+      "['Michael Jackson', 'Lionel Richie']",
+      "produced by Quincy Jones",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      53,
+      "right",
+      "Ludacris",
+      "Ludacris",
+      "gave its answer",
+      3,
+      1,
+      1,
+      1
+     ],
+     [
+      54,
+      "same",
+      "Bangalore",
+      "Jakkur, Bangalore, India",
+      "gave its answer",
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      55,
+      "right",
+      "to condense the steam coming out of the cylinders or turbines",
+      "condense the steam",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      56,
+      "right",
+      "metaphase",
+      "metaphase",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      57,
+      "wrong",
+      "food and clothing",
+      "coffee",
+      "gave its answer",
+      16,
+      0,
+      1,
+      0
+     ],
+     [
+      58,
+      "noevid",
+      "none (best guess: Confucian styles and institutions of bureaucratic government)",
+      "imperial rule",
+      "ran out of steps (last read's answer); no evidence judged yes, so no answer",
+      5,
+      1,
+      0,
+      49
+     ],
+     [
+      59,
+      "right",
+      ".java",
+      ".java",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      60,
+      "right",
+      "2002-2003",
+      "2003",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      61,
+      "right",
+      "['Corey', 'Coire', 'Corie', 'Corrie', 'Curry', 'Correy', 'Kory', 'Khouri', 'Kori']",
+      "Coire",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      62,
+      "right",
+      "2% to 16%",
+      "2%",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      63,
+      "right",
+      "Amanda Leighton",
+      "Amanda Leighton",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      64,
+      "right",
+      "['Castleford']",
+      "Castleford",
+      "gave its answer",
+      1,
+      1,
+      1,
+      0
+     ]
+    ]
    }
   ],
   "questions": {
@@ -53755,7 +55000,8 @@
      ]
     ],
     "later": [
-     "v3"
+     "v3",
+     "v9.1"
     ]
    },
    {
@@ -53790,7 +55036,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -53819,7 +55066,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -53848,7 +55096,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -53922,7 +55171,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -53951,7 +55201,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -53980,7 +55231,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54009,7 +55261,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54038,7 +55291,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54101,7 +55355,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54123,7 +55378,8 @@
     ],
     "later": [
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54164,7 +55420,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54217,7 +55474,8 @@
     ],
     "later": [
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54240,7 +55498,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54275,7 +55534,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54341,7 +55601,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54370,7 +55631,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54419,7 +55681,8 @@
     ],
     "later": [
      "Ladder",
-     "v3"
+     "v3",
+     "v9.1"
     ]
    },
    {
@@ -54457,7 +55720,8 @@
     "reads": [],
     "later": [
      "Ladder",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54473,7 +55737,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54507,7 +55772,8 @@
     ],
     "later": [
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54558,7 +55824,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54587,7 +55854,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54659,7 +55927,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54682,7 +55951,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54775,7 +56045,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54804,7 +56075,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54827,7 +56099,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54856,7 +56129,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54885,7 +56159,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54907,7 +56182,8 @@
     ],
     "later": [
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -54920,7 +56196,9 @@
     "steps": 50,
     "why": "Filtered all three orders for \"where are you now\", found nothing, then printed slices of the text until out of steps. No read.",
     "reads": [],
-    "later": []
+    "later": [
+     "v9.1"
+    ]
    },
    {
     "q": 52,
@@ -54989,7 +56267,8 @@
      ]
     ],
     "later": [
-     "v3"
+     "v3",
+     "v9.1"
     ]
    },
    {
@@ -55023,7 +56302,8 @@
     ],
     "later": [
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55046,7 +56326,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55133,7 +56414,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55149,7 +56431,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55172,7 +56455,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55429,7 +56713,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55452,7 +56737,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    },
    {
@@ -55481,7 +56767,8 @@
     "later": [
      "Ladder",
      "v3",
-     "v4/v5"
+     "v4/v5",
+     "v9.1"
     ]
    }
   ],
