@@ -154,6 +154,23 @@ svg text{font-family:inherit}
 .nqstory tbody th{min-width:0;white-space:nowrap}.nqstory td{min-width:200px;font-size:12.5px;line-height:1.45}
 .nqlist td:nth-child(2){min-width:220px}.nqlist td:nth-child(5){min-width:110px}
 .nqdots{white-space:nowrap}.nqdots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:3px;vertical-align:-1px}
+/* NQ answers tab, last block: root picks, all 55 questions with their reads, coloured by why the answer went wrong */
+.nqrchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.nqrchips button{all:unset;cursor:pointer;font-size:12.5px;padding:4px 10px;border:1px solid var(--grid);border-radius:999px;background:#fff}
+.nqrchips button:hover{background:var(--soft)}.nqrchips button.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.nqrchips button:focus-visible{outline:2px solid var(--navy);outline-offset:1px}.nqrchips b{margin-left:4px}
+.nqr{border:1px solid var(--grid);border-left:6px solid var(--c);border-radius:6px;margin:6px 0;background:#fff}
+.nqr summary{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:8px 10px;cursor:pointer;list-style:none}
+.nqr summary::-webkit-details-marker{display:none}.nqr summary:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}
+.nqr .q{font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.nqr .t{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}
+.nqr .a{font-size:12.5px;color:var(--muted)}.nqr .a b{color:var(--ink);font-weight:600}
+.nqr .w{font-size:12.5px;line-height:1.45}
+.nqr .l{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.nqr ol{margin:0;padding:2px 14px 10px 64px;font-size:12.5px;line-height:1.45}
+.nqr li{display:grid;grid-template-columns:70px 1fr 210px;gap:12px;padding:5px 0;border-top:1px solid var(--grid)}
+.nqr .o{color:var(--muted)}.nqr .ra.ok{font-weight:650}.nqr ol .cap{margin:0}
+@media (max-width:700px){.nqr li{grid-template-columns:1fr;gap:2px}.nqr ol{padding-left:14px}.nqr summary{grid-template-columns:36px 1fr}.nqr .l{grid-column:2}}
 @media (max-width:700px){.anbars{grid-template-columns:1fr}.tabs{margin:-4px -12px 4px;padding:10px 12px}}
 .hl{font-size:13px;text-align:right;line-height:1.25}
 .ht{height:18px;position:relative;background:linear-gradient(to right,var(--grid) 1px,transparent 1px) 0 0/calc(100% / var(--n)) 100%}
@@ -1181,7 +1198,7 @@ function renderNQ() {
       `<tr><th><b>${esc(v)}</b></th><td>${md(a)}</td><td>${md(b)}</td><td>${md(c)}</td></tr>`).join("")}</tbody></table></div></div>` : "") +
     legend(NQ.cats.map(([, lab, col]) => [col, lab])) +
     `<div class="nqpies">${NQ.versions.map(v => `<figure><figcaption><b>${esc(v.label)}</b><span>${esc(v.what)}</span></figcaption>${nqPie(v)}</figure>`).join("")}</div>` +
-    `<div class="block"><h4>The same numbers (questions out of 55)</h4>${table}</div>` + nqList();
+    `<div class="block"><h4>The same numbers (questions out of 55)</h4>${table}</div>` + nqList() + nqRoot();
 }
 $("#nqout").addEventListener("click", e => {
   const t = e.target.closest("[data-nv]");
@@ -1195,6 +1212,38 @@ $("#nqout").addEventListener("keydown", e => {
     e.preventDefault(); const v = e.target.dataset.nv, c = e.target.dataset.nc;
     NQS.v = v; NQS.c = c; renderNQ(); $(`#nqout path[data-nv="${v}"][data-nc="${c}"]`)?.focus();
   }
+});
+
+// ---------- NQ answers tab, last block (Dec 15): root picks, the base the judge versions improve on. All 55 questions
+// with their reads (order, the reader's evidence sentence, its answer); the 21 it missed say why, coloured by group.
+const NQR = D.nq_root55, NQRS = {g: null};
+function nqRoot() {
+  if (!NQR) return "";
+  const grp = g => NQR.groups.find(x => x[0] === g), n = g => NQR.rows.filter(r => r.g === g).length;
+  const chips = `<div class="nqrchips" role="group" aria-label="Show one group">` +
+    `<button type="button" data-nrg="" class="${NQRS.g ? "" : "on"}" aria-pressed="${!NQRS.g}">All <b>${NQR.rows.length}</b></button>` +
+    NQR.groups.map(([g, lab, c, what]) => `<button type="button" data-nrg="${g}" class="${NQRS.g === g ? "on" : ""}" ` +
+      `aria-pressed="${NQRS.g === g}" data-tip="${esc(what)}"><i class="swatch" style="background:${cc(c)}"></i>${esc(lab)} <b>${n(g)}</b></button>`).join("") + `</div>`;
+  const item = r => {
+    const [, lab, c] = grp(r.g);
+    const reads = r.reads.length ? `<ol>${r.reads.map(([o, ev, a, ok]) => `<li><span class="o">${esc(o)}</span>` +
+      `<span class="ev">${ev ? `“${esc(ev)}”` : `<i>no evidence quoted</i>`}</span><span class="ra${ok ? " ok" : ""}">${ok ? "✓ " : ""}${esc(a)}</span></li>`).join("")}</ol>`
+      : `<ol><li><span></span><span class="cap">No read: the root never called llm_query.</span><span></span></li></ol>`;
+    const later = r.g === "right" ? "" : r.later.length ? `right later in ${r.later.join(", ")}` : "never right later";
+    return `<details class="nqr" style="--c:${cc(c)}"><summary><span class="q">Q${r.q}</span><span class="t"><b>${esc(r.question)}</b>` +
+      `<span class="a">Right answer: <b>${esc(r.gold)}</b> · Given: <b>${esc(r.pred || "none")}</b> · ${r.reads.length} read${r.reads.length === 1 ? "" : "s"}, ${r.steps} steps</span>` +
+      (r.why ? `<span class="w"><b>${esc(lab)}.</b> ${esc(r.why)}</span>` : "") + `</span><span class="l">${esc(later)}</span></summary>${reads}</details>`;
+  };
+  return `<div class="block" id="nqroot"><h4>Root picks, the base: all 55 questions, their evidence, and why the wrong ones went wrong</h4>` +
+    `<p class="cap">${esc(NQR.note)} Click a question to see its reads; click a group to show only that group.</p>` + chips +
+    `<div class="nqrlist">${NQR.rows.filter(r => !NQRS.g || r.g === NQRS.g).map(item).join("")}</div></div>`;
+}
+$("#nqout").addEventListener("click", e => {
+  const b = e.target.closest("[data-nrg]");
+  if (!b) return;
+  NQRS.g = b.dataset.nrg || null;
+  const el = $("#nqroot");
+  if (el) { el.outerHTML = nqRoot(); $(`#nqroot [data-nrg="${NQRS.g || ""}"]`)?.focus(); }
 });
 
 // ---------- tabs: one section at a time

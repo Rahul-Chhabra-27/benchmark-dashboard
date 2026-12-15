@@ -54930,5 +54930,1883 @@
    "51": "when did where are you now come out"
   },
   "note": "First 55 NQ questions, LOFT-128k, no memory budget. v2 has no run of its own; v5 only changes list questions, so on NQ it is v4. v7 and v8 are added when their NQ runs finish."
+ },
+ "nq_root55": {
+  "groups": [
+   [
+    "right",
+    "Right",
+    "blue",
+    "Scored right."
+   ],
+   [
+    "format",
+    "Right fact, scored wrong",
+    "aqua",
+    "The answer is the right fact, but in other words or less exact than asked."
+   ],
+   [
+    "changed",
+    "A read had it; the root changed it",
+    "orange",
+    "A read gave the right answer, and the root gave another one (shortened it, swapped it for a later read's)."
+   ],
+   [
+    "related",
+    "Took an answer about a related thing",
+    "violet",
+    "The first answer a read gave was about something close to the question (an earlier event, another person), and nothing checked it."
+   ],
+   [
+    "printed",
+    "Never read: printed chunks instead",
+    "yellow",
+    "The root printed chunk text itself instead of reading with llm_query, and ran out of steps."
+   ],
+   [
+    "notfound",
+    "Reads found nothing; ran out",
+    "ref",
+    "The reads came back NOT FOUND or off topic; the root kept searching in document order until it ran out of steps, or the loop was cut."
+   ]
+  ],
+  "rows": [
+   {
+    "q": 10,
+    "g": "right",
+    "question": "when does monday night raw come on hulu",
+    "gold": "the following day",
+    "pred": "the following day",
+    "end": "final_called",
+    "steps": 5,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "On September 24, 2012, Hulu Plus signed a multi-year deal with WWE to stream all of the company’s TV shows and some of its web series which includes Raw. Episodes of Raw are available for viewing the following day and only a condensed 90 minute version is available, not the full version as shown the previous night on the USA Network.[58]",
+      "the following day",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "On September 24, 2012, Hulu Plus signed a multi-year deal with WWE to stream all of the company’s TV shows and some of its web series which includes Raw. Episodes of Raw are available for viewing the following day and only a condensed 90 minute version is available, not the full version as shown the previous night on the USA Network.[58]",
+      "the following day",
+      1
+     ]
+    ],
+    "later": [
+     "v3"
+    ]
+   },
+   {
+    "q": 11,
+    "g": "right",
+    "question": "who did puerto rico belong to before the u.s",
+    "gold": "Spain",
+    "pred": "Spain",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "In 1898, following the Spanish–American War, the United States acquired Puerto Rico under the terms of the Treaty of Paris.",
+      "Spain",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "In 1898, following the Spanish–American War, the United States acquired Puerto Rico under the terms of the Treaty of Paris.",
+      "Spain",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 12,
+    "g": "right",
+    "question": "when did season 4 of glee come out",
+    "gold": "September 13, 2012",
+    "pred": "September 13, 2012",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "The fourth season of the Fox musical comedy-drama television series Glee was commissioned on April 9, 2012. It premiered on September 13, 2012.",
+      "September 13, 2012",
+      1
+     ],
+     [
+      "graph",
+      "It premiered on September 13, 2012",
+      "September 13, 2012",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 13,
+    "g": "right",
+    "question": "what is the genus of a bald eagle",
+    "gold": "Haliaeetus",
+    "pred": "Haliaeetus",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "The bald eagle placed in the genus Haliaeetus (sea eagles) which gets both its common and specific scientific names from the distinctive appearance of the adult's head.",
+      "Haliaeetus",
+      1
+     ],
+     [
+      "graph",
+      "The bald eagle placed in the genus Haliaeetus (sea eagles) which gets both its common and specific scientific names from the distinctive appearance of the adult's head.",
+      "Haliaeetus",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 14,
+    "g": "right",
+    "question": "when does boomer find out she a cylon",
+    "gold": "Kobol's Last Gleaming",
+    "pred": "Kobol's Last Gleaming",
+    "end": "final_called",
+    "steps": 17,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "In the episode \"Kobol's Last Gleaming\", Commander Adama sends Boomer on a mission to destroy the basestar orbiting Kobol. On the basestar, she encounters numerous other Number Eight copies identical to herself but she refuses to accept she is a Cylon and personally sets the bomb.",
+      "In the episode \"Kobol's Last Gleaming\"",
+      1
+     ],
+     [
+      "document",
+      "In the episode \"Kobol's Last Gleaming\", Commander Adama sends Boomer on a mission to destroy the basestar orbiting Kobol. On the basestar, she encounters numerous other Number Eight copies identical to herself but she refuses to accept she is a Cylon and personally sets the bomb. After returning to Galactica, her hidden programming takes over and she shoots Commander Adama twice in the chest, putting him in a coma. She is put in the brig and violently interrogated by Colonel Tigh, who has taken",
+      "After returning to Galactica and being interrogated by Colonel Tigh",
+      0
+     ],
+     [
+      "document",
+      "In the episode \"Kobol's Last Gleaming\", Commander Adama sends Boomer on a mission to destroy the basestar orbiting Kobol. On the basestar, she encounters numerous other Number Eight copies identical to herself but she refuses to accept she is a Cylon and personally sets the bomb. After returning to Galactica, her hidden programming takes over and she shoots Commander Adama twice in the chest, putting him in a coma. She is put in the brig and violently interrogated by Colonel Tigh, who has taken",
+      "Kobol's Last Gleaming",
+      1
+     ],
+     [
+      "document",
+      "In the episode \"Kobol's Last Gleaming\", Commander Adama sends Boomer on a mission to destroy the basestar orbiting Kobol. On the basestar, she encounters numerous other Number Eight copies identical to herself but she refuses to accept she is a Cylon and personally sets the bomb. After returning to Galactica, her hidden programming takes over and she shoots Commander Adama twice in the chest, putting him in a coma. She is put in the brig and violently interrogated by Colonel Tigh, who has taken",
+      "\"Kobol's Last Gleaming\"",
+      1
+     ]
+    ],
+    "later": [
+     "v1",
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 15,
+    "g": "right",
+    "question": "what is the female lion called in lion king",
+    "gold": "Nala",
+    "pred": "Nala",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Nala (voiced by Moira Kelly in The Lion King, The Lion King ll: Simba's Pride, and The Lion King 1½, and Gabrielle Union in The Lion Guard) is the daughter of Sarafina, the best friend and later wife of Simba and Kiara and Kion's mother.",
+      "Nala",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "Nala (voiced by Moira Kelly in The Lion King, The Lion King ll: Simba's Pride, and The Lion King 1½, and Gabrielle Union in The Lion Guard) is the daughter of Sarafina, the best friend and later wife of Simba and Kiara and Kion's mother.",
+      "Nala",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 16,
+    "g": "right",
+    "question": "who plays the woodsman in over the garden wall",
+    "gold": "Christopher Lloyd",
+    "pred": "Christopher Lloyd",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "In order to find their way home, the two must travel across the seemingly supernatural forest with the occasional help of the wandering, mysterious and elderly Woodsman (Christopher Lloyd) and Beatrice (Melanie Lynskey), a",
+      "Christopher Lloyd",
+      1
+     ],
+     [
+      "graph",
+      "In order to find their way home, the two must travel across the seemingly supernatural forest with the occasional help of the wandering, mysterious and elderly Woodsman (Christopher Lloyd)",
+      "Christopher Lloyd",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 17,
+    "g": "right",
+    "question": "who introduced the first chrismas tree to the uk",
+    "gold": "Charlotte of Mecklenburg-Strelitz",
+    "pred": "Charlotte of Mecklenburg-Strelitz",
+    "end": "max_steps_read_answer",
+    "steps": 50,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "At the time of the personal union with Hanover, George III's German-born wife, Charlotte of Mecklenburg-Strelitz, introduced a Christmas tree at a party she gave for children in 1800.",
+      "Charlotte of Mecklenburg-Strelitz",
+      1
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 18,
+    "g": "right",
+    "question": "who played cruella de vil in 101 dalmatians",
+    "gold": "Glenn Close",
+    "pred": "Glenn Close",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Her owner, Anita Campbell-Green (Joely Richardson) falls in love with Roger when they meet. They both fall into the lake as a result of their dogs chasing each other, but they return to Roger's home and Anita accepts his proposal. They get married along with Perdita and Pongo. Anita works as a fashion designer at the House of de Vil. Her boss, the pampered and very glamorous Cruella de Vil (Glenn Close), has a deep passion for fur, going so far as to have a taxidermist, Mr Skinner, skin a white",
+      "Glenn Close",
+      1
+     ],
+     [
+      "graph",
+      "Her boss, the pampered and very glamorous Cruella de Vil (Glenn Close), has a deep passion for fur...",
+      "Glenn Close",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 19,
+    "g": "right",
+    "question": "who sang the song i wanna be sedated",
+    "gold": "the Ramones",
+    "pred": "the Ramones",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "I Wanna Be Sedated\" is a song by the American punk rock band the Ramones.",
+      "the Ramones",
+      1
+     ],
+     [
+      "graph",
+      "I Wanna Be Sedated\" is a song by the American punk rock band the Ramones.",
+      "the Ramones",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 20,
+    "g": "changed",
+    "question": "how many players on the line of scrimmage in american football",
+    "gold": "at least seven",
+    "pred": "7",
+    "end": "final_called",
+    "steps": 3,
+    "why": "The read said \"seven\" (evidence: \"at least seven players\"); the root wrote 7 and lost \"at least\".",
+    "reads": [
+     [
+      "query",
+      "The offensive team must have at least seven players lined up on the line of scrimmage.",
+      "seven",
+      1
+     ],
+     [
+      "graph",
+      "The offensive team must have at least seven players lined up on the line of scrimmage.",
+      "7",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 21,
+    "g": "related",
+    "question": "when did the tv show the waltons first air",
+    "gold": "September 1972",
+    "pred": "December 19, 1971",
+    "end": "agreed_answer_fallback",
+    "steps": 8,
+    "why": "The first read gave the date of the TV movie The Homecoming (December 19, 1971), not of the series. The other reads found nothing, so the code kept that answer.",
+    "reads": [
+     [
+      "query",
+      "The television movie The Homecoming: A Christmas Story was broadcast on December 19, 1971. Based on its success, the CBS television network ordered one season of episodes based on the same characters and that became the television series The Waltons.",
+      "December 19, 1971",
+      0
+     ],
+     [
+      "graph",
+      "Beginnin",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 22,
+    "g": "related",
+    "question": "who is emma dating in once upon a time",
+    "gold": "Hook",
+    "pred": "Regina",
+    "end": "final_called",
+    "steps": 4,
+    "why": "The evidence says Emma helps Regina, not that she dates her; the root took it.",
+    "reads": [
+     [
+      "graph",
+      "After a period of peace, Emma begins to help Regina on her quest to find the Author of Henry's book.",
+      "Regina",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 23,
+    "g": "right",
+    "question": "when was the last time giants won superbowl",
+    "gold": "2011",
+    "pred": "2011",
+    "end": "final_called",
+    "steps": 8,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "four since the advent of the Super Bowl (Super Bowls XXI (1986), XXV (1990), XLII (2007), and XLVI (2011))",
+      "2011",
+      1
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "The team ranks third among all NFL franchises with eight NFL championship titles: four in the pre–Super Bowl era (1927, 1934, 1938, 1956) and four since the advent of the Super Bowl (Super Bowls XXI (1986), XXV (1990), XLII (2007), and XLVI (2011)), along with more championship appearances than any other team, with 19 overall appearances.",
+      "XXI, XXV, XLII, XLVI",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 24,
+    "g": "changed",
+    "question": "where does the sun hit the us first",
+    "gold": "the summit of Cadillac Mountain",
+    "pred": "Acadia National Park",
+    "end": "final_called",
+    "steps": 2,
+    "why": "The read said Cadillac Mountain; the root answered the park around it, Acadia National Park.",
+    "reads": [
+     [
+      "query",
+      "Driving or hiking to the summit of Cadillac Mountain to see \"the nation's first sunrise\" is a popular activity among visitors of Acadia National Park. However, Cadillac only sees the first sunrise in the fall and winter, when the sun rises south of due east.[5] During most of the spring and summer, the sun rises first on Mars Hill, 150 miles (240Â km) to the northeast. For a few weeks around the equinoxes, the sun rises first at West Quoddy Head in Lubec, Maine.",
+      "Cadillac Mountain",
+      0
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 25,
+    "g": "changed",
+    "question": "who is the authority or governing body of mca",
+    "gold": "Indian government",
+    "pred": "Ministry of Corporate Affairs, 354",
+    "end": "final_called",
+    "steps": 16,
+    "why": "The first read said \"an Indian government ministry\" (right); a later read gave the ministry's name and the root answered that.",
+    "reads": [
+     [
+      "query",
+      "The Ministry of Corporate Affairs (MCA) is an Indian government ministry.",
+      "Indian government ministry",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "The Ministry of Corporate Affairs (MCA) is an Indian government ministry.",
+      "Ministry of Corporate Affairs",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 26,
+    "g": "right",
+    "question": "where does prime rib come from on a cow",
+    "gold": "the primal rib",
+    "pred": "primal rib",
+    "end": "final_called",
+    "steps": 2,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "A standing rib roast, also known as prime rib, is a cut of beef from the primal rib, one of the nine primal cuts of beef.",
+      "primal rib",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 27,
+    "g": "right",
+    "question": "who plays joker in batman the dark knight",
+    "gold": "Ledger",
+    "pred": "Heath Ledger",
+    "end": "max_steps_read_answer",
+    "steps": 50,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Ledger died on 22 January 2008[5][1] from an accidental intoxication from prescription drugs.[7][8][9] A few months before his death, Ledger had finished filming his performance as The Joker in The Dark Knight. His death occurred during editing of The Dark Knight and in the midst of filmin",
+      "Heath Ledger",
+      1
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 28,
+    "g": "right",
+    "question": "what is the common name for gravitational force",
+    "gold": "Gravity",
+    "pred": "Gravity",
+    "end": "repetition_broken",
+    "steps": 18,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "Gravity, or gravitation, is a natural phenomenon by which all things with mass are brought toward (or gravitate toward) one another, including objects ranging from atoms and photons, to planets and stars. Since energy and mass are equivalent, all forms of energy (including light) cause gravitation and are under the influence of it. On Earth, gravity gives weight to physical objects, and the Moon's gravity causes the ocean tides. The gravitational attraction of the original gaseous matter present",
+      "Gravity",
+      1
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 29,
+    "g": "notfound",
+    "question": "fast and furious 7 red car abu dhabi",
+    "gold": "The Lykan Hypersport",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "Three reads, all NOT FOUND; then 33 cells in document order, out of steps.",
+    "reads": [
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 30,
+    "g": "right",
+    "question": "who played the original steve mcgarrett on hawaii five-o",
+    "gold": "Jack Lord",
+    "pred": "Jack Lord",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "He was known for his starring role as Steve McGarrett in the CBS television program Hawaii Five-O, which ran from 1968 to 1980.",
+      "Jack Lord",
+      1
+     ],
+     [
+      "query",
+      "He was known for his starring role as Steve McGarrett in the CBS television program Hawaii Five-O, which ran from 1968 to 1980.",
+      "Jack Lord",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 31,
+    "g": "format",
+    "question": "is aluminium a ferrous or non ferrous metal",
+    "gold": "non-ferrous",
+    "pred": "non ferrous",
+    "end": "final_called",
+    "steps": 3,
+    "why": "\"non ferrous\" is right, scored wrong for the missing hyphen.",
+    "reads": [
+     [
+      "query",
+      "Generally more expensive than ferrous metals, non-ferrous metals are used because of desirable properties such as low weight (e.g. aluminium)...",
+      "non ferrous",
+      0
+     ],
+     [
+      "graph",
+      "Generally more expensive than ferrous metals, non-ferrous metals are used because of desirable properties such as low weight (e.g. aluminium)...",
+      "non ferrous",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder"
+    ]
+   },
+   {
+    "q": 32,
+    "g": "notfound",
+    "question": "who has a ring of power in lotr",
+    "gold": "Sauron",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "The top 10 query chunks gave NOT FOUND; then 48 cells filtering document order for \"ring\", out of steps.",
+    "reads": [
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v3"
+    ]
+   },
+   {
+    "q": 33,
+    "g": "notfound",
+    "question": "the era of the great mughals began with the accession of",
+    "gold": "Akbar the Great",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "One read, NOT FOUND; then 49 cells in document order, out of steps.",
+    "reads": [
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 34,
+    "g": "printed",
+    "question": "when did hyderabad became a part of india",
+    "gold": "24 November 1949",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "Found 2 chunks with \"Hyderabad\", then printed chunk text for 50 steps and never read one.",
+    "reads": [],
+    "later": [
+     "Ladder",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 35,
+    "g": "right",
+    "question": "vikram samvat calender is official in which country",
+    "gold": "Nepal",
+    "pred": "Nepal",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 36,
+    "g": "right",
+    "question": "who won the oscar for best picture in 1976",
+    "gold": "Rocky",
+    "pred": "Rocky",
+    "end": "max_steps_read_answer",
+    "steps": 50,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Best Picture and Best Director ultimately went to Rocky.",
+      "Rocky",
+      1
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 37,
+    "g": "right",
+    "question": "where is the protien made in the cell",
+    "gold": "cell nucleus",
+    "pred": "cell nucleus",
+    "end": "final_called",
+    "steps": 25,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Transcription occurs in the cell nucleus, where the DNA is held.",
+      "cell nucleus",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "Transcription occurs in the cell nucleus, where the DNA is held.",
+      "cell nucleus",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 38,
+    "g": "right",
+    "question": "what is the tigers name in life of pi",
+    "gold": "Richard Parker",
+    "pred": "Richard Parker",
+    "end": "final_called",
+    "steps": 6,
+    "why": "",
+    "reads": [],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 39,
+    "g": "right",
+    "question": "who played lionel in as time goes by",
+    "gold": "Geoffrey Dyson Palmer",
+    "pred": "Geoffrey Dyson Palmer",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Geoffrey Dyson Palmer, OBE (born 4 June 1927) is an English actor known for his roles in British television sitcoms playing Jimmy Anderson in The Fall and Rise of Reginald Perrin (1976–79), Ben Parkinson in Butterflies (1978–83) and Lionel Hardcastle in As Time Goes By (1992–2005).",
+      "Geoffrey Dyson Palmer",
+      1
+     ],
+     [
+      "graph",
+      "Geoffrey Dyson Palmer, OBE (born 4 June 1927) is an English actor known for his roles in British television sitcoms playing Jimmy Anderson in The Fall and Rise of Reginald Perrin (1976–79), Ben Parkinson in Butterflies (1978–83) and Lionel Hardcastle in As Time Goes By (1992–2005).",
+      "Geoffrey Dyson Palmer",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 40,
+    "g": "format",
+    "question": "when does mexico play in the winter olympics",
+    "gold": "9 to 25 February 2018",
+    "pred": "2018",
+    "end": "final_called",
+    "steps": 4,
+    "why": "Answered \"2018\"; the evidence had the exact dates, 9 to 25 February 2018.",
+    "reads": [
+     [
+      "query",
+      "Mexico competed at the 2018 Winter Olympics in Pyeongchang, South Korea, from 9 to 25 February 2018, with four competitors in three sports.",
+      "2018",
+      0
+     ],
+     [
+      "graph",
+      "Mexico competed at the 2018 Winter Olympics in Pyeongchang, South Korea, from 9 to 25 February 2018, with four competitors in three sports.",
+      "2018",
+      0
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 41,
+    "g": "right",
+    "question": "who is the head a in pretty little liars",
+    "gold": "CeCe Drake",
+    "pred": "CeCe Drake",
+    "end": "final_called",
+    "steps": 6,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "The identity of the second \"A\", Red Coat, and the leader of the \"A-Team\" was revealed to be CeCe Drake, while her ally that donned the Black Widow and other Red Coat disguise was revealed to be Sara Harvey.",
+      "CeCe Drake",
+      1
+     ],
+     [
+      "graph",
+      "A.D.\" reveals themselves to be Alex Drake, the twin sister of Spencer.",
+      "Alex Drake",
+      0
+     ],
+     [
+      "document",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "The identity of the second \"A\", Red Coat, and the leader of the \"A-Team\" was revealed to be CeCe Drake",
+      "CeCe Drake",
+      1
+     ],
+     [
+      "graph",
+      "The identity of the second \"A\", Red Coat, and the leader of the \"A-Team\" was revealed to be CeCe Drake",
+      "CeCe Drake",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 42,
+    "g": "right",
+    "question": "what does g stand for in ncis los angeles",
+    "gold": "Grisha",
+    "pred": "Grisha Alekandrovich Nikolaev",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "G. Callen (born: Grisha Alekandrovich Nikolaev) is a fictional character in the show NCIS: Los Angeles portrayed by Chris O'Donnell.",
+      "Grisha Alekandrovich Nikolaev",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 43,
+    "g": "right",
+    "question": "what is the membrane on the surface of the stomach called",
+    "gold": "Serous Membrane",
+    "pred": "serous membrane",
+    "end": "final_called",
+    "steps": 6,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "In anatomy, serous membrane (or serosa) is a smooth tissue membrane consisting of two layers of mesothelium, which secrete serous fluid. The inner layer that covers organs (viscera) in body cavities is called the visceral membrane. A second layer of epithelial cells of the serous membrane, called the parietal layer, lines the body wall. Between the two layers is a potential space, mostly empty except for a few milliliters of lubricating serous fluid that is secreted by the two serous membranes.[",
+      "serous membrane",
+      1
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "query",
+      "In anatomy, serous membrane (or serosa) is a smooth tissue membrane consisting of two layers of mesothelium, which secrete serous fluid. The inner layer that covers organs (viscera) in body cavities is called the visceral membrane. A second layer of epithelial cells of the serous membrane, called the parietal layer, lines the body wall. Between the two layers is a potential space, mostly empty except for a few milliliters of lubricating serous fluid that is secreted by the two serous membranes.[",
+      "serous membrane",
+      1
+     ]
+    ],
+    "later": [
+     "v4/v5"
+    ]
+   },
+   {
+    "q": 44,
+    "g": "related",
+    "question": "when did it become law to stand for the national anthem",
+    "gold": "June 22, 1942",
+    "pred": "1932",
+    "end": "final_called",
+    "steps": 4,
+    "why": "One read gave the 1942 revision, another the 1932 law that first recognised the anthem; the root took 1932, a different event. The right date (June 22, 1942) was never read.",
+    "reads": [
+     [
+      "query",
+      "On December 23, 1942 the law was again revised instructing men and women to stand at attention and face in the direction of the music when it was played.",
+      "December 23, 1942",
+      0
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "When the National Anthem was first recognized by law in 1932, there was no prescription as to behavior during its playing.",
+      "1932",
+      0
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 45,
+    "g": "notfound",
+    "question": "what is the name of the compound p4010",
+    "gold": "Phosphorus pentoxide",
+    "pred": "NOT FOUND",
+    "end": "repetition_broken",
+    "steps": 14,
+    "why": "Filtered for \"p4010\", which the text writes another way; the same filter three times, so the loop was cut with no answer.",
+    "reads": [
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 46,
+    "g": "right",
+    "question": "krypton-85 decays by emission of a beta particle. the product of this decay is",
+    "gold": "rubidium-85",
+    "pred": "rubidium-85",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "It decays into stable, non-radioactive rubidium-85.",
+      "rubidium-85",
+      1
+     ],
+     [
+      "graph",
+      "It decays into stable, non-radioactive rubidium-85.",
+      "rubidium-85",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 47,
+    "g": "right",
+    "question": "which episode does gideon die in criminal minds",
+    "gold": "\"Nelson's Sparrow\"",
+    "pred": "Nelson's Sparrow",
+    "end": "final_called",
+    "steps": 4,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "In the season ten episode \"Nelson's Sparrow\", Gideon was murdered off-screen, having been shot dead at a close range by a serial killer named Donnie Mallick (Arye Gross), which prompts the BAU team to investigate Gideon's murder.",
+      "Nelson's Sparrow",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 48,
+    "g": "right",
+    "question": "first jnanpith award was an autor of which language",
+    "gold": "Malayalam",
+    "pred": "Malayalam",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "G. Sankara Kurup, (3 June 1901, Nayathode, Kingdom of Cochin (now in Ernakulam district, Kerala, India) â€\" 2 February 1978, Vappalassery, Angamaly, Ernakulam district, Kerala), better known as Mahakavi G (The Great Poet G), was the first winner of the Jnanpith Award, India's highest literary award.[1][2] He won the prize in 1965 for his collection of poems in Malayalam Odakkuzhal (The Bamboo Flute, 1950).",
+      "Malayalam",
+      1
+     ],
+     [
+      "graph",
+      "G. Sankara Kurup, (3 June 1901, Nayathode, Kingdom of Cochin (now in Ernakulam district, Kerala, India) â€\" 2 February 1978, Vappalassery, Angamaly, Ernakulam district, Kerala), better known as Mahakavi G (The Great Poet G), was the first winner of the Jnanpith Award, India's highest literary award.[1][2] He won the prize in 1965 for his collection of poems in Malayalam Odakkuzhal (The Bamboo Flute, 1950).",
+      "Malayalam",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 49,
+    "g": "right",
+    "question": "who was the first signatory of the israeli declaration of independence",
+    "gold": "David Ben-Gurion",
+    "pred": "David Ben-Gurion",
+    "end": "final_called",
+    "steps": 12,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "As leader of the Yishuv, David Ben-Gurion was the first person to sign.",
+      "David Ben-Gurion\nEVIDENCE: none\nANSWER: NOT FOUND",
+      1
+     ],
+     [
+      "graph",
+      "As leader of the Yishuv, David Ben-Gurion was the first person to sign.",
+      "David Ben-Gurion\nEVIDENCE: none\nANSWER: NOT FOUND",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 50,
+    "g": "related",
+    "question": "where did the rulers of the qing dynasty originate",
+    "gold": "Manchuria",
+    "pred": "Manchus",
+    "end": "final_called",
+    "steps": 4,
+    "why": "Answered the people (Manchus), not the place they came from (Manchuria).",
+    "reads": [
+     [
+      "query",
+      "The early rulers maintained their Manchu ways",
+      "Manchus",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 51,
+    "g": "printed",
+    "question": "when did where are you now come out",
+    "gold": "February 27, 2015",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "Filtered all three orders for \"where are you now\", found nothing, then printed slices of the text until out of steps. No read.",
+    "reads": [],
+    "later": []
+   },
+   {
+    "q": 52,
+    "g": "related",
+    "question": "who made the song we are the world",
+    "gold": "produced by Quincy Jones",
+    "pred": "Michael Jackson and Lionel Richie",
+    "end": "final_called",
+    "steps": 4,
+    "why": "The evidence names the writers (Michael Jackson and Lionel Richie); the expected answer is the producer (Quincy Jones).",
+    "reads": [
+     [
+      "query",
+      "We Are the World\" is a song and charity single originally recorded by the supergroup United Support of Artists (USA) for Africa in 1985. It was written by Michael Jackson and Lionel Richie (with arrangements by Michael Omartian) and produced by Quincy Jones for the album We Are the World.",
+      "Michael Jackson and Lionel Richie",
+      0
+     ],
+     [
+      "graph",
+      "We Are the World\" is a song and charity single originally recorded by the supergroup United Support of Artists (USA) for Africa in 1985. It was written by Michael Jackson and Lionel Richie (with arrangements by Michael Omartian) and produced by Quincy Jones for the album We Are the World.",
+      "Michael Jackson and Lionel Richie",
+      0
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 53,
+    "g": "notfound",
+    "question": "who sings the rap in baby by justin bieber",
+    "gold": "Ludacris",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "Reads in document order gave unrelated answers (hip-hop chants, Skrillex and Diplo); out of steps.",
+    "reads": [
+     [
+      "query",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "According to Jody Rosen of Rolling Stone, the song \"blends winks at Fifties doo-wop with hip-hop chants",
+      "hip-hop chants",
+      0
+     ],
+     [
+      "document",
+      "The song is composed in the key of E♭ major with Bieber's vocal range spanning from the low-note of G3 to the high-note of C5.",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "Where Are Ü Now\" is a song produced by American EDM artists Skrillex and Diplo under their collaborative effort Jack Ü, with vocals from Canadian singer Justin Bieber.",
+      "Skrillex and Diplo",
+      0
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v6"
+    ]
+   },
+   {
+    "q": 54,
+    "g": "printed",
+    "question": "jawaharlal nehru centre for advanced scientific research jakkur campus",
+    "gold": "Jakkur, Bangalore, India",
+    "pred": "Jawaharlal Nehru Centre for Advanced Scientific Research, 809",
+    "end": "final_called",
+    "steps": 10,
+    "why": "Printed the first chunk instead of reading it, then answered with the institute's name and its chunk ID \"809\".",
+    "reads": [],
+    "later": []
+   },
+   {
+    "q": 55,
+    "g": "right",
+    "question": "why does cooling water run through the condenser",
+    "gold": "condense the steam",
+    "pred": "to condense steam",
+    "end": "final_called",
+    "steps": 2,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Condensers use relatively cool water, via various means, to condense the steam coming out of the cylinders or turbines.",
+      "to condense steam",
+      1
+     ]
+    ],
+    "later": [
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 56,
+    "g": "right",
+    "question": "when does a cell have condensed visible chromosomes also known as sister chromatids",
+    "gold": "metaphase",
+    "pred": "metaphase",
+    "end": "final_called",
+    "steps": 2,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Chromosomes are normally visible under a light microscope only when the cell is undergoing the metaphase of cell",
+      "metaphase",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 57,
+    "g": "notfound",
+    "question": "what was hawaii's primary export to the united states",
+    "gold": "coffee",
+    "pred": "NOT FOUND",
+    "end": "repetition_broken",
+    "steps": 15,
+    "why": "The reader saw \"Hawaiian exports include food and clothing\" and said NOT FOUND twice; the loop was cut with no answer.",
+    "reads": [
+     [
+      "query",
+      "Hawaiian exports include food and clothing. These industries play a small role in the Hawaiian economy, due to the shipping distance to viable markets, such as the West Coast of the contiguous U.S.",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "graph",
+      "Hawaiian exports include food and clothing. These industries play a small role in the Hawaiian economy, due to the shipping distance to viable markets, such as the West Coast of the contiguous U.S.",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder"
+    ]
+   },
+   {
+    "q": 58,
+    "g": "changed",
+    "question": "what type of government did the ming dynasty have",
+    "gold": "imperial rule",
+    "pred": "bureaucratic government",
+    "end": "final_called",
+    "steps": 34,
+    "why": "The first read said \"imperial\" (right); later reads found nothing, and the root answered \"bureaucratic government\" from text it printed.",
+    "reads": [
+     [
+      "query",
+      "The economy of the Ming dynasty (1368â€\"1644) of China was the largest in the world during that period. It is regarded as one of China's three golden ages (the other two being the Han and Song periods). The period was marked by the increasing political influence of the merchants, the gradual weakening of imperial rule, and technological advances.",
+      "imperial",
+      0
+     ],
+     [
+      "graph",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "document",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": []
+   },
+   {
+    "q": 59,
+    "g": "right",
+    "question": "what is the filename extension used for all java source files",
+    "gold": ".java",
+    "pred": ".java",
+    "end": "final_called",
+    "steps": 2,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "This also became a problem for programmers experimenting with the Java programming language, since it requires source code files to have the four-letter suffix .java",
+      ".java",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 60,
+    "g": "printed",
+    "question": "when was the last time unc did not make the ncaa tournament",
+    "gold": "2003",
+    "pred": "",
+    "end": "max_steps",
+    "steps": 50,
+    "why": "Found 2 matching chunks, then printed chunk text for 50 steps and never read one.",
+    "reads": [],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 61,
+    "g": "right",
+    "question": "different ways to spell corey for a boy",
+    "gold": "Coire",
+    "pred": "Corey, Coire, Corie, Corrie, Curry, Correy, Kory, Khouri, Kori",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Alternative spellings for Cory are Corey, Coire, Corie, Corrie, Curry (surname), Correy, Kory, Khouri, and Kori.",
+      "Corey, Coire, Corie, Corrie, Curry, Correy, Kory, Khouri, Kori",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 62,
+    "g": "right",
+    "question": "what percentage of the population is naturally blonde",
+    "gold": "2%",
+    "pred": "2% to 16%",
+    "end": "final_called",
+    "steps": 43,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Natural light blond hair is rare in adulthood, with claims of the world's population ranging from 2% naturally blond[3][self-published source] to 16% in the US.[4]",
+      "2% to 16%",
+      1
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ],
+     [
+      "fallback",
+      "",
+      "NOT FOUND",
+      0
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 63,
+    "g": "right",
+    "question": "who plays poppy in the beat goes on",
+    "gold": "Amanda Leighton",
+    "pred": "Amanda Leighton",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Amanda Leighton, Skylar Astin, Kari Wahlgren, Sam Lerner, David Kaye, David Fynn, Sean T. Krishnan, Kevin Michael Richardson, and Fryda Wolff provide the new voices for Poppy, Branch, Bridget, King Gristle, King Peppy, Biggie, Guy Diamond, Smidge, and DJ Suki and Satin & Chenille for this series respectively; only Ron Funches and Walt Dohrn reprise their roles as Cooper and Cloud Guy, also respectively.[2]",
+      "Amanda Leighton",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   },
+   {
+    "q": 64,
+    "g": "right",
+    "question": "a town in west yorkshire on the river aire home to a rugby league team",
+    "gold": "Castleford",
+    "pred": "Castleford",
+    "end": "final_called",
+    "steps": 3,
+    "why": "",
+    "reads": [
+     [
+      "query",
+      "Castleford is a town in the metropolitan borough of Wakefield, West Yorkshire, England. It had a population of 40,210 at the 2011 Census.[1][2][3] Historically in the West Riding of Yorkshire, to the north of the town centre the River Calder joins the River Aire and the Aire and Calder Navigation.",
+      "Castleford",
+      1
+     ],
+     [
+      "graph",
+      "Castleford is a town in the metropolitan borough of Wakefield, West Yorkshire, England. It had a population of 40,210 at the 2011 Census.[1][2][3] Historically in the West Riding of Yorkshire, to the north of the town centre the River Calder joins the River Aire and the Aire and Calder Navigation.",
+      "Castleford",
+      1
+     ]
+    ],
+    "later": [
+     "Ladder",
+     "v1",
+     "v3",
+     "v4/v5",
+     "v6"
+    ]
+   }
+  ],
+  "note": "Root picks: the root picks one of the three orders (query, graph, document) and answers from what it reads, with no check of the answer. Score 61.8 (34 of 55). Each read shows the order it was read in, the sentence the reader quoted as evidence, and its answer (✓ when it holds the right answer)."
  }
 }
