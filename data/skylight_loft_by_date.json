@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-17",
  "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox; Dec 11, what the root chose, counted from the runs' saved per-question metrics",
  "tasks": [
   "nq",
@@ -15599,6 +15599,495 @@
       "The judge (r128_judge5_nobudget, skylight_order7) runs the same rules as on LOFT; none were written from RULER.",
       "Root picks often finds a needle without reading, by searching the text in code.",
       "Cost model picks: qa_1 has 54 of 55 answered (one question errored), scored over those."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "example-order",
+   "short": "The example's order",
+   "start": "2026-12-16",
+   "end": "2026-12-17",
+   "kind": "results",
+   "title": "The order in the prompt's example: the root starts in that order, and the query example is best on list questions",
+   "finished": "Dec 17, 01:59 IST",
+   "where": "fox and elk",
+   "takeaway": "The root mostly starts in the order the example shows: 273 of 275 questions with the query example, 207 of 275 with the graph example. The query example is best on the list tasks (qampari, quest): +7.0 points, 95% interval +1.2 to +13.0 over the changing example. On nq, hotpotqa and musique none of the three is clearly better.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order and checks its answer (v9.8.1)",
+    "×1",
+    "no budget",
+    "55 questions per task"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Score per task",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean of the five"
+     ],
+     "series": [
+      {
+       "name": "v9.8.1: the example's order changes by question",
+       "color": "orange",
+       "values": [
+        81.8,
+        70.9,
+        38.2,
+        34.1,
+        23.9,
+        49.8
+       ]
+      },
+      {
+       "name": "v9.8.1g: the example is always graph order",
+       "color": "aqua",
+       "values": [
+        80.0,
+        70.9,
+        45.5,
+        31.4,
+        18.8,
+        49.3
+       ]
+      },
+      {
+       "name": "v9.8.1q: the example is always query order",
+       "color": "yellow",
+       "values": [
+        78.2,
+        67.3,
+        41.8,
+        40.2,
+        31.8,
+        51.9
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "Only the example's order differs between the three runs. They use the same prompt, model and 55 questions per task."
+    },
+    {
+     "type": "table",
+     "title": "Score per task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "v9.8.1: the example's order changes by question",
+       81.8,
+       70.9,
+       38.2,
+       34.1,
+       23.9,
+       49.8
+      ],
+      [
+       "v9.8.1g: the example is always graph order",
+       80.0,
+       70.9,
+       45.5,
+       31.4,
+       18.8,
+       49.3
+      ],
+      [
+       "v9.8.1q: the example is always query order",
+       78.2,
+       67.3,
+       41.8,
+       40.2,
+       31.8,
+       51.9
+      ]
+     ],
+     "best": true,
+     "note": null
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start: the first order the root picked (questions, of 275)",
+     "columns": [
+      "example",
+      "graph",
+      "query",
+      "document"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes)",
+       69,
+       131,
+       75
+      ],
+      [
+       "v9.8.1g (graph)",
+       207,
+       29,
+       39
+      ],
+      [
+       "v9.8.1q (query)",
+       0,
+       273,
+       2
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End: the order of the read the final answer came from (questions, of 275)",
+     "columns": [
+      "example",
+      "graph",
+      "query",
+      "document",
+      "whole document",
+      "no answer"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes)",
+       48,
+       70,
+       92,
+       32,
+       33
+      ],
+      [
+       "v9.8.1g (graph)",
+       104,
+       33,
+       68,
+       30,
+       40
+      ],
+      [
+       "v9.8.1q (query)",
+       17,
+       122,
+       77,
+       31,
+       28
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start → end (questions, all five tasks)",
+     "columns": [
+      "example · started in",
+      "ended in graph",
+      "ended in query",
+      "ended in document",
+      "ended in whole document",
+      "no answer"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       36,
+       3,
+       18,
+       8,
+       4
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       8,
+       59,
+       32,
+       15,
+       17
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       4,
+       8,
+       42,
+       9,
+       12
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       96,
+       13,
+       55,
+       17,
+       26
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       3,
+       15,
+       5,
+       1,
+       5
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       5,
+       5,
+       8,
+       12,
+       9
+      ],
+      [
+       "v9.8.1q (query) · query",
+       16,
+       122,
+       77,
+       30,
+       28
+      ],
+      [
+       "v9.8.1q (query) · document",
+       1,
+       0,
+       0,
+       1,
+       0
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start per task (questions, of 55)",
+     "columns": [
+      "example · started in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       11,
+       16,
+       7,
+       17,
+       18
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       34,
+       26,
+       29,
+       22,
+       20
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       10,
+       13,
+       19,
+       16,
+       17
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       34,
+       49,
+       23,
+       53,
+       48
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       18,
+       1,
+       2,
+       2,
+       6
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       3,
+       5,
+       30,
+       0,
+       1
+      ],
+      [
+       "v9.8.1q (query) · query",
+       55,
+       55,
+       53,
+       55,
+       55
+      ],
+      [
+       "v9.8.1q (query) · document",
+       0,
+       0,
+       2,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End per task (questions, of 55)",
+     "columns": [
+      "example · ended in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       9,
+       15,
+       4,
+       17,
+       3
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       21,
+       17,
+       13,
+       11,
+       8
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       15,
+       14,
+       5,
+       24,
+       34
+      ],
+      [
+       "v9.8.1 (changes) · whole document",
+       7,
+       5,
+       20,
+       0,
+       0
+      ],
+      [
+       "v9.8.1 (changes) · no answer",
+       3,
+       4,
+       13,
+       3,
+       10
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       23,
+       29,
+       7,
+       36,
+       9
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       11,
+       6,
+       6,
+       5,
+       5
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       9,
+       14,
+       6,
+       13,
+       26
+      ],
+      [
+       "v9.8.1g (graph) · whole document",
+       8,
+       4,
+       18,
+       0,
+       0
+      ],
+      [
+       "v9.8.1g (graph) · no answer",
+       4,
+       2,
+       18,
+       1,
+       15
+      ],
+      [
+       "v9.8.1q (query) · graph",
+       1,
+       2,
+       4,
+       9,
+       1
+      ],
+      [
+       "v9.8.1q (query) · query",
+       34,
+       36,
+       13,
+       28,
+       11
+      ],
+      [
+       "v9.8.1q (query) · document",
+       11,
+       8,
+       6,
+       18,
+       34
+      ],
+      [
+       "v9.8.1q (query) · whole document",
+       7,
+       6,
+       18,
+       0,
+       0
+      ],
+      [
+       "v9.8.1q (query) · no answer",
+       2,
+       3,
+       14,
+       0,
+       9
+      ]
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "What differs: only the worked example's line `chunks = order_by_...()   # the order picked for this question`. v9.8.1 shows graph, query or document order, picked for each question from a hash of its text; v9.8.1g always shows graph order and v9.8.1q always query order. The rest is the v9.8.1 prompt: the order text says no order is preferred and none is right for every question. The root judges each answer from the passage around its evidence and, when not confident, reads in an order it has not used. List questions (qampari, quest) read in at least two orders.",
+      "Start: the first `order_by_...()` in the root's code. End: the order of the read the final answer came from. When the run ended through the code's own reads (after the root ran out of steps, looped or gave up), that is the whole document or the untried order the code read in. Otherwise it is the root's last read: `llm_query` in the order it last picked, or `read_whole` (whole document). No answer: the run gave none. Counted from each question's transcript (skylight/ordering/order_flow.py on fox).",
+      "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws). Query example minus the changing example: all five +2.1 (−1.3 to +5.3), nq/hotpotqa/musique −1.2 (−5.5 to +3.0), qampari/quest +7.0 (+1.2 to +13.0). Graph example minus the changing example: all five −0.5 (−3.7 to +2.7), nq/hotpotqa/musique +1.8 (−2.4 to +6.1), qampari/quest −3.9 (−9.0 to +1.2), musique alone +7.3 (+1.8 to +14.5). Query example minus graph example: all five +2.5 (−1.1 to +6.2), qampari/quest +10.9 (+5.2 to +16.8).",
+      "Runs: o128_judge981_nobudget (code skylight_order23), o128_judge981g_nobudget and o128_judge981q_nobudget (skylight_order27, `loop.example_order: bm25-graph` or `bm25-query`; nothing else changed). Each has the same 55 questions per task and no errors. They are not in the explorer or Compare, because the three share one setting there."
      ]
     }
    ]
