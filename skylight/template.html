@@ -549,12 +549,24 @@ function scatter(b) {
   }</tbody></table><p class="cap">${b.points.filter(p => Math.abs(p.new - p.old) <= b.band).length} of ${b.points.length} pairs are within ±${b.band} points.</p></div>`;
   return `<h4>${esc(b.title)}</h4>${legend(leg)}<div class="sqwrap"><div class="chart sq"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(b.title + ". " + b.caption)}">${s}</svg></div>${side}</div><p class="cap">${esc(b.caption)}</p>`;
 }
+// Donuts in a dated entry: one per run, each split the same way (legend: [name, colour] pairs, parts: counts).
+function piesBlock(b) {
+  const dist = {labels: b.legend.map(l => l[0]), colors: b.legend.map(l => l[1])};
+  const figs = b.pies.map(p => {
+    const tot = p.parts.reduce((a, v) => a + v, 0);
+    const pie = tot ? chPie(dist, p.parts.map(v => 100 * v / tot), true) : `<div class="anna">none</div>`;
+    return `<figure><figcaption>${esc(p.name)}${p.note ? `<em>${esc(p.note)}</em>` : ""}</figcaption>${pie}</figure>`;
+  }).join("");
+  return `<h4>${esc(b.title)}</h4>${legend(b.legend.map(([n, c]) => [c, n]))}<div class="anpies">${figs}</div>` +
+    (b.caption ? `<p class="cap">${esc(b.caption)}</p>` : "");
+}
 
 // ---------- entries
 function block(b) {
   const inner = {
     table: () => b.text ? textTable(b) : scoresTable(b),
     oldnew: () => oldNewTable(b), grouped: () => grouped(b), hbars: () => hbars(b), scatter: () => scatter(b),
+    pies: () => piesBlock(b),
     bullets: () => `${b.intro ? `<p class="cap" style="margin:0 0 4px">${md(b.intro)}</p>` : ""}<ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul>`,
     notes: () => `<details class="notes"><summary>Notes and checks</summary><ul>${b.items.map(i => `<li>${md(i)}</li>`).join("")}</ul></details>`,
   }[b.type];

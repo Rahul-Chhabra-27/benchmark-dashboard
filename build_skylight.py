@@ -26,7 +26,7 @@ PAGE = ROOT / "skylight" / "index.html"
 MAIN = ROOT / "index.html"
 RESULTS = ROOT / "results"
 MARK = "/*__DATA__*/null"
-BLOCKS = {"table", "oldnew", "grouped", "hbars", "choices", "scatter", "bullets", "notes"}
+BLOCKS = {"table", "oldnew", "grouped", "hbars", "choices", "scatter", "bullets", "notes", "pies"}
 
 
 def validate(data):
@@ -38,6 +38,8 @@ def validate(data):
         assert e["start"] <= e["end"], f"{e['id']}: start after end"
         for b in e["blocks"]:
             assert b["type"] in BLOCKS, f"{e['id']}: unknown block {b['type']}"
+            if b["type"] == "pies":  # one donut per run, each split by the same legend
+                assert all(len(p["parts"]) == len(b["legend"]) for p in b["pies"]), f"{e['id']}: pie parts"
     for h in data["headline"]:
         assert h["entry"] in ids, f"headline points to a missing entry {h['entry']}"
 

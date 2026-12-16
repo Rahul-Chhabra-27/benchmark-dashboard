@@ -8,7 +8,7 @@ x1, no budget. Scores and each question's start and end order come from data/exa
 scored with the run repo's LOFT scorer).
 Paired intervals as the page's Compare tool: questions resampled within each task, Random(7), 4,000 draws.
 The three runs share one setting, so they stay out of the explorer and Compare; only this entry shows them.
-Run: python3 splice_example_order.py data/skylight_loft_by_date.json data/example_order_fox.json
+Run: python3 splice_example_order.py data/skylight_loft_by_date.json data/example_order_fox.json (again: rebuilt in place)
 """
 import json
 import random
@@ -20,7 +20,6 @@ D = json.loads(DATA.read_text())
 F = json.loads(FLOW.read_text())
 T = D["tasks"]
 assert T == ["nq", "hotpotqa", "musique", "qampari", "quest"], T
-assert all(e["id"] != "example-order" for e in D["entries"]), "the entry is already there"
 SINGLE, LISTS = T[:3], T[3:]
 V = ["v9.8.1", "v9.8.1g", "v9.8.1q"]
 RUN = {"v9.8.1": "o128_judge981_nobudget", "v9.8.1g": "o128_judge981g_nobudget", "v9.8.1q": "o128_judge981q_nobudget"}
@@ -32,6 +31,7 @@ COLOR = {"v9.8.1": "orange", "v9.8.1g": "aqua", "v9.8.1q": "yellow"}
 STARTS = ["graph", "query", "document"]
 ENDS = ["graph", "query", "document", "whole", "none"]
 END_NAME = {"graph": "graph", "query": "query", "document": "document", "whole": "whole document", "none": "no answer"}
+PIE_COLOR = {"graph": "aqua", "query": "yellow", "document": "violet", "whole": "blue", "none": "ref"}  # the page's order colours
 
 Q = {v: {t: F["perq"][v][t] for t in T} for v in V}
 for v in V:
@@ -111,6 +111,14 @@ entry = {
         {"type": "table", "title": "Score per task", "columns": ["run (LOFT-128k)"] + T + ["mean"],
          "rows": [[LABEL[v]] + [round(tmean(v, t), 1) for t in T] + [round(mean(v, T), 1)] for v in V],
          "best": True, "note": None},
+        {"type": "pies", "title": "Start: the first order the root picked (all five tasks, 275 questions per run)",
+         "legend": [[END_NAME[k], PIE_COLOR[k]] for k in STARTS],
+         "pies": [{"name": LABEL[v], "note": "started in graph / query / document: "
+                   + " / ".join(str(start5[v][k]) for k in STARTS), "parts": [start5[v][k] for k in STARTS]} for v in V]},
+        {"type": "pies", "title": "End: the order of the read the final answer came from (all five tasks, 275 questions per run)",
+         "legend": [[END_NAME[k], PIE_COLOR[k]] for k in ENDS],
+         "pies": [{"name": LABEL[v], "note": "graph / query / document / whole / none: "
+                   + " / ".join(str(end5[v][k]) for k in ENDS), "parts": [end5[v][k] for k in ENDS]} for v in V]},
         {"type": "table", "text": True, "title": "Start: the first order the root picked (questions, of 275)",
          "columns": ["example"] + STARTS,
          "rows": [[SHORT[v]] + [start5[v][k] for k in STARTS] for v in V]},
@@ -153,8 +161,12 @@ entry = {
         ]},
     ],
 }
-D["entries"].append(entry)
-D["updated"] = "2026-12-17"
+at = [i for i, e in enumerate(D["entries"]) if e["id"] == entry["id"]]
+if at:  # run again: the entry is rebuilt in place
+    D["entries"][at[0]] = entry
+else:
+    D["entries"].append(entry)
+D["updated"] = max(D["updated"], "2026-12-17")
 DATA.write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
 print("added", entry["id"], "|", entry["takeaway"])
 for b in entry["blocks"]:
