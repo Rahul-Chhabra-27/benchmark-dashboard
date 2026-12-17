@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "source": "skylight-org/agentic-longcontext, docs/REPRODUCTION.md at b551632; the Dec 3 – 7 entries (256 MB, LOFT-1M, reading orders, read-all, the compression test) re-scored from the runs' saved results on fox; Dec 11, what the root chose, counted from the runs' saved per-question metrics",
  "tasks": [
   "nq",
@@ -6693,18 +6693,888 @@
    ]
   },
   {
+   "id": "list-checks",
+   "short": "List checks",
+   "start": "2026-12-17",
+   "end": "2026-12-18",
+   "kind": "results",
+   "title": "Two checks on when a list answer is complete: qampari and quest go up 1.5 to 4.0 points, not yet beyond noise; on nq, hotpotqa and musique the checks never act",
+   "finished": "Dec 17, 22:51 – Dec 18, 03:38 IST",
+   "where": "fox and elk",
+   "takeaway": "On qampari and quest, check 1 alone (confirm a list only when most of it is found again) gives +4.0 points (95% interval −0.1 to +8.0) against the same version without it. Both checks give +3.1 points (95% interval −2.2 to +8.3), and check 2 alone (a FINAL list stands only when most of its items were found in two orders) +1.5 points (95% interval −3.0 to +6.1). All three are higher on both list tasks, but every interval still reaches below zero, check 1's only just. With either check on, the list end path read the whole document more often: in 84 of 110 list questions with both checks, against 60 before. The checks act only on list answers, and nq, hotpotqa and musique never reached the list end path. Those three moved −0.6 points (95% interval −5.5 to +4.2), with 15 of 165 questions changing, as a rerun does.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order and checks its answer (v9.8.1g + fixes)",
+    "×1",
+    "no budget",
+    "55 questions per task"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Score per task: before and with both checks",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean of the five"
+     ],
+     "series": [
+      {
+       "name": "before: v9.8.1g + fixes",
+       "color": "ref",
+       "values": [
+        78.2,
+        63.6,
+        49.1,
+        56.9,
+        33.6,
+        56.3
+       ]
+      },
+      {
+       "name": "+ both checks",
+       "color": "blue",
+       "values": [
+        76.4,
+        67.3,
+        45.5,
+        61.3,
+        35.5,
+        57.2
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "The same prompt, model and 55 questions per task. The only difference is the two checks, which act only when a list answer ends."
+    },
+    {
+     "type": "table",
+     "title": "Score per task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "v9.8.1g + fixes · no budget",
+       78.2,
+       63.6,
+       49.1,
+       56.9,
+       33.6,
+       56.3
+      ],
+      [
+       "v9.8.1g + fixes + list checks · no budget",
+       76.4,
+       67.3,
+       45.5,
+       61.3,
+       35.5,
+       57.2
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "o128_fix29g_judge_nobudget",
+      "o128_fix31both_judge_nobudget"
+     ]
+    },
+    {
+     "type": "grouped",
+     "title": "The list tasks: each check alone and both together",
+     "groups": [
+      "qampari",
+      "quest",
+      "mean of the two"
+     ],
+     "series": [
+      {
+       "name": "before: v9.8.1g + fixes",
+       "color": "ref",
+       "values": [
+        56.9,
+        33.6,
+        45.3
+       ]
+      },
+      {
+       "name": "+ check 1: confirm only when most of the list is found again",
+       "color": "orange",
+       "values": [
+        62.7,
+        35.8,
+        49.2
+       ]
+      },
+      {
+       "name": "+ check 2: a FINAL stands only when most items were found in two orders",
+       "color": "aqua",
+       "values": [
+        59.4,
+        34.2,
+        46.8
+       ]
+      },
+      {
+       "name": "+ both checks",
+       "color": "blue",
+       "values": [
+        61.3,
+        35.5,
+        48.4
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "Coverage: the share of the gold list each answer named. 55 questions per task."
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Against before, the same questions (points, paired 95% interval)",
+     "columns": [
+      "task",
+      "check 1",
+      "check 2",
+      "both checks"
+     ],
+     "rows": [
+      [
+       "nq",
+       "not run",
+       "not run",
+       "−1.8 (−5.5 to +0.0)"
+      ],
+      [
+       "hotpotqa",
+       "not run",
+       "not run",
+       "+3.6 (−3.6 to +10.9)"
+      ],
+      [
+       "musique",
+       "not run",
+       "not run",
+       "−3.6 (−14.5 to +7.3)"
+      ],
+      [
+       "qampari",
+       "+5.8 (−1.1 to +12.7)",
+       "+2.5 (−5.2 to +10.2)",
+       "+4.4 (−4.0 to +12.7)"
+      ],
+      [
+       "quest",
+       "+2.1 (−2.1 to +6.7)",
+       "+0.6 (−3.6 to +4.8)",
+       "+1.8 (−4.8 to +7.9)"
+      ],
+      [
+       "qampari, quest",
+       "+4.0 (−0.1 to +8.0)",
+       "+1.5 (−3.0 to +6.1)",
+       "+3.1 (−2.2 to +8.3)"
+      ],
+      [
+       "nq, hotpotqa, musique",
+       "not run",
+       "not run",
+       "−0.6 (−5.5 to +4.2)"
+      ],
+      [
+       "mean of the five",
+       "not run",
+       "not run",
+       "+0.9 (−2.7 to +4.3)"
+      ]
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "How each list question ended (qampari and quest, 110 questions per run)",
+     "legend": [
+      [
+       "the root's FINAL stood",
+       "orange"
+      ],
+      [
+       "the orders not tried yet confirmed the list",
+       "aqua"
+      ],
+      [
+       "the whole document was read",
+       "blue"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "before: v9.8.1g + fixes",
+       "note": "FINAL stood / confirmed / whole document: 31 / 19 / 60",
+       "parts": [
+        31,
+        19,
+        60
+       ]
+      },
+      {
+       "name": "+ check 1: confirm only when most of the list is found again",
+       "note": "FINAL stood / confirmed / whole document: 30 / 6 / 74",
+       "parts": [
+        30,
+        6,
+        74
+       ]
+      },
+      {
+       "name": "+ check 2: a FINAL stands only when most items were found in two orders",
+       "note": "FINAL stood / confirmed / whole document: 20 / 20 / 70",
+       "parts": [
+        20,
+        20,
+        70
+       ]
+      },
+      {
+       "name": "+ both checks",
+       "note": "FINAL stood / confirmed / whole document: 18 / 8 / 84",
+       "parts": [
+        18,
+        8,
+        84
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "How each list question ended, by task (questions, of 55)",
+     "columns": [
+      "run · task",
+      "the root's FINAL stood",
+      "the orders not tried yet confirmed the list",
+      "the whole document was read"
+     ],
+     "rows": [
+      [
+       "before · qampari",
+       21,
+       17,
+       17
+      ],
+      [
+       "before · quest",
+       10,
+       2,
+       43
+      ],
+      [
+       "check 1 · qampari",
+       24,
+       6,
+       25
+      ],
+      [
+       "check 1 · quest",
+       6,
+       0,
+       49
+      ],
+      [
+       "check 2 · qampari",
+       16,
+       20,
+       19
+      ],
+      [
+       "check 2 · quest",
+       4,
+       0,
+       51
+      ],
+      [
+       "both checks · qampari",
+       13,
+       7,
+       35
+      ],
+      [
+       "both checks · quest",
+       5,
+       1,
+       49
+      ]
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "Start: the first order the root picked (all five tasks, 275 questions per run)",
+     "legend": [
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "query order",
+       "yellow"
+      ],
+      [
+       "document order",
+       "violet"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "before: v9.8.1g + fixes",
+       "note": "graph / query / document: 0 / 273 / 2",
+       "parts": [
+        0,
+        273,
+        2
+       ]
+      },
+      {
+       "name": "+ both checks",
+       "note": "graph / query / document: 1 / 274 / 0",
+       "parts": [
+        1,
+        274,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "End: the order of the read the final answer came from (all five tasks, 275 questions per run)",
+     "legend": [
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "query order",
+       "yellow"
+      ],
+      [
+       "document order",
+       "violet"
+      ],
+      [
+       "whole document",
+       "blue"
+      ],
+      [
+       "no answer",
+       "ref"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "before: v9.8.1g + fixes",
+       "note": "graph / query / document / whole / none: 23 / 107 / 44 / 73 / 28",
+       "parts": [
+        23,
+        107,
+        44,
+        73,
+        28
+       ]
+      },
+      {
+       "name": "+ both checks",
+       "note": "graph / query / document / whole / none: 16 / 101 / 32 / 100 / 26",
+       "parts": [
+        16,
+        101,
+        32,
+        100,
+        26
+       ]
+      }
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "End per task, with both checks (55 questions each)",
+     "legend": [
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "query order",
+       "yellow"
+      ],
+      [
+       "document order",
+       "violet"
+      ],
+      [
+       "whole document",
+       "blue"
+      ],
+      [
+       "no answer",
+       "ref"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "nq",
+       "note": "graph / query / document / whole / none: 2 / 40 / 8 / 3 / 2",
+       "parts": [
+        2,
+        40,
+        8,
+        3,
+        2
+       ]
+      },
+      {
+       "name": "hotpotqa",
+       "note": "graph / query / document / whole / none: 5 / 39 / 4 / 2 / 5",
+       "parts": [
+        5,
+        39,
+        4,
+        2,
+        5
+       ]
+      },
+      {
+       "name": "musique",
+       "note": "graph / query / document / whole / none: 5 / 14 / 6 / 23 / 7",
+       "parts": [
+        5,
+        14,
+        6,
+        23,
+        7
+       ]
+      },
+      {
+       "name": "qampari",
+       "note": "graph / query / document / whole / none: 3 / 5 / 12 / 35 / 0",
+       "parts": [
+        3,
+        5,
+        12,
+        35,
+        0
+       ]
+      },
+      {
+       "name": "quest",
+       "note": "graph / query / document / whole / none: 1 / 3 / 2 / 37 / 12",
+       "parts": [
+        1,
+        3,
+        2,
+        37,
+        12
+       ]
+      }
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "End per task, before (55 questions each)",
+     "legend": [
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "query order",
+       "yellow"
+      ],
+      [
+       "document order",
+       "violet"
+      ],
+      [
+       "whole document",
+       "blue"
+      ],
+      [
+       "no answer",
+       "ref"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "nq",
+       "note": "graph / query / document / whole / none: 4 / 40 / 5 / 4 / 2",
+       "parts": [
+        4,
+        40,
+        5,
+        4,
+        2
+       ]
+      },
+      {
+       "name": "hotpotqa",
+       "note": "graph / query / document / whole / none: 6 / 39 / 1 / 5 / 4",
+       "parts": [
+        6,
+        39,
+        1,
+        5,
+        4
+       ]
+      },
+      {
+       "name": "musique",
+       "note": "graph / query / document / whole / none: 8 / 15 / 6 / 17 / 9",
+       "parts": [
+        8,
+        15,
+        6,
+        17,
+        9
+       ]
+      },
+      {
+       "name": "qampari",
+       "note": "graph / query / document / whole / none: 1 / 10 / 27 / 17 / 0",
+       "parts": [
+        1,
+        10,
+        27,
+        17,
+        0
+       ]
+      },
+      {
+       "name": "quest",
+       "note": "graph / query / document / whole / none: 4 / 3 / 5 / 30 / 13",
+       "parts": [
+        4,
+        3,
+        5,
+        30,
+        13
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start per task (questions, of 55)",
+     "columns": [
+      "run · started in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "before · query",
+       55,
+       55,
+       53,
+       55,
+       55
+      ],
+      [
+       "before · document",
+       0,
+       0,
+       2,
+       0,
+       0
+      ],
+      [
+       "both checks · graph",
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       "both checks · query",
+       55,
+       55,
+       55,
+       54,
+       55
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End per task (questions, of 55)",
+     "columns": [
+      "run · ended in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "before · graph order",
+       4,
+       6,
+       8,
+       1,
+       4
+      ],
+      [
+       "before · query order",
+       40,
+       39,
+       15,
+       10,
+       3
+      ],
+      [
+       "before · document order",
+       5,
+       1,
+       6,
+       27,
+       5
+      ],
+      [
+       "before · whole document",
+       4,
+       5,
+       17,
+       17,
+       30
+      ],
+      [
+       "before · no answer",
+       2,
+       4,
+       9,
+       0,
+       13
+      ],
+      [
+       "both checks · graph order",
+       2,
+       5,
+       5,
+       3,
+       1
+      ],
+      [
+       "both checks · query order",
+       40,
+       39,
+       14,
+       5,
+       3
+      ],
+      [
+       "both checks · document order",
+       8,
+       4,
+       6,
+       12,
+       2
+      ],
+      [
+       "both checks · whole document",
+       3,
+       2,
+       23,
+       35,
+       37
+      ],
+      [
+       "both checks · no answer",
+       2,
+       5,
+       7,
+       0,
+       12
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End per list task, each check alone (questions, of 55)",
+     "columns": [
+      "run · ended in",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "check 1 · graph order",
+       6,
+       0
+      ],
+      [
+       "check 1 · query order",
+       13,
+       5
+      ],
+      [
+       "check 1 · document order",
+       11,
+       1
+      ],
+      [
+       "check 1 · whole document",
+       25,
+       35
+      ],
+      [
+       "check 1 · no answer",
+       0,
+       14
+      ],
+      [
+       "check 2 · graph order",
+       3,
+       0
+      ],
+      [
+       "check 2 · query order",
+       8,
+       2
+      ],
+      [
+       "check 2 · document order",
+       25,
+       2
+      ],
+      [
+       "check 2 · whole document",
+       19,
+       39
+      ],
+      [
+       "check 2 · no answer",
+       0,
+       12
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start → end (questions, all five tasks)",
+     "columns": [
+      "run · started in",
+      "ended in graph order",
+      "ended in query order",
+      "ended in document order",
+      "ended in whole document",
+      "no answer"
+     ],
+     "rows": [
+      [
+       "before · query",
+       23,
+       107,
+       44,
+       71,
+       28
+      ],
+      [
+       "before · document",
+       0,
+       0,
+       0,
+       2,
+       0
+      ],
+      [
+       "both checks · graph",
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       "both checks · query",
+       16,
+       101,
+       32,
+       99,
+       26
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Orders the root read in (questions, all five tasks)",
+     "columns": [
+      "run",
+      "none (whole document only, or no read)",
+      "one order",
+      "two orders",
+      "all three"
+     ],
+     "rows": [
+      [
+       "before",
+       21,
+       150,
+       54,
+       50
+      ],
+      [
+       "both checks",
+       21,
+       147,
+       59,
+       48
+      ]
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "What changed: two checks in the list end path (the code that ends a list question), each behind a loop flag. Before, the root's FINAL list stood once its reads had found items in two orders, and the end path's reads in the orders not tried yet confirmed the list as soon as one of them found items and none was new; an unconfirmed list went on to one whole-document read. Check 1 (`loop.list_confirm_strict`): those reads confirm the list only when they found items, none of them new, and found most of the list again. Check 2 (`loop.list_final_check`): a FINAL list after reads in two orders stands only when most of its items were found in two orders; otherwise the end path goes on. Most = half (`list_confirm_share: 0.5`), fixed before the runs and the same for every task. Neither check reads the task or the dataset.",
+      "Which runs: check 1 alone and check 2 alone ran on qampari and quest; both checks ran on all five tasks. The checks change only how a list answer ends, and nq, hotpotqa and musique never reached the list end path (0 of 165 questions, in both runs), so there the run with both checks is a rerun of the same version. 7 of 165 questions went up and 8 went down there.",
+      "Start: the first `order_by_...()` in the root's code. With the order29 fixes the root starts in query order almost every time (it started in graph order for most questions in v9.8.1g before those fixes; see the example-order entry). End: the order of the read the final answer came from, as in the example-order entry, with the list end path added. Whole document: the run ended through a whole-document read (for a list question, the end path's read, whose items join those found before). An order: the end path's last read in an order not tried yet. Otherwise the root's own last read. No answer: the run gave none. How a list question ended: from each question's `list_end` metric. Counted from each question's transcript and metrics (skylight/ordering/site_pull_fix31.py on fox).",
+      "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws). Both checks on all five tasks: +0.9 (−2.7 to +4.3).",
+      "Runs: o128_fix31strict_judge_nobudget, o128_fix31final_judge_nobudget and o128_fix31both_judge_nobudget (code skylight_order31 at 60ef926: v9.8.1g + the order29 fixes + the two checks' flags; nothing else changed) and the reference o128_fix29g_judge_nobudget (skylight_order29 at c4cb495). The same 55 questions per task and no errors; the site's scores equal each task's metrics.json. In the explorer, no budget with this ordering now shows o128_fix31both_judge_nobudget, the newest run of that setting; the Dec 17 run stays in its entries and in Compare."
+     ]
+    }
+   ]
+  },
+  {
    "id": "root-choices",
    "short": "What the root chose",
    "start": "2026-12-11",
    "end": "2026-12-11",
    "kind": "results",
    "title": "What the root chose",
-   "finished": "Dec 11, from the saved answers of 59 runs (Nov 30 – Dec 7); no new runs",
+   "finished": "Dec 11, from the saved answers of 60 runs (Nov 30 – Dec 7); no new runs",
    "where": "fox and Prajna",
    "takeaway": "Of the reads from an order: query order 49%, graph order 14%, document order 36%; ×8 or ×1 and almost never ×2 or ×4; 91% of compressed reads would have fit uncompressed.",
    "setup": [
     "Qwen3.5-4B",
-    "59 runs"
+    "60 runs"
    ],
    "blocks": [
     {
@@ -7867,6 +8737,196 @@
        },
        "src": "Stage 2: bigger reads",
        "mean": 39.2
+      },
+      {
+       "id": "o128_fix31both_judge_nobudget",
+       "label": "v9.8.1g + fixes + list checks: root picks the order and checks its answer · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          64,
+          20,
+          15
+         ],
+         "hotpotqa": [
+          69,
+          15,
+          19
+         ],
+         "musique": [
+          114,
+          98,
+          50
+         ],
+         "qampari": [
+          87,
+          139,
+          70
+         ],
+         "quest": [
+          149,
+          170,
+          64
+         ],
+         "all": [
+          483,
+          442,
+          218
+         ]
+        },
+        "factor": {
+         "nq": [
+          101,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          105,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          274,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          297,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          403,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1180,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          6,
+          92,
+          0,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          8,
+          95,
+          0,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          8,
+          127,
+          127,
+          0,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          2,
+          43,
+          251,
+          0,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          12,
+          35,
+          336,
+          0,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          23,
+          219,
+          901,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          39,
+          4,
+          4,
+          7
+         ],
+         "hotpotqa": [
+          4,
+          32,
+          10,
+          3,
+          6
+         ],
+         "musique": [
+          0,
+          9,
+          7,
+          14,
+          25
+         ],
+         "qampari": [
+          0,
+          0,
+          2,
+          25,
+          28
+         ],
+         "quest": [
+          0,
+          0,
+          2,
+          9,
+          44
+         ],
+         "all": [
+          5,
+          80,
+          25,
+          55,
+          110
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "judge",
+        "factor": "x1",
+        "read": "own"
+       },
+       "src": "List checks",
+       "mean": 57.2
       },
       {
        "id": "o128_fix29g_judge_nobudget",
@@ -53444,6 +54504,308 @@
     "musique": 0,
     "qampari": 0,
     "quest": 305261393
+   }
+  },
+  "o128_fix31both_judge_nobudget": {
+   "where": "fox and elk",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "qampari": [
+     0.2,
+     1.0,
+     0.8,
+     0.6,
+     0.4,
+     0.4,
+     1.0,
+     0.2,
+     0.8,
+     0.2,
+     0.8,
+     0.4,
+     0.2,
+     0.6666666666666666,
+     0.2,
+     0.4,
+     0.2,
+     0.8,
+     0.8,
+     0.0,
+     1.0,
+     0.8,
+     0.8,
+     1.0,
+     0.8,
+     0.8,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.2,
+     0.2,
+     0.6,
+     1.0,
+     0.2,
+     0.6,
+     0.0,
+     0.8,
+     0.8,
+     1.0,
+     0.4,
+     1.0,
+     0.4,
+     0.6,
+     0.4,
+     0.2,
+     0.8,
+     0.8,
+     1.0,
+     0.6,
+     0.6,
+     0.8,
+     0.8333333333333334,
+     0.6
+    ],
+    "quest": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.5,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.5,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     0.0,
+     1.0,
+     0.5,
+     0.0
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
    }
   }
  },

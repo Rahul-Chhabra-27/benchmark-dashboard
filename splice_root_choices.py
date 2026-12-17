@@ -32,6 +32,8 @@ def name(run):
         return "Budget at ×1, cost shown: v9.8.1g + fixes"
     if run == "o128_fix29g_judge_nobudget":
         return "v9.8.1g + fixes: root picks the order and checks its answer"
+    if run == "o128_fix31both_judge_nobudget":
+        return "v9.8.1g + fixes + list checks: root picks the order and checks its answer"
     if run.startswith("c128_abl_A3_rootorder_arch"):
         return "A3: root picks the order, default read" + ({"25+": ", reads of 25+ chunks", "50+": ", reads of 50+ chunks",
                                                             "100+": ", reads of 100+ chunks"}.get(s["read"], ""))

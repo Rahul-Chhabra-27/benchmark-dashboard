@@ -1,17 +1,18 @@
-"""Main dashboard: a "Skylight RLM · LOFT 128K" tab with the root-validates runs (Dec 16-17).
+"""Main dashboard: a "Skylight RLM · LOFT 128K" tab with the current root-validates version (Dec 17-18).
 
 The root picks the reading order and validates every answer from the passage around its evidence, reading another order
-when not confident (judge v9.8.1). Three arms, one Method chip each, all "No budget":
-- v9.8.1: the prompt's worked example shows an order that changes per question (graph, query or document);
-- v9.8.1g: the example set to graph order;
-- v9.8.1q: the example set to query order.
-The same 55 LOFT-128k questions per task in all three. Every question's prediction is a CSV under
-downloads/skylight/<run>/. Data: data/skylight_judge_main.json (site_pull_981.py on fox: each question's answers,
-prediction and score with the run repo's LOFT scorer, and each task's metrics).
+when not confident; the prompt's worked example is set to graph order (judge v9.8.1g, the one version used from Dec 17).
+Two arms, one Method chip each, both "No budget":
+- ref:  v9.8.1g + the order29 fixes (o128_fix29g_judge_nobudget, Dec 17);
+- both: the same + the two list checks of order31 (o128_fix31both_judge_nobudget, Dec 17-18).
+These replace the Dec 16-17 arms v9.8.1 / v9.8.1g / v9.8.1q (their data stays in data/skylight_judge_main.json and in
+the Skylight page's entry "The example's order"). The same 55 LOFT-128k questions per task in both. Every question's
+prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fix31.json (site_pull_fix31.py on fox:
+each question's answers, prediction and score with the run repo's LOFT scorer, and each task's metrics).
 
 index.html is rewritten as main_page.build writes it (template.html + DATA), so CI's rebuild gives the same page; the
 other tabs pass through unchanged, and running it again replaces this tab's variants.
-Run: python3 splice_skylight_main.py data/skylight_judge_main.json
+Run: python3 splice_skylight_main.py data/skylight_main_fix31.json
 """
 import csv
 import io
@@ -26,11 +27,12 @@ HERE = Path(__file__).resolve().parent
 GROUP, GROUP_TITLE = "skylight-loft128k", "Skylight RLM · LOFT 128K"
 TASKS = ["nq", "hotpotqa", "musique", "qampari", "quest"]
 BUDGET = "No budget"
-ARM = {"v9.8.1": "Root validates · example changes per question (v9.8.1)",
-       "v9.8.1g": "Root validates · example set to graph order (v9.8.1g)",
-       "v9.8.1q": "Root validates · example set to query order (v9.8.1q)"}
-EXAMPLE = {"v9.8.1": "shows graph, query or document order, picked for each question from a hash of its text",
-           "v9.8.1g": "is set to graph order for every question", "v9.8.1q": "is set to query order for every question"}
+ARM = {"ref": "Root validates · graph example + fixes (v9.8.1g, Dec 17)",
+       "both": "Root validates · graph example + fixes + list checks (v9.8.1g, Dec 18)"}
+WHAT = {"ref": "v9.8.1g with the order29 fixes",
+        "both": ("v9.8.1g with the order29 fixes and the two list checks (a list is confirmed only when most of it is "
+                 "found again; a FINAL list stands only when most of its items were found in two orders)")}
+WHEN = {"ref": "Dec 17 2026", "both": "Dec 17-18 2026"}
 
 src = json.loads(Path(sys.argv[1]).read_text())
 index, template = HERE / "index.html", HERE / "template.html"
@@ -72,15 +74,15 @@ for ver, arm in ARM.items():
         "precision": arm, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": [BUDGET],
         "provenance": (f"Skylight RLM on LOFT-128k, x1, no KV budget: the root picks the reading order (graph, query or "
                        f"document) and validates every answer from the passage around its evidence, reading another "
-                       f"order when not confident (judge v9.8.1). The prompt's worked example {EXAMPLE[ver]}; the "
-                       f"order text says no order is preferred. Run {run}, Dec 16-17 2026 on fox and elk; the same 55 "
-                       f"questions per task in all three arms. Primary score: coverage (qampari, quest) / subspan_em "
-                       f"(the others), with the run's LOFT scorer. Where each question started and ended, with charts: "
-                       f"Skylight page, entry \"The example's order\". Under Prediction verification, each question's "
+                       f"order when not confident; the prompt's worked example is set to graph order. This arm: "
+                       f"{WHAT[ver]}. Run {run}, {WHEN[ver]} on fox and elk; the same 55 questions per task in both "
+                       f"arms. Primary score: coverage (qampari, quest) / subspan_em (the others), with the run's LOFT "
+                       f"scorer. Each check alone, paired intervals, and where each question started and ended, with "
+                       f"charts: Skylight page, entry \"List checks\". Under Prediction verification, each question's "
                        f"answer and score."),
-        "budget_provenance": {BUDGET: f"run {run}, Dec 16-17 2026, fox and elk"}, "tasks": tasks,
+        "budget_provenance": {BUDGET: f"run {run}, {WHEN[ver]}, fox and elk"}, "tasks": tasks,
         "metrics": ["primary_score", *sorted(shared)],
-        "excluded": [], "updated": "2026-12-17", "expected_tasks": [f"{t}_128k" for t in TASKS],
+        "excluded": [], "updated": "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
 at = max(i for i, d in enumerate(kept) if d.get("group") == "loft128k") + 1  # the tab right after LOFT 128K
 merged = kept[:at] + new + kept[at:]
