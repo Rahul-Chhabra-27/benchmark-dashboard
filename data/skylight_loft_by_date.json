@@ -4635,18 +4635,2076 @@
    ]
   },
   {
+   "id": "ordering-judge",
+   "short": "Root checks its answer",
+   "start": "2026-12-14",
+   "end": "2026-12-15",
+   "kind": "results",
+   "title": "The root checks its answer and reads another order when unsure: above root picks and every fixed order",
+   "finished": "Dec 15, 06:45 IST (no budget, held-out) and 07:56 IST (256 MB)",
+   "where": "fox and elk",
+   "takeaway": "On the 45 held-out questions per task, never looked at: 43.0 against 37.9 for root picks (+5.1 points, 95% interval −0.1 to +10.1) and 35.5 for the best fixed order, document order (+7.5 points, 95% interval +1.6 to +13.3). Weak on musique.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order and checks its answer",
+    "×1",
+    "no budget, 256 MB",
+    "55 + 45 held-out questions per task"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Mean of the five tasks",
+     "groups": [
+      "first 55 questions, no budget",
+      "45 held-out questions, no budget",
+      "first 55 questions, 256 MB",
+      "45 held-out questions, 256 MB"
+     ],
+     "series": [
+      {
+       "name": "root picks the order and checks its answer",
+       "color": "orange",
+       "values": [
+        48.8,
+        43.0,
+        47.5,
+        43.5
+       ]
+      },
+      {
+       "name": "root picks the order",
+       "color": "blue",
+       "values": [
+        35.3,
+        37.9,
+        36.6,
+        36.5
+       ]
+      },
+      {
+       "name": "graph order",
+       "color": "aqua",
+       "values": [
+        37.2,
+        34.6,
+        35.9,
+        null
+       ]
+      },
+      {
+       "name": "query order",
+       "color": "yellow",
+       "values": [
+        33.6,
+        31.1,
+        34.0,
+        null
+       ]
+      },
+      {
+       "name": "document order",
+       "color": "violet",
+       "values": [
+        34.7,
+        35.5,
+        35.4,
+        null
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "The judge's rules were written from its mistakes on the first 55 questions of each task; the 45 held-out questions per task were never looked at. The model is the same in every run."
+    },
+    {
+     "type": "table",
+     "title": "First 55 questions per task, no budget",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and checks its answer",
+       76.4,
+       67.3,
+       34.5,
+       40.2,
+       25.5,
+       48.8
+      ],
+      [
+       "root picks the order",
+       60.0,
+       47.3,
+       21.8,
+       28.5,
+       19.1,
+       35.3
+      ],
+      [
+       "graph order",
+       56.4,
+       50.9,
+       23.6,
+       32.3,
+       23.0,
+       37.2
+      ],
+      [
+       "query order",
+       63.6,
+       40.0,
+       21.8,
+       15.0,
+       27.6,
+       33.6
+      ],
+      [
+       "document order",
+       58.2,
+       41.8,
+       21.8,
+       26.1,
+       25.8,
+       34.7
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "o128_judge5_nobudget",
+      "c128_abl_A3_rootorder_arch",
+      "c128_abl_A1_graph_arch",
+      "c128_abl_A2_query_arch",
+      "c128_abl_A0_doc_arch"
+     ]
+    },
+    {
+     "type": "table",
+     "title": "45 held-out questions per task, no budget",
+     "columns": [
+      "run (LOFT-128k, held out)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and checks its answer",
+       75.6,
+       62.2,
+       11.1,
+       41.8,
+       24.4,
+       43.0
+      ],
+      [
+       "root picks the order",
+       71.1,
+       48.9,
+       20.0,
+       26.2,
+       23.3,
+       37.9
+      ],
+      [
+       "graph order",
+       57.8,
+       42.2,
+       15.6,
+       28.0,
+       29.3,
+       34.6
+      ],
+      [
+       "query order",
+       64.4,
+       40.0,
+       6.7,
+       17.3,
+       27.0,
+       31.1
+      ],
+      [
+       "document order",
+       66.7,
+       48.9,
+       17.8,
+       21.8,
+       22.6,
+       35.5
+      ]
+     ],
+     "best": true,
+     "note": null
+    },
+    {
+     "type": "table",
+     "title": "256 MB (×1, no compression), first 55 questions per task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and checks its answer",
+       67.3,
+       65.5,
+       36.4,
+       45.3,
+       23.0,
+       47.5
+      ],
+      [
+       "root picks the order",
+       60.0,
+       49.1,
+       27.3,
+       27.0,
+       19.7,
+       36.6
+      ],
+      [
+       "graph order",
+       52.7,
+       49.1,
+       27.3,
+       34.1,
+       16.4,
+       35.9
+      ],
+      [
+       "query order",
+       61.8,
+       54.5,
+       14.5,
+       18.2,
+       20.9,
+       34.0
+      ],
+      [
+       "document order",
+       58.2,
+       45.5,
+       21.8,
+       31.5,
+       20.0,
+       35.4
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "c128_judgex1v2_256mb",
+      "c128_abl_A3_rootorder_256mb",
+      "c128_abl_A1_graph_256mb",
+      "c128_abl_A2_query_256mb",
+      "c128_abl_A0_doc_256mb"
+     ]
+    },
+    {
+     "type": "table",
+     "title": "The judge against each, same questions (points, 95% interval)",
+     "columns": [
+      "judge minus",
+      "no budget, first 55",
+      "no budget, held out",
+      "256 MB, first 55",
+      "256 MB, held out"
+     ],
+     "rows": [
+      [
+       "root picks the order",
+       "+13.4 (+8.0 to +18.9)",
+       "+5.1 (−0.1 to +10.1)",
+       "+10.9 (+5.3 to +16.1)",
+       "+7.0 (+1.7 to +12.2)"
+      ],
+      [
+       "graph order",
+       "+11.5 (+6.3 to +16.7)",
+       "+8.5 (+3.5 to +13.4)",
+       "+11.6 (+5.4 to +17.4)",
+       "—"
+      ],
+      [
+       "query order",
+       "+15.2 (+9.6 to +20.5)",
+       "+11.9 (+6.4 to +17.7)",
+       "+13.5 (+7.8 to +18.6)",
+       "—"
+      ],
+      [
+       "document order",
+       "+14.0 (+8.9 to +19.5)",
+       "+7.5 (+1.6 to +13.3)",
+       "+12.1 (+6.0 to +17.9)",
+       "—"
+      ]
+     ],
+     "best": false,
+     "text": true
+    },
+    {
+     "type": "notes",
+     "items": [
+      "What the judge adds to root picks: before reading, the root writes what the question asks for; after each read it sees the passage around the evidence with its document title and writes `# CONFIDENT: yes` or `no`; when not confident it reads another order (other chunks first), and after three noes it answers with what the evidence supports best. List questions (qampari, quest) collect items from at least two orders.",
+      "No budget: nq, hotpotqa and musique come from the v4 run (o128_judge4_nobudget, code skylight_order4), qampari and quest from v5 (o128_judge5_nobudget, skylight_order5), which adds only the list rule. Held out: h128_judge5 (skylight_order6, v5 with data.loft_rows heldout = the LOFT test rows after the 55).",
+      "256 MB: every read is filled up to the budget (7,812 tokens) with the next chunks of its order (c128_judgex1v2_256mb, skylight_order8 2220be7); the fixed orders and root picks at 256 MB cut each read at the budget.",
+      "Weak spot, musique (held out: 11.1 against 20.0 for root picks, 3 questions): a multi-step question needs a next step, the root writes 'not confident', and the rules treat that as a failure (another order; stop after three). The judge reads 10.8 times per musique question, root picks 3.8.",
+      "Same-setting reruns change about 11 of 55 answers on a task, so one task's difference of a few points is noise.",
+      "RULER-128K: see the RULER-128K entry (the judge's rules were never tuned on RULER).",
+      "Checked: the site's scores equal each task's metrics.json. Runs split in five parts over fox and elk, merged."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ruler-128k",
+   "short": "RULER-128K",
+   "start": "2026-12-14",
+   "end": "2026-12-15",
+   "kind": "results",
+   "title": "RULER-128K: the judge 85.4 against 77.4 for root picks",
+   "finished": "Dec 15, 08:37 IST",
+   "where": "fox and elk",
+   "takeaway": "13 tasks × 55 questions, no budget: the judge is +8.0 points above root picks (95% interval +5.6 to +10.3) and below it on no task. At 256 MB the root-picks runs score 71.8 to 78.1.",
+   "setup": [
+    "Qwen3.5-4B",
+    "RULER-128K",
+    "13 tasks × 55 questions",
+    "no budget, 256 MB"
+   ],
+   "blocks": [
+    {
+     "type": "hbars",
+     "title": "Mean of the 13 tasks",
+     "sections": [
+      {
+       "name": "RULER-128K",
+       "rows": [
+        {
+         "label": "root picks the order and checks its answer, default read size · No budget",
+         "value": 85.4,
+         "color": "orange",
+         "withdrawn": false
+        },
+        {
+         "label": "root picks the order, default read size · No budget",
+         "value": 77.4,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "root picks the order, default read size · 256 MB",
+         "value": 77.6,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "root picks the order and the compression, default read size · 256 MB",
+         "value": 71.8,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "root picks the order and the compression, cost shown · 256 MB",
+         "value": 74.5,
+         "color": "blue",
+         "withdrawn": false
+        },
+        {
+         "label": "root picks the order, cost model picks the compression, cost shown · 256 MB",
+         "value": 78.1,
+         "color": "blue",
+         "withdrawn": false
+        }
+       ]
+      }
+     ],
+     "legend": []
+    },
+    {
+     "type": "table",
+     "title": "By task",
+     "bench": "ruler128k",
+     "columns": [
+      "run (RULER-128K)",
+      "s1",
+      "s2",
+      "s3",
+      "mk1",
+      "mk2",
+      "mk3",
+      "mq",
+      "mv",
+      "vt",
+      "cwe",
+      "fwe",
+      "qa_1",
+      "qa_2",
+      "mean"
+     ],
+     "rows": [
+      [
+       "root picks the order and checks its answer, default read size · No budget",
+       100.0,
+       98.2,
+       96.4,
+       96.4,
+       98.2,
+       100.0,
+       99.1,
+       88.6,
+       21.5,
+       85.5,
+       87.9,
+       83.6,
+       54.5,
+       85.4
+      ],
+      [
+       "root picks the order, default read size · No budget",
+       100.0,
+       98.2,
+       85.5,
+       96.4,
+       96.4,
+       94.5,
+       87.7,
+       80.9,
+       18.9,
+       53.3,
+       69.1,
+       80.0,
+       45.5,
+       77.4
+      ],
+      [
+       "root picks the order, default read size · 256 MB",
+       100.0,
+       98.2,
+       83.6,
+       96.4,
+       96.4,
+       92.7,
+       83.6,
+       84.5,
+       20.4,
+       54.4,
+       67.3,
+       81.8,
+       49.1,
+       77.6
+      ],
+      [
+       "root picks the order and the compression, default read size · 256 MB",
+       100.0,
+       98.2,
+       81.8,
+       96.4,
+       92.7,
+       92.7,
+       63.6,
+       75.9,
+       19.6,
+       54.2,
+       69.1,
+       61.8,
+       27.3,
+       71.8
+      ],
+      [
+       "root picks the order and the compression, cost shown · 256 MB",
+       100.0,
+       98.2,
+       81.8,
+       96.4,
+       94.5,
+       94.5,
+       80.5,
+       78.6,
+       18.9,
+       60.0,
+       70.3,
+       67.3,
+       27.3,
+       74.5
+      ],
+      [
+       "root picks the order, cost model picks the compression, cost shown · 256 MB",
+       100.0,
+       98.2,
+       81.8,
+       96.4,
+       98.2,
+       96.4,
+       79.5,
+       86.4,
+       20.7,
+       65.5,
+       70.3,
+       83.3,
+       38.2,
+       78.1
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "r128_judge5_nobudget",
+      "r128_A3_rootorder_nobudget",
+      "r128_A3_rootorder_256mb",
+      "r128_cmpdef_root_256mb",
+      "r128_cmpcost_root_256mb",
+      "r128_cmpcheap_root_256mb"
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "Tasks: s1–s3 single needle, mk1–mk3 multi-key needle, mq multi-query, mv multi-value, vt variable tracking, cwe / fwe common / frequent words, qa_1 / qa_2 question answering (SQuAD / HotpotQA). Data lighteval/RULER-131072-Qwen-3, the first 55 rows of each task.",
+      "Score: RULER's string match per question (the share of the expected strings in the answer), with the repo's scorer; each task's average equals its metrics.json.",
+      "The judge (r128_judge5_nobudget, skylight_order7) runs the same rules as on LOFT; none were written from RULER.",
+      "Root picks often finds a needle without reading, by searching the text in code.",
+      "Cost model picks: qa_1 has 54 of 55 answered (one question errored), scored over those."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "example-order",
+   "short": "The example's order",
+   "start": "2026-12-16",
+   "end": "2026-12-17",
+   "kind": "results",
+   "title": "The order in the prompt's example: the root starts in that order, and the query example is best on list questions",
+   "finished": "Dec 17, 01:59 IST",
+   "where": "fox and elk",
+   "takeaway": "The root mostly starts in the order the example shows: 273 of 275 questions with the query example, 207 of 275 with the graph example. The query example is best on the list tasks (qampari, quest): +7.0 points, 95% interval +1.2 to +13.0 over the changing example. On nq, hotpotqa and musique none of the three is clearly better.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order and checks its answer (v9.8.1)",
+    "×1",
+    "no budget",
+    "55 questions per task"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Score per task",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean of the five"
+     ],
+     "series": [
+      {
+       "name": "v9.8.1: the example's order changes by question",
+       "color": "orange",
+       "values": [
+        81.8,
+        70.9,
+        38.2,
+        34.1,
+        23.9,
+        49.8
+       ]
+      },
+      {
+       "name": "v9.8.1g: the example is always graph order",
+       "color": "aqua",
+       "values": [
+        80.0,
+        70.9,
+        45.5,
+        31.4,
+        18.8,
+        49.3
+       ]
+      },
+      {
+       "name": "v9.8.1q: the example is always query order",
+       "color": "yellow",
+       "values": [
+        78.2,
+        67.3,
+        41.8,
+        40.2,
+        31.8,
+        51.9
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "Only the example's order differs between the three runs. They use the same prompt, model and 55 questions per task."
+    },
+    {
+     "type": "table",
+     "title": "Score per task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "v9.8.1: the example's order changes by question",
+       81.8,
+       70.9,
+       38.2,
+       34.1,
+       23.9,
+       49.8
+      ],
+      [
+       "v9.8.1g: the example is always graph order",
+       80.0,
+       70.9,
+       45.5,
+       31.4,
+       18.8,
+       49.3
+      ],
+      [
+       "v9.8.1q: the example is always query order",
+       78.2,
+       67.3,
+       41.8,
+       40.2,
+       31.8,
+       51.9
+      ]
+     ],
+     "best": true,
+     "note": null
+    },
+    {
+     "type": "pies",
+     "title": "Start: the first order the root picked (all five tasks, 275 questions per run)",
+     "legend": [
+      [
+       "graph",
+       "aqua"
+      ],
+      [
+       "query",
+       "yellow"
+      ],
+      [
+       "document",
+       "violet"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "v9.8.1: the example's order changes by question",
+       "note": "started in graph / query / document: 69 / 131 / 75",
+       "parts": [
+        69,
+        131,
+        75
+       ]
+      },
+      {
+       "name": "v9.8.1g: the example is always graph order",
+       "note": "started in graph / query / document: 207 / 29 / 39",
+       "parts": [
+        207,
+        29,
+        39
+       ]
+      },
+      {
+       "name": "v9.8.1q: the example is always query order",
+       "note": "started in graph / query / document: 0 / 273 / 2",
+       "parts": [
+        0,
+        273,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "End: the order of the read the final answer came from (all five tasks, 275 questions per run)",
+     "legend": [
+      [
+       "graph",
+       "aqua"
+      ],
+      [
+       "query",
+       "yellow"
+      ],
+      [
+       "document",
+       "violet"
+      ],
+      [
+       "whole document",
+       "blue"
+      ],
+      [
+       "no answer",
+       "ref"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "v9.8.1: the example's order changes by question",
+       "note": "graph / query / document / whole / none: 48 / 70 / 92 / 32 / 33",
+       "parts": [
+        48,
+        70,
+        92,
+        32,
+        33
+       ]
+      },
+      {
+       "name": "v9.8.1g: the example is always graph order",
+       "note": "graph / query / document / whole / none: 104 / 33 / 68 / 30 / 40",
+       "parts": [
+        104,
+        33,
+        68,
+        30,
+        40
+       ]
+      },
+      {
+       "name": "v9.8.1q: the example is always query order",
+       "note": "graph / query / document / whole / none: 17 / 122 / 77 / 31 / 28",
+       "parts": [
+        17,
+        122,
+        77,
+        31,
+        28
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start: the first order the root picked (questions, of 275)",
+     "columns": [
+      "example",
+      "graph",
+      "query",
+      "document"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes)",
+       69,
+       131,
+       75
+      ],
+      [
+       "v9.8.1g (graph)",
+       207,
+       29,
+       39
+      ],
+      [
+       "v9.8.1q (query)",
+       0,
+       273,
+       2
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End: the order of the read the final answer came from (questions, of 275)",
+     "columns": [
+      "example",
+      "graph",
+      "query",
+      "document",
+      "whole document",
+      "no answer"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes)",
+       48,
+       70,
+       92,
+       32,
+       33
+      ],
+      [
+       "v9.8.1g (graph)",
+       104,
+       33,
+       68,
+       30,
+       40
+      ],
+      [
+       "v9.8.1q (query)",
+       17,
+       122,
+       77,
+       31,
+       28
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start → end (questions, all five tasks)",
+     "columns": [
+      "example · started in",
+      "ended in graph",
+      "ended in query",
+      "ended in document",
+      "ended in whole document",
+      "no answer"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       36,
+       3,
+       18,
+       8,
+       4
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       8,
+       59,
+       32,
+       15,
+       17
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       4,
+       8,
+       42,
+       9,
+       12
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       96,
+       13,
+       55,
+       17,
+       26
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       3,
+       15,
+       5,
+       1,
+       5
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       5,
+       5,
+       8,
+       12,
+       9
+      ],
+      [
+       "v9.8.1q (query) · query",
+       16,
+       122,
+       77,
+       30,
+       28
+      ],
+      [
+       "v9.8.1q (query) · document",
+       1,
+       0,
+       0,
+       1,
+       0
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Start per task (questions, of 55)",
+     "columns": [
+      "example · started in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       11,
+       16,
+       7,
+       17,
+       18
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       34,
+       26,
+       29,
+       22,
+       20
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       10,
+       13,
+       19,
+       16,
+       17
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       34,
+       49,
+       23,
+       53,
+       48
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       18,
+       1,
+       2,
+       2,
+       6
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       3,
+       5,
+       30,
+       0,
+       1
+      ],
+      [
+       "v9.8.1q (query) · query",
+       55,
+       55,
+       53,
+       55,
+       55
+      ],
+      [
+       "v9.8.1q (query) · document",
+       0,
+       0,
+       2,
+       0,
+       0
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "End per task (questions, of 55)",
+     "columns": [
+      "example · ended in",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "v9.8.1 (changes) · graph",
+       9,
+       15,
+       4,
+       17,
+       3
+      ],
+      [
+       "v9.8.1 (changes) · query",
+       21,
+       17,
+       13,
+       11,
+       8
+      ],
+      [
+       "v9.8.1 (changes) · document",
+       15,
+       14,
+       5,
+       24,
+       34
+      ],
+      [
+       "v9.8.1 (changes) · whole document",
+       7,
+       5,
+       20,
+       0,
+       0
+      ],
+      [
+       "v9.8.1 (changes) · no answer",
+       3,
+       4,
+       13,
+       3,
+       10
+      ],
+      [
+       "v9.8.1g (graph) · graph",
+       23,
+       29,
+       7,
+       36,
+       9
+      ],
+      [
+       "v9.8.1g (graph) · query",
+       11,
+       6,
+       6,
+       5,
+       5
+      ],
+      [
+       "v9.8.1g (graph) · document",
+       9,
+       14,
+       6,
+       13,
+       26
+      ],
+      [
+       "v9.8.1g (graph) · whole document",
+       8,
+       4,
+       18,
+       0,
+       0
+      ],
+      [
+       "v9.8.1g (graph) · no answer",
+       4,
+       2,
+       18,
+       1,
+       15
+      ],
+      [
+       "v9.8.1q (query) · graph",
+       1,
+       2,
+       4,
+       9,
+       1
+      ],
+      [
+       "v9.8.1q (query) · query",
+       34,
+       36,
+       13,
+       28,
+       11
+      ],
+      [
+       "v9.8.1q (query) · document",
+       11,
+       8,
+       6,
+       18,
+       34
+      ],
+      [
+       "v9.8.1q (query) · whole document",
+       7,
+       6,
+       18,
+       0,
+       0
+      ],
+      [
+       "v9.8.1q (query) · no answer",
+       2,
+       3,
+       14,
+       0,
+       9
+      ]
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "What differs: only the worked example's line `chunks = order_by_...()   # the order picked for this question`. v9.8.1 shows graph, query or document order, picked for each question from a hash of its text; v9.8.1g always shows graph order and v9.8.1q always query order. The rest is the v9.8.1 prompt: the order text says no order is preferred and none is right for every question. The root judges each answer from the passage around its evidence and, when not confident, reads in an order it has not used. List questions (qampari, quest) read in at least two orders.",
+      "Start: the first `order_by_...()` in the root's code. End: the order of the read the final answer came from. When the run ended through the code's own reads (after the root ran out of steps, looped or gave up), that is the whole document or the untried order the code read in. Otherwise it is the root's last read: `llm_query` in the order it last picked, or `read_whole` (whole document). No answer: the run gave none. Counted from each question's transcript (skylight/ordering/order_flow.py on fox).",
+      "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws). Query example minus the changing example: all five +2.1 (−1.3 to +5.3), nq/hotpotqa/musique −1.2 (−5.5 to +3.0), qampari/quest +7.0 (+1.2 to +13.0). Graph example minus the changing example: all five −0.5 (−3.7 to +2.7), nq/hotpotqa/musique +1.8 (−2.4 to +6.1), qampari/quest −3.9 (−9.0 to +1.2), musique alone +7.3 (+1.8 to +14.5). Query example minus graph example: all five +2.5 (−1.1 to +6.2), qampari/quest +10.9 (+5.2 to +16.8).",
+      "Runs: o128_judge981_nobudget (code skylight_order23), o128_judge981g_nobudget and o128_judge981q_nobudget (skylight_order27, `loop.example_order: bm25-graph` or `bm25-query`; nothing else changed). Each has the same 55 questions per task and no errors. They are not in the explorer or Compare, because the three share one setting there."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "budget-x1-cost",
+   "short": "Budgets at ×1, cost shown",
+   "start": "2026-12-17",
+   "end": "2026-12-17",
+   "kind": "results",
+   "title": "GPU memory budgets at ×1 with the cost shown to the root: it rarely buys the whole document, and musique falls at every budget",
+   "finished": "Dec 17, 15:56 – 18:12 IST",
+   "where": "fox and elk",
+   "takeaway": "Against the same version with no budget, the mean of the five tasks is −6.1 (−10.6 to −1.7) at 256 MB, −5.6 (−10.3 to −1.2) at 512 MB, −6.3 (−10.4 to −2.2) at 1 GB and −3.9 (−8.7 to +0.7) at 2 GB. Musique falls 18.2 to 21.8 points at every budget, even at 2 GB where no musique read went over the budget. The root bought the whole-document read in 2 to 7 of 275 questions per budget; with no budget the code itself read the whole document in 94 of 275, and on musique that read gave 5 of the 27 right answers.",
+   "setup": [
+    "Qwen3.5-4B",
+    "LOFT-128k",
+    "root picks the order and checks its answer (v9.8.1g + fixes)",
+    "×1",
+    "256 MB, 512 MB, 1 GB, 2 GB",
+    "cost shown",
+    "55 questions per task"
+   ],
+   "blocks": [
+    {
+     "type": "grouped",
+     "title": "Score per task",
+     "groups": [
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean of the five"
+     ],
+     "series": [
+      {
+       "name": "v9.8.1g + fixes · no budget",
+       "color": "ref",
+       "values": [
+        78.2,
+        63.6,
+        49.1,
+        56.9,
+        33.6,
+        56.3
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "color": "blue",
+       "values": [
+        69.1,
+        65.5,
+        29.1,
+        56.2,
+        31.2,
+        50.2
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "color": "orange",
+       "values": [
+        74.5,
+        60.0,
+        27.3,
+        61.6,
+        30.0,
+        50.7
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "color": "aqua",
+       "values": [
+        69.1,
+        67.3,
+        29.1,
+        54.4,
+        30.3,
+        50.0
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "color": "yellow",
+       "values": [
+        70.9,
+        65.5,
+        30.9,
+        58.2,
+        36.4,
+        52.4
+       ]
+      }
+     ],
+     "labels": false,
+     "caption": "The same prompt, model and 55 questions per task. The budget runs differ from the no-budget run in the budget, the cost shown to the root, and the whole-document read, which only the root can ask for."
+    },
+    {
+     "type": "table",
+     "title": "Score per task",
+     "columns": [
+      "run (LOFT-128k)",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "mean"
+     ],
+     "rows": [
+      [
+       "v9.8.1g + fixes · no budget",
+       78.2,
+       63.6,
+       49.1,
+       56.9,
+       33.6,
+       56.3
+      ],
+      [
+       "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       69.1,
+       65.5,
+       29.1,
+       56.2,
+       31.2,
+       50.2
+      ],
+      [
+       "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       74.5,
+       60.0,
+       27.3,
+       61.6,
+       30.0,
+       50.7
+      ],
+      [
+       "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       69.1,
+       67.3,
+       29.1,
+       54.4,
+       30.3,
+       50.0
+      ],
+      [
+       "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       70.9,
+       65.5,
+       30.9,
+       58.2,
+       36.4,
+       52.4
+      ]
+     ],
+     "best": true,
+     "note": null,
+     "runs": [
+      "o128_fix29g_judge_nobudget",
+      "c128_x1cost_g_256mb",
+      "c128_x1cost_g_512mb",
+      "c128_x1cost_g_1gb",
+      "c128_x1cost_g_2gb"
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Against no budget, the same questions (points, paired 95% interval)",
+     "columns": [
+      "task",
+      "256 MB",
+      "512 MB",
+      "1 GB",
+      "2 GB"
+     ],
+     "rows": [
+      [
+       "nq",
+       "−9.1 (−18.2 to +0.0)",
+       "−3.6 (−12.7 to +5.5)",
+       "−9.1 (−18.2 to −1.8)",
+       "−7.3 (−16.4 to +0.0)"
+      ],
+      [
+       "hotpotqa",
+       "+1.8 (−5.5 to +10.9)",
+       "−3.6 (−12.7 to +5.5)",
+       "+3.6 (−3.6 to +10.9)",
+       "+1.8 (−7.3 to +10.9)"
+      ],
+      [
+       "musique",
+       "−20.0 (−32.7 to −5.5)",
+       "−21.8 (−34.5 to −9.1)",
+       "−20.0 (−32.7 to −7.3)",
+       "−18.2 (−30.9 to −5.5)"
+      ],
+      [
+       "qampari",
+       "−0.7 (−10.2 to +8.4)",
+       "+4.7 (−5.8 to +15.6)",
+       "−2.5 (−12.4 to +7.2)",
+       "+1.3 (−8.7 to +11.3)"
+      ],
+      [
+       "quest",
+       "−2.4 (−11.8 to +7.9)",
+       "−3.6 (−13.0 to +6.1)",
+       "−3.3 (−12.4 to +6.1)",
+       "+2.7 (−7.3 to +12.7)"
+      ],
+      [
+       "nq, hotpotqa, musique",
+       "−9.1 (−15.2 to −3.0)",
+       "−9.7 (−15.8 to −3.6)",
+       "−8.5 (−13.9 to −3.0)",
+       "−7.9 (−13.9 to −1.8)"
+      ],
+      [
+       "qampari, quest",
+       "−1.6 (−8.3 to +5.2)",
+       "+0.5 (−6.7 to +7.6)",
+       "−2.9 (−9.8 to +3.6)",
+       "+2.0 (−5.0 to +9.1)"
+      ],
+      [
+       "mean of the five",
+       "−6.1 (−10.6 to −1.7)",
+       "−5.6 (−10.3 to −1.2)",
+       "−6.3 (−10.4 to −2.2)",
+       "−3.9 (−8.7 to +0.7)"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "What the reads cost (all five tasks, 275 questions per run)",
+     "columns": [
+      "budget",
+      "mean cost per question",
+      "median",
+      "questions that cost 0",
+      "reads over the budget",
+      "biggest read (tokens)"
+     ],
+     "rows": [
+      [
+       "256 MB",
+       "838.7M",
+       "0",
+       "165 of 275",
+       "378 of 1556",
+       "120,235"
+      ],
+      [
+       "512 MB",
+       "951.0M",
+       "0",
+       "200 of 275",
+       "262 of 1518",
+       "120,216"
+      ],
+      [
+       "1 GB",
+       "444.4M",
+       "0",
+       "226 of 275",
+       "155 of 1427",
+       "120,220"
+      ],
+      [
+       "2 GB",
+       "63.3M",
+       "0",
+       "271 of 275",
+       "4 of 1372",
+       "200,537"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Cost per question by task (mean)",
+     "columns": [
+      "budget",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "256 MB",
+       "44.9M",
+       "122.9M",
+       "157.6M",
+       "1.2G",
+       "2.7G"
+      ],
+      [
+       "512 MB",
+       "22.2M",
+       "87.7M",
+       "247.5M",
+       "2.1G",
+       "2.3G"
+      ],
+      [
+       "1 GB",
+       "24.0M",
+       "50.3M",
+       "161.7M",
+       "268.8M",
+       "1.7G"
+      ],
+      [
+       "2 GB",
+       "0",
+       "11.2M",
+       "0",
+       "0",
+       "305.3M"
+      ]
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "Which order each read came from (all five tasks)",
+     "legend": [
+      [
+       "query order",
+       "blue"
+      ],
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "document order",
+       "yellow"
+      ],
+      [
+       "whole document",
+       "violet"
+      ],
+      [
+       "text the root picked itself",
+       "orange"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "v9.8.1g + fixes · no budget",
+       "note": "query / graph / document / whole / own text: 413 / 254 / 409 / 94 / 26 of 1196 reads",
+       "parts": [
+        413,
+        254,
+        409,
+        94,
+        26
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "note": "query / graph / document / whole / own text: 508 / 230 / 774 / 6 / 38 of 1556 reads",
+       "parts": [
+        508,
+        230,
+        774,
+        6,
+        38
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "note": "query / graph / document / whole / own text: 569 / 256 / 656 / 7 / 30 of 1518 reads",
+       "parts": [
+        569,
+        256,
+        656,
+        7,
+        30
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "note": "query / graph / document / whole / own text: 542 / 230 / 605 / 4 / 46 of 1427 reads",
+       "parts": [
+        542,
+        230,
+        605,
+        4,
+        46
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "note": "query / graph / document / whole / own text: 491 / 254 / 586 / 2 / 39 of 1372 reads",
+       "parts": [
+        491,
+        254,
+        586,
+        2,
+        39
+       ]
+      }
+     ]
+    },
+    {
+     "type": "pies",
+     "title": "Where the final answer came from (all five tasks, 275 questions per run)",
+     "legend": [
+      [
+       "query order",
+       "blue"
+      ],
+      [
+       "graph order",
+       "aqua"
+      ],
+      [
+       "document order",
+       "yellow"
+      ],
+      [
+       "whole document",
+       "violet"
+      ],
+      [
+       "no answer",
+       "ref"
+      ]
+     ],
+     "pies": [
+      {
+       "name": "v9.8.1g + fixes · no budget",
+       "note": "query / graph / document / whole / none: 144 / 31 / 46 / 26 / 28",
+       "parts": [
+        144,
+        31,
+        46,
+        26,
+        28
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "note": "query / graph / document / whole / none: 145 / 18 / 45 / 4 / 63",
+       "parts": [
+        145,
+        18,
+        45,
+        4,
+        63
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "note": "query / graph / document / whole / none: 139 / 20 / 48 / 4 / 64",
+       "parts": [
+        139,
+        20,
+        48,
+        4,
+        64
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "note": "query / graph / document / whole / none: 141 / 25 / 44 / 3 / 62",
+       "parts": [
+        141,
+        25,
+        44,
+        3,
+        62
+       ]
+      },
+      {
+       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "note": "query / graph / document / whole / none: 146 / 18 / 46 / 1 / 64",
+       "parts": [
+        146,
+        18,
+        46,
+        1,
+        64
+       ]
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Reads per question, by task",
+     "columns": [
+      "run",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest",
+      "all five"
+     ],
+     "rows": [
+      [
+       "no budget",
+       "1.9",
+       "2.3",
+       "4.7",
+       "5.5",
+       "7.4",
+       "4.3"
+      ],
+      [
+       "256 MB",
+       "2.7",
+       "2.1",
+       "4.4",
+       "7.2",
+       "11.9",
+       "5.7"
+      ],
+      [
+       "512 MB",
+       "2.9",
+       "2.3",
+       "4.7",
+       "7.3",
+       "10.4",
+       "5.5"
+      ],
+      [
+       "1 GB",
+       "2.6",
+       "2.7",
+       "4.4",
+       "5.5",
+       "10.8",
+       "5.2"
+      ],
+      [
+       "2 GB",
+       "3.2",
+       "2.3",
+       "4.6",
+       "6.3",
+       "8.6",
+       "5.0"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Which order each read came from, by task (share of the task's reads)",
+     "columns": [
+      "run · order",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "no budget · query order",
+       "60%",
+       "57%",
+       "36%",
+       "28%",
+       "25%"
+      ],
+      [
+       "no budget · graph order",
+       "16%",
+       "17%",
+       "21%",
+       "26%",
+       "21%"
+      ],
+      [
+       "no budget · document order",
+       "17%",
+       "19%",
+       "32%",
+       "40%",
+       "41%"
+      ],
+      [
+       "no budget · whole document",
+       "5%",
+       "6%",
+       "9%",
+       "6%",
+       "11%"
+      ],
+      [
+       "no budget · text the root picked itself",
+       "3%",
+       "1%",
+       "3%",
+       "0%",
+       "3%"
+      ],
+      [
+       "256 MB · query order",
+       "49%",
+       "66%",
+       "34%",
+       "41%",
+       "18%"
+      ],
+      [
+       "256 MB · graph order",
+       "10%",
+       "19%",
+       "19%",
+       "19%",
+       "11%"
+      ],
+      [
+       "256 MB · document order",
+       "39%",
+       "12%",
+       "39%",
+       "39%",
+       "69%"
+      ],
+      [
+       "256 MB · whole document",
+       "1%",
+       "2%",
+       "0%",
+       "1%",
+       "0%"
+      ],
+      [
+       "256 MB · text the root picked itself",
+       "1%",
+       "2%",
+       "9%",
+       "0%",
+       "2%"
+      ],
+      [
+       "512 MB · query order",
+       "53%",
+       "63%",
+       "35%",
+       "38%",
+       "28%"
+      ],
+      [
+       "512 MB · graph order",
+       "13%",
+       "19%",
+       "22%",
+       "19%",
+       "13%"
+      ],
+      [
+       "512 MB · document order",
+       "34%",
+       "15%",
+       "36%",
+       "42%",
+       "56%"
+      ],
+      [
+       "512 MB · whole document",
+       "0%",
+       "2%",
+       "0%",
+       "1%",
+       "0%"
+      ],
+      [
+       "512 MB · text the root picked itself",
+       "0%",
+       "2%",
+       "6%",
+       "0%",
+       "2%"
+      ],
+      [
+       "1 GB · query order",
+       "53%",
+       "62%",
+       "34%",
+       "43%",
+       "28%"
+      ],
+      [
+       "1 GB · graph order",
+       "12%",
+       "19%",
+       "22%",
+       "19%",
+       "13%"
+      ],
+      [
+       "1 GB · document order",
+       "32%",
+       "18%",
+       "35%",
+       "38%",
+       "56%"
+      ],
+      [
+       "1 GB · whole document",
+       "1%",
+       "1%",
+       "0%",
+       "0%",
+       "0%"
+      ],
+      [
+       "1 GB · text the root picked itself",
+       "1%",
+       "0%",
+       "10%",
+       "0%",
+       "3%"
+      ],
+      [
+       "2 GB · query order",
+       "45%",
+       "64%",
+       "32%",
+       "40%",
+       "24%"
+      ],
+      [
+       "2 GB · graph order",
+       "12%",
+       "18%",
+       "22%",
+       "23%",
+       "16%"
+      ],
+      [
+       "2 GB · document order",
+       "42%",
+       "15%",
+       "39%",
+       "37%",
+       "57%"
+      ],
+      [
+       "2 GB · whole document",
+       "0%",
+       "2%",
+       "0%",
+       "0%",
+       "0%"
+      ],
+      [
+       "2 GB · text the root picked itself",
+       "1%",
+       "2%",
+       "8%",
+       "0%",
+       "3%"
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Whole-document reads (questions, of 55)",
+     "columns": [
+      "run · who asked",
+      "nq",
+      "hotpotqa",
+      "musique",
+      "qampari",
+      "quest"
+     ],
+     "rows": [
+      [
+       "no budget · the root",
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       "256 MB · the root",
+       1,
+       2,
+       0,
+       2,
+       1
+      ],
+      [
+       "512 MB · the root",
+       0,
+       2,
+       0,
+       3,
+       2
+      ],
+      [
+       "1 GB · the root",
+       2,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       "2 GB · the root",
+       0,
+       2,
+       0,
+       0,
+       0
+      ],
+      [
+       "no budget · the code's end path",
+       5,
+       7,
+       22,
+       17,
+       43
+      ]
+     ]
+    },
+    {
+     "type": "table",
+     "text": true,
+     "title": "Read size (served tokens per read, all five tasks)",
+     "columns": [
+      "run",
+      "median",
+      "90th percentile",
+      "up to 8k",
+      "8k–32k",
+      "32k–64k",
+      "over 64k"
+     ],
+     "rows": [
+      [
+       "no budget",
+       "5,217",
+       "8,011",
+       "91%",
+       "1%",
+       "0%",
+       "8%"
+      ],
+      [
+       "256 MB",
+       "5,341",
+       "25,568",
+       "77%",
+       "16%",
+       "7%",
+       "0%"
+      ],
+      [
+       "512 MB",
+       "5,554",
+       "26,260",
+       "63%",
+       "30%",
+       "6%",
+       "1%"
+      ],
+      [
+       "1 GB",
+       "5,470",
+       "46,676",
+       "65%",
+       "24%",
+       "10%",
+       "0%"
+      ],
+      [
+       "2 GB",
+       "5,491",
+       "50,949",
+       "67%",
+       "18%",
+       "15%",
+       "0%"
+      ]
+     ]
+    },
+    {
+     "type": "notes",
+     "items": [
+      "The budget runs: every read at ×1. The GPU holds the budget's worth of read text (budget in MB × 10⁶ / 32,768 tokens: 7,812 at 256 MB to 62,500 at 2 GB). A read may be bigger: what does not fit is kept in CPU memory and fetched back, once while the text is read and again for every token of the answer, at 100 per token fetched. So a read of N tokens with an answer of A tokens costs 100 × (N − budget) × (1 + A); within the budget it costs 0.",
+      "The root is told this cost model (how many tokens the GPU holds and the formula) and the price of reading the whole document (about 120k tokens), and after every read it sees that read's cost and its total so far. read_whole() is offered at any point, also on list questions, and nothing reads the whole document for the root. With no budget, the code's end path reads the whole document when the root ends without a confirmed answer.",
+      "Musique: at 2 GB no musique read went over the budget (every musique question cost 0), yet musique fell about as much as at 256 MB, so the loss does not come from reads being charged. The runs also differ in what the root is told (the cost model, each read's cost) and in the whole-document read. With no budget, the code's whole-document read at the end gave 5 of musique's 27 right answers; the root never bought it on musique. Questions right with no budget and wrong with it: 256 MB 14 (4 of them answered by that read), 512 MB 14 (4 of them answered by that read), 1 GB 13 (3 of them answered by that read), 2 GB 13 (4 of them answered by that read); wrong with no budget and right with it: 256 MB 3, 512 MB 2, 1 GB 2, 2 GB 3. So that read accounts for only part of the loss; the rest is not explained here.",
+      "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws). nq, hotpotqa, musique together: 256 MB −9.1 (−15.2 to −3.0), 512 MB −9.7 (−15.8 to −3.6), 1 GB −8.5 (−13.9 to −3.0), 2 GB −7.9 (−13.9 to −1.8). qampari and quest together: 256 MB −1.6 (−8.3 to +5.2), 512 MB +0.5 (−6.7 to +7.6), 1 GB −2.9 (−9.8 to +3.6), 2 GB +2.0 (−5.0 to +9.1).",
+      "Order: the order of each read, from the run's step log (the last attempt of each question). Text the root picked itself: a read of a piece of text the root cut or wrote itself, not chunks from an order. End: the order of the read the final answer came from, as in the example-order entry. Cost: each question's logged cost, recomputed from its reads with the formula above and equal for every question.",
+      "Runs: c128_x1cost_g_256mb, _512mb, _1gb, _2gb (code skylight_order30 at 9837685, v9.8.1g + the order29 fixes with `loop.whole_read_by_root`) and o128_fix29g_judge_nobudget (skylight_order29 at c4cb495; musique ran on Prajna). 55 questions per task, no errors; the site's scores equal each task's metrics.json. In the explorer, no budget with this ordering now shows o128_fix29g_judge_nobudget, the newest run of that setting; the Dec 15 judge run stays in its own entry."
+     ]
+    }
+   ]
+  },
+  {
    "id": "root-choices",
    "short": "What the root chose",
    "start": "2026-12-11",
    "end": "2026-12-11",
    "kind": "results",
    "title": "What the root chose",
-   "finished": "Dec 11, from the saved answers of 54 runs (Nov 30 – Dec 7); no new runs",
+   "finished": "Dec 11, from the saved answers of 59 runs (Nov 30 – Dec 7); no new runs",
    "where": "fox and Prajna",
    "takeaway": "Of the reads from an order: query order 49%, graph order 14%, document order 36%; ×8 or ×1 and almost never ×2 or ×4; 91% of compressed reads would have fit uncompressed.",
    "setup": [
     "Qwen3.5-4B",
-    "54 runs"
+    "59 runs"
    ],
    "blocks": [
     {
@@ -4707,6 +6765,10 @@
         [
          "root",
          "Root picks"
+        ],
+        [
+         "judge",
+         "Root picks + checks its answer"
         ],
         [
          "bm25-graph",
@@ -5805,6 +7867,385 @@
        },
        "src": "Stage 2: bigger reads",
        "mean": 39.2
+      },
+      {
+       "id": "o128_fix29g_judge_nobudget",
+       "label": "v9.8.1g + fixes: root picks the order and checks its answer · No budget",
+       "group": "LOFT-128k · No budget",
+       "fixed": [
+        "factor",
+        "size"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          64,
+          18,
+          17
+         ],
+         "hotpotqa": [
+          71,
+          24,
+          21
+         ],
+         "musique": [
+          92,
+          83,
+          54
+         ],
+         "qampari": [
+          85,
+          119,
+          78
+         ],
+         "quest": [
+          101,
+          165,
+          84
+         ],
+         "all": [
+          413,
+          409,
+          254
+         ]
+        },
+        "factor": {
+         "nq": [
+          102,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          117,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          236,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          283,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          364,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1102,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          8,
+          90,
+          0,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          9,
+          107,
+          0,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          5,
+          117,
+          107,
+          0,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          8,
+          25,
+          249,
+          0,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          14,
+          50,
+          286,
+          0,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          28,
+          209,
+          839,
+          0,
+          0,
+          0,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          40,
+          2,
+          5,
+          7
+         ],
+         "hotpotqa": [
+          3,
+          31,
+          8,
+          4,
+          9
+         ],
+         "musique": [
+          4,
+          12,
+          5,
+          11,
+          23
+         ],
+         "qampari": [
+          0,
+          0,
+          4,
+          25,
+          26
+         ],
+         "quest": [
+          0,
+          0,
+          2,
+          16,
+          37
+         ],
+         "all": [
+          8,
+          83,
+          21,
+          61,
+          102
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "none",
+        "order": "judge",
+        "factor": "x1",
+        "read": "own"
+       },
+       "src": "Budgets at ×1, cost shown",
+       "mean": 56.3
+      },
+      {
+       "id": "c128_x1cost_g_256mb",
+       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 256 MB",
+       "group": "LOFT-128k · 256 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          72,
+          57,
+          15
+         ],
+         "hotpotqa": [
+          77,
+          14,
+          22
+         ],
+         "musique": [
+          81,
+          93,
+          46
+         ],
+         "qampari": [
+          162,
+          157,
+          76
+         ],
+         "quest": [
+          116,
+          453,
+          71
+         ],
+         "all": [
+          508,
+          774,
+          230
+         ]
+        },
+        "factor": {
+         "nq": [
+          145,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          115,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          241,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          396,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          653,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1550,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          5,
+          101,
+          23,
+          11,
+          3,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          11,
+          66,
+          19,
+          5,
+          12,
+          0
+         ],
+         "musique": [
+          4,
+          7,
+          170,
+          21,
+          1,
+          17,
+          0
+         ],
+         "qampari": [
+          2,
+          15,
+          268,
+          64,
+          27,
+          19,
+          0
+         ],
+         "quest": [
+          12,
+          78,
+          437,
+          24,
+          31,
+          58,
+          0
+         ],
+         "all": [
+          19,
+          116,
+          1042,
+          151,
+          75,
+          109,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          40,
+          2,
+          4,
+          8
+         ],
+         "hotpotqa": [
+          2,
+          26,
+          13,
+          7,
+          7
+         ],
+         "musique": [
+          3,
+          10,
+          7,
+          9,
+          26
+         ],
+         "qampari": [
+          0,
+          0,
+          5,
+          14,
+          36
+         ],
+         "quest": [
+          0,
+          0,
+          1,
+          10,
+          44
+         ],
+         "all": [
+          6,
+          76,
+          28,
+          44,
+          121
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "256",
+        "order": "judge",
+        "factor": "x1",
+        "read": "free"
+       },
+       "src": "Budgets at ×1, cost shown",
+       "mean": 50.2
       },
       {
        "id": "c128_cmp_need_256mb",
@@ -8260,6 +10701,195 @@
        "mean": 39.7
       },
       {
+       "id": "c128_x1cost_g_512mb",
+       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 512 MB",
+       "group": "LOFT-128k · 512 MB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          84,
+          54,
+          20
+         ],
+         "hotpotqa": [
+          78,
+          19,
+          23
+         ],
+         "musique": [
+          92,
+          95,
+          58
+         ],
+         "qampari": [
+          152,
+          170,
+          78
+         ],
+         "quest": [
+          163,
+          318,
+          77
+         ],
+         "all": [
+          569,
+          656,
+          256
+         ]
+        },
+        "factor": {
+         "nq": [
+          158,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          122,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          261,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          400,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          570,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1511,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          9,
+          5,
+          79,
+          48,
+          15,
+          2,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          9,
+          63,
+          35,
+          3,
+          10,
+          0
+         ],
+         "musique": [
+          4,
+          7,
+          162,
+          27,
+          26,
+          19,
+          0
+         ],
+         "qampari": [
+          0,
+          24,
+          226,
+          80,
+          39,
+          31,
+          0
+         ],
+         "quest": [
+          11,
+          31,
+          315,
+          115,
+          61,
+          25,
+          0
+         ],
+         "all": [
+          24,
+          76,
+          845,
+          305,
+          144,
+          87,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          37,
+          3,
+          6,
+          8
+         ],
+         "hotpotqa": [
+          3,
+          26,
+          12,
+          5,
+          9
+         ],
+         "musique": [
+          3,
+          7,
+          4,
+          16,
+          25
+         ],
+         "qampari": [
+          0,
+          0,
+          3,
+          12,
+          40
+         ],
+         "quest": [
+          0,
+          0,
+          3,
+          10,
+          42
+         ],
+         "all": [
+          7,
+          70,
+          25,
+          49,
+          124
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "512",
+        "order": "judge",
+        "factor": "x1",
+        "read": "free"
+       },
+       "src": "Budgets at ×1, cost shown",
+       "mean": 50.7
+      },
+      {
        "id": "c128_cmp_need_512mb",
        "label": "Compression test: compressed only when a read does not fit · 512 MB",
        "group": "LOFT-128k · 512 MB",
@@ -10331,6 +12961,195 @@
        "mean": 33.1
       },
       {
+       "id": "c128_x1cost_g_1gb",
+       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 1 GB",
+       "group": "LOFT-128k · 1 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          75,
+          46,
+          17
+         ],
+         "hotpotqa": [
+          90,
+          26,
+          28
+         ],
+         "musique": [
+          81,
+          83,
+          53
+         ],
+         "qampari": [
+          132,
+          115,
+          57
+         ],
+         "quest": [
+          164,
+          335,
+          75
+         ],
+         "all": [
+          542,
+          605,
+          230
+         ]
+        },
+        "factor": {
+         "nq": [
+          140,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          144,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          240,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          305,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          594,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1423,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          3,
+          7,
+          84,
+          25,
+          16,
+          3,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          7,
+          78,
+          29,
+          18,
+          12,
+          0
+         ],
+         "musique": [
+          5,
+          17,
+          152,
+          17,
+          13,
+          13,
+          0
+         ],
+         "qampari": [
+          1,
+          32,
+          159,
+          48,
+          38,
+          26,
+          0
+         ],
+         "quest": [
+          7,
+          27,
+          322,
+          32,
+          97,
+          89,
+          0
+         ],
+         "all": [
+          16,
+          90,
+          795,
+          151,
+          182,
+          143,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          38,
+          4,
+          1,
+          11
+         ],
+         "hotpotqa": [
+          5,
+          23,
+          11,
+          3,
+          13
+         ],
+         "musique": [
+          3,
+          7,
+          6,
+          11,
+          28
+         ],
+         "qampari": [
+          0,
+          0,
+          8,
+          15,
+          32
+         ],
+         "quest": [
+          0,
+          0,
+          2,
+          11,
+          42
+         ],
+         "all": [
+          9,
+          68,
+          31,
+          41,
+          126
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "1024",
+        "order": "judge",
+        "factor": "x1",
+        "read": "free"
+       },
+       "src": "Budgets at ×1, cost shown",
+       "mean": 50.0
+      },
+      {
        "id": "c128_cmp_need_1gb",
        "label": "Compression test: compressed only when a read does not fit · 1 GB",
        "group": "LOFT-128k · 1 GB",
@@ -11648,6 +14467,195 @@
        },
        "src": "Five runs added",
        "mean": 32.7
+      },
+      {
+       "id": "c128_x1cost_g_2gb",
+       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 2 GB",
+       "group": "LOFT-128k · 2 GB",
+       "fixed": [
+        "factor"
+       ],
+       "d": {
+        "order": {
+         "nq": [
+          80,
+          75,
+          22
+         ],
+         "hotpotqa": [
+          80,
+          19,
+          22
+         ],
+         "musique": [
+          80,
+          98,
+          54
+         ],
+         "qampari": [
+          139,
+          126,
+          78
+         ],
+         "quest": [
+          112,
+          268,
+          78
+         ],
+         "all": [
+          491,
+          586,
+          254
+         ]
+        },
+        "factor": {
+         "nq": [
+          178,
+          0,
+          0,
+          0
+         ],
+         "hotpotqa": [
+          123,
+          0,
+          0,
+          0
+         ],
+         "musique": [
+          251,
+          0,
+          0,
+          0
+         ],
+         "qampari": [
+          344,
+          0,
+          0,
+          0
+         ],
+         "quest": [
+          474,
+          0,
+          0,
+          0
+         ],
+         "all": [
+          1370,
+          0,
+          0,
+          0
+         ]
+        },
+        "size": {
+         "nq": [
+          1,
+          7,
+          121,
+          24,
+          10,
+          14,
+          0
+         ],
+         "hotpotqa": [
+          0,
+          7,
+          95,
+          12,
+          2,
+          5,
+          0
+         ],
+         "musique": [
+          7,
+          18,
+          137,
+          19,
+          25,
+          26,
+          0
+         ],
+         "qampari": [
+          1,
+          36,
+          185,
+          50,
+          30,
+          41,
+          0
+         ],
+         "quest": [
+          10,
+          27,
+          247,
+          22,
+          36,
+          116,
+          0
+         ],
+         "all": [
+          19,
+          95,
+          785,
+          127,
+          103,
+          202,
+          0
+         ]
+        },
+        "reads": {
+         "nq": [
+          1,
+          38,
+          2,
+          2,
+          12
+         ],
+         "hotpotqa": [
+          3,
+          23,
+          13,
+          7,
+          9
+         ],
+         "musique": [
+          6,
+          6,
+          6,
+          12,
+          25
+         ],
+         "qampari": [
+          0,
+          0,
+          5,
+          13,
+          37
+         ],
+         "quest": [
+          0,
+          0,
+          2,
+          12,
+          41
+         ],
+         "all": [
+          10,
+          67,
+          28,
+          46,
+          124
+         ]
+        }
+       },
+       "cfg": {
+        "len": "128k",
+        "budget": "2048",
+        "order": "judge",
+        "factor": "x1",
+        "read": "free"
+       },
+       "src": "Budgets at ×1, cost shown",
+       "mean": 52.4
       },
       {
        "id": "c128_cmp_x2_2gb",
@@ -15046,1156 +18054,6 @@
      "items": [
       "From each question's saved metrics. The order split counts only reads that came from an order (reads of a piece of the raw text the root cut itself are left out). Read sizes count reads of ordered chunks, before compression.",
       "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ordering-judge",
-   "short": "Root checks its answer",
-   "start": "2026-12-14",
-   "end": "2026-12-15",
-   "kind": "results",
-   "title": "The root checks its answer and reads another order when unsure: above root picks and every fixed order",
-   "finished": "Dec 15, 06:45 IST (no budget, held-out) and 07:56 IST (256 MB)",
-   "where": "fox and elk",
-   "takeaway": "On the 45 held-out questions per task, never looked at: 43.0 against 37.9 for root picks (+5.1 points, 95% interval −0.1 to +10.1) and 35.5 for the best fixed order, document order (+7.5 points, 95% interval +1.6 to +13.3). Weak on musique.",
-   "setup": [
-    "Qwen3.5-4B",
-    "LOFT-128k",
-    "root picks the order and checks its answer",
-    "×1",
-    "no budget, 256 MB",
-    "55 + 45 held-out questions per task"
-   ],
-   "blocks": [
-    {
-     "type": "grouped",
-     "title": "Mean of the five tasks",
-     "groups": [
-      "first 55 questions, no budget",
-      "45 held-out questions, no budget",
-      "first 55 questions, 256 MB",
-      "45 held-out questions, 256 MB"
-     ],
-     "series": [
-      {
-       "name": "root picks the order and checks its answer",
-       "color": "orange",
-       "values": [
-        48.8,
-        43.0,
-        47.5,
-        43.5
-       ]
-      },
-      {
-       "name": "root picks the order",
-       "color": "blue",
-       "values": [
-        35.3,
-        37.9,
-        36.6,
-        36.5
-       ]
-      },
-      {
-       "name": "graph order",
-       "color": "aqua",
-       "values": [
-        37.2,
-        34.6,
-        35.9,
-        null
-       ]
-      },
-      {
-       "name": "query order",
-       "color": "yellow",
-       "values": [
-        33.6,
-        31.1,
-        34.0,
-        null
-       ]
-      },
-      {
-       "name": "document order",
-       "color": "violet",
-       "values": [
-        34.7,
-        35.5,
-        35.4,
-        null
-       ]
-      }
-     ],
-     "labels": false,
-     "caption": "The judge's rules were written from its mistakes on the first 55 questions of each task; the 45 held-out questions per task were never looked at. The model is the same in every run."
-    },
-    {
-     "type": "table",
-     "title": "First 55 questions per task, no budget",
-     "columns": [
-      "run (LOFT-128k)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and checks its answer",
-       76.4,
-       67.3,
-       34.5,
-       40.2,
-       25.5,
-       48.8
-      ],
-      [
-       "root picks the order",
-       60.0,
-       47.3,
-       21.8,
-       28.5,
-       19.1,
-       35.3
-      ],
-      [
-       "graph order",
-       56.4,
-       50.9,
-       23.6,
-       32.3,
-       23.0,
-       37.2
-      ],
-      [
-       "query order",
-       63.6,
-       40.0,
-       21.8,
-       15.0,
-       27.6,
-       33.6
-      ],
-      [
-       "document order",
-       58.2,
-       41.8,
-       21.8,
-       26.1,
-       25.8,
-       34.7
-      ]
-     ],
-     "best": true,
-     "note": null,
-     "runs": [
-      "o128_judge5_nobudget",
-      "c128_abl_A3_rootorder_arch",
-      "c128_abl_A1_graph_arch",
-      "c128_abl_A2_query_arch",
-      "c128_abl_A0_doc_arch"
-     ]
-    },
-    {
-     "type": "table",
-     "title": "45 held-out questions per task, no budget",
-     "columns": [
-      "run (LOFT-128k, held out)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and checks its answer",
-       75.6,
-       62.2,
-       11.1,
-       41.8,
-       24.4,
-       43.0
-      ],
-      [
-       "root picks the order",
-       71.1,
-       48.9,
-       20.0,
-       26.2,
-       23.3,
-       37.9
-      ],
-      [
-       "graph order",
-       57.8,
-       42.2,
-       15.6,
-       28.0,
-       29.3,
-       34.6
-      ],
-      [
-       "query order",
-       64.4,
-       40.0,
-       6.7,
-       17.3,
-       27.0,
-       31.1
-      ],
-      [
-       "document order",
-       66.7,
-       48.9,
-       17.8,
-       21.8,
-       22.6,
-       35.5
-      ]
-     ],
-     "best": true,
-     "note": null
-    },
-    {
-     "type": "table",
-     "title": "256 MB (×1, no compression), first 55 questions per task",
-     "columns": [
-      "run (LOFT-128k)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and checks its answer",
-       67.3,
-       65.5,
-       36.4,
-       45.3,
-       23.0,
-       47.5
-      ],
-      [
-       "root picks the order",
-       60.0,
-       49.1,
-       27.3,
-       27.0,
-       19.7,
-       36.6
-      ],
-      [
-       "graph order",
-       52.7,
-       49.1,
-       27.3,
-       34.1,
-       16.4,
-       35.9
-      ],
-      [
-       "query order",
-       61.8,
-       54.5,
-       14.5,
-       18.2,
-       20.9,
-       34.0
-      ],
-      [
-       "document order",
-       58.2,
-       45.5,
-       21.8,
-       31.5,
-       20.0,
-       35.4
-      ]
-     ],
-     "best": true,
-     "note": null,
-     "runs": [
-      "c128_judgex1v2_256mb",
-      "c128_abl_A3_rootorder_256mb",
-      "c128_abl_A1_graph_256mb",
-      "c128_abl_A2_query_256mb",
-      "c128_abl_A0_doc_256mb"
-     ]
-    },
-    {
-     "type": "table",
-     "title": "The judge against each, same questions (points, 95% interval)",
-     "columns": [
-      "judge minus",
-      "no budget, first 55",
-      "no budget, held out",
-      "256 MB, first 55",
-      "256 MB, held out"
-     ],
-     "rows": [
-      [
-       "root picks the order",
-       "+13.4 (+8.0 to +18.9)",
-       "+5.1 (−0.1 to +10.1)",
-       "+10.9 (+5.3 to +16.1)",
-       "+7.0 (+1.7 to +12.2)"
-      ],
-      [
-       "graph order",
-       "+11.5 (+6.3 to +16.7)",
-       "+8.5 (+3.5 to +13.4)",
-       "+11.6 (+5.4 to +17.4)",
-       "—"
-      ],
-      [
-       "query order",
-       "+15.2 (+9.6 to +20.5)",
-       "+11.9 (+6.4 to +17.7)",
-       "+13.5 (+7.8 to +18.6)",
-       "—"
-      ],
-      [
-       "document order",
-       "+14.0 (+8.9 to +19.5)",
-       "+7.5 (+1.6 to +13.3)",
-       "+12.1 (+6.0 to +17.9)",
-       "—"
-      ]
-     ],
-     "best": false,
-     "text": true
-    },
-    {
-     "type": "notes",
-     "items": [
-      "What the judge adds to root picks: before reading, the root writes what the question asks for; after each read it sees the passage around the evidence with its document title and writes `# CONFIDENT: yes` or `no`; when not confident it reads another order (other chunks first), and after three noes it answers with what the evidence supports best. List questions (qampari, quest) collect items from at least two orders.",
-      "No budget: nq, hotpotqa and musique come from the v4 run (o128_judge4_nobudget, code skylight_order4), qampari and quest from v5 (o128_judge5_nobudget, skylight_order5), which adds only the list rule. Held out: h128_judge5 (skylight_order6, v5 with data.loft_rows heldout = the LOFT test rows after the 55).",
-      "256 MB: every read is filled up to the budget (7,812 tokens) with the next chunks of its order (c128_judgex1v2_256mb, skylight_order8 2220be7); the fixed orders and root picks at 256 MB cut each read at the budget.",
-      "Weak spot, musique (held out: 11.1 against 20.0 for root picks, 3 questions): a multi-step question needs a next step, the root writes 'not confident', and the rules treat that as a failure (another order; stop after three). The judge reads 10.8 times per musique question, root picks 3.8.",
-      "Same-setting reruns change about 11 of 55 answers on a task, so one task's difference of a few points is noise.",
-      "RULER-128K: see the RULER-128K entry (the judge's rules were never tuned on RULER).",
-      "Checked: the site's scores equal each task's metrics.json. Runs split in five parts over fox and elk, merged."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "ruler-128k",
-   "short": "RULER-128K",
-   "start": "2026-12-14",
-   "end": "2026-12-15",
-   "kind": "results",
-   "title": "RULER-128K: the judge 85.4 against 77.4 for root picks",
-   "finished": "Dec 15, 08:37 IST",
-   "where": "fox and elk",
-   "takeaway": "13 tasks × 55 questions, no budget: the judge is +8.0 points above root picks (95% interval +5.6 to +10.3) and below it on no task. At 256 MB the root-picks runs score 71.8 to 78.1.",
-   "setup": [
-    "Qwen3.5-4B",
-    "RULER-128K",
-    "13 tasks × 55 questions",
-    "no budget, 256 MB"
-   ],
-   "blocks": [
-    {
-     "type": "hbars",
-     "title": "Mean of the 13 tasks",
-     "sections": [
-      {
-       "name": "RULER-128K",
-       "rows": [
-        {
-         "label": "root picks the order and checks its answer, default read size · No budget",
-         "value": 85.4,
-         "color": "orange",
-         "withdrawn": false
-        },
-        {
-         "label": "root picks the order, default read size · No budget",
-         "value": 77.4,
-         "color": "blue",
-         "withdrawn": false
-        },
-        {
-         "label": "root picks the order, default read size · 256 MB",
-         "value": 77.6,
-         "color": "blue",
-         "withdrawn": false
-        },
-        {
-         "label": "root picks the order and the compression, default read size · 256 MB",
-         "value": 71.8,
-         "color": "blue",
-         "withdrawn": false
-        },
-        {
-         "label": "root picks the order and the compression, cost shown · 256 MB",
-         "value": 74.5,
-         "color": "blue",
-         "withdrawn": false
-        },
-        {
-         "label": "root picks the order, cost model picks the compression, cost shown · 256 MB",
-         "value": 78.1,
-         "color": "blue",
-         "withdrawn": false
-        }
-       ]
-      }
-     ],
-     "legend": []
-    },
-    {
-     "type": "table",
-     "title": "By task",
-     "bench": "ruler128k",
-     "columns": [
-      "run (RULER-128K)",
-      "s1",
-      "s2",
-      "s3",
-      "mk1",
-      "mk2",
-      "mk3",
-      "mq",
-      "mv",
-      "vt",
-      "cwe",
-      "fwe",
-      "qa_1",
-      "qa_2",
-      "mean"
-     ],
-     "rows": [
-      [
-       "root picks the order and checks its answer, default read size · No budget",
-       100.0,
-       98.2,
-       96.4,
-       96.4,
-       98.2,
-       100.0,
-       99.1,
-       88.6,
-       21.5,
-       85.5,
-       87.9,
-       83.6,
-       54.5,
-       85.4
-      ],
-      [
-       "root picks the order, default read size · No budget",
-       100.0,
-       98.2,
-       85.5,
-       96.4,
-       96.4,
-       94.5,
-       87.7,
-       80.9,
-       18.9,
-       53.3,
-       69.1,
-       80.0,
-       45.5,
-       77.4
-      ],
-      [
-       "root picks the order, default read size · 256 MB",
-       100.0,
-       98.2,
-       83.6,
-       96.4,
-       96.4,
-       92.7,
-       83.6,
-       84.5,
-       20.4,
-       54.4,
-       67.3,
-       81.8,
-       49.1,
-       77.6
-      ],
-      [
-       "root picks the order and the compression, default read size · 256 MB",
-       100.0,
-       98.2,
-       81.8,
-       96.4,
-       92.7,
-       92.7,
-       63.6,
-       75.9,
-       19.6,
-       54.2,
-       69.1,
-       61.8,
-       27.3,
-       71.8
-      ],
-      [
-       "root picks the order and the compression, cost shown · 256 MB",
-       100.0,
-       98.2,
-       81.8,
-       96.4,
-       94.5,
-       94.5,
-       80.5,
-       78.6,
-       18.9,
-       60.0,
-       70.3,
-       67.3,
-       27.3,
-       74.5
-      ],
-      [
-       "root picks the order, cost model picks the compression, cost shown · 256 MB",
-       100.0,
-       98.2,
-       81.8,
-       96.4,
-       98.2,
-       96.4,
-       79.5,
-       86.4,
-       20.7,
-       65.5,
-       70.3,
-       83.3,
-       38.2,
-       78.1
-      ]
-     ],
-     "best": true,
-     "note": null,
-     "runs": [
-      "r128_judge5_nobudget",
-      "r128_A3_rootorder_nobudget",
-      "r128_A3_rootorder_256mb",
-      "r128_cmpdef_root_256mb",
-      "r128_cmpcost_root_256mb",
-      "r128_cmpcheap_root_256mb"
-     ]
-    },
-    {
-     "type": "notes",
-     "items": [
-      "Tasks: s1–s3 single needle, mk1–mk3 multi-key needle, mq multi-query, mv multi-value, vt variable tracking, cwe / fwe common / frequent words, qa_1 / qa_2 question answering (SQuAD / HotpotQA). Data lighteval/RULER-131072-Qwen-3, the first 55 rows of each task.",
-      "Score: RULER's string match per question (the share of the expected strings in the answer), with the repo's scorer; each task's average equals its metrics.json.",
-      "The judge (r128_judge5_nobudget, skylight_order7) runs the same rules as on LOFT; none were written from RULER.",
-      "Root picks often finds a needle without reading, by searching the text in code.",
-      "Cost model picks: qa_1 has 54 of 55 answered (one question errored), scored over those."
-     ]
-    }
-   ]
-  },
-  {
-   "id": "example-order",
-   "short": "The example's order",
-   "start": "2026-12-16",
-   "end": "2026-12-17",
-   "kind": "results",
-   "title": "The order in the prompt's example: the root starts in that order, and the query example is best on list questions",
-   "finished": "Dec 17, 01:59 IST",
-   "where": "fox and elk",
-   "takeaway": "The root mostly starts in the order the example shows: 273 of 275 questions with the query example, 207 of 275 with the graph example. The query example is best on the list tasks (qampari, quest): +7.0 points, 95% interval +1.2 to +13.0 over the changing example. On nq, hotpotqa and musique none of the three is clearly better.",
-   "setup": [
-    "Qwen3.5-4B",
-    "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1)",
-    "×1",
-    "no budget",
-    "55 questions per task"
-   ],
-   "blocks": [
-    {
-     "type": "grouped",
-     "title": "Score per task",
-     "groups": [
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean of the five"
-     ],
-     "series": [
-      {
-       "name": "v9.8.1: the example's order changes by question",
-       "color": "orange",
-       "values": [
-        81.8,
-        70.9,
-        38.2,
-        34.1,
-        23.9,
-        49.8
-       ]
-      },
-      {
-       "name": "v9.8.1g: the example is always graph order",
-       "color": "aqua",
-       "values": [
-        80.0,
-        70.9,
-        45.5,
-        31.4,
-        18.8,
-        49.3
-       ]
-      },
-      {
-       "name": "v9.8.1q: the example is always query order",
-       "color": "yellow",
-       "values": [
-        78.2,
-        67.3,
-        41.8,
-        40.2,
-        31.8,
-        51.9
-       ]
-      }
-     ],
-     "labels": false,
-     "caption": "Only the example's order differs between the three runs. They use the same prompt, model and 55 questions per task."
-    },
-    {
-     "type": "table",
-     "title": "Score per task",
-     "columns": [
-      "run (LOFT-128k)",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest",
-      "mean"
-     ],
-     "rows": [
-      [
-       "v9.8.1: the example's order changes by question",
-       81.8,
-       70.9,
-       38.2,
-       34.1,
-       23.9,
-       49.8
-      ],
-      [
-       "v9.8.1g: the example is always graph order",
-       80.0,
-       70.9,
-       45.5,
-       31.4,
-       18.8,
-       49.3
-      ],
-      [
-       "v9.8.1q: the example is always query order",
-       78.2,
-       67.3,
-       41.8,
-       40.2,
-       31.8,
-       51.9
-      ]
-     ],
-     "best": true,
-     "note": null
-    },
-    {
-     "type": "pies",
-     "title": "Start: the first order the root picked (all five tasks, 275 questions per run)",
-     "legend": [
-      [
-       "graph",
-       "aqua"
-      ],
-      [
-       "query",
-       "yellow"
-      ],
-      [
-       "document",
-       "violet"
-      ]
-     ],
-     "pies": [
-      {
-       "name": "v9.8.1: the example's order changes by question",
-       "note": "started in graph / query / document: 69 / 131 / 75",
-       "parts": [
-        69,
-        131,
-        75
-       ]
-      },
-      {
-       "name": "v9.8.1g: the example is always graph order",
-       "note": "started in graph / query / document: 207 / 29 / 39",
-       "parts": [
-        207,
-        29,
-        39
-       ]
-      },
-      {
-       "name": "v9.8.1q: the example is always query order",
-       "note": "started in graph / query / document: 0 / 273 / 2",
-       "parts": [
-        0,
-        273,
-        2
-       ]
-      }
-     ]
-    },
-    {
-     "type": "pies",
-     "title": "End: the order of the read the final answer came from (all five tasks, 275 questions per run)",
-     "legend": [
-      [
-       "graph",
-       "aqua"
-      ],
-      [
-       "query",
-       "yellow"
-      ],
-      [
-       "document",
-       "violet"
-      ],
-      [
-       "whole document",
-       "blue"
-      ],
-      [
-       "no answer",
-       "ref"
-      ]
-     ],
-     "pies": [
-      {
-       "name": "v9.8.1: the example's order changes by question",
-       "note": "graph / query / document / whole / none: 48 / 70 / 92 / 32 / 33",
-       "parts": [
-        48,
-        70,
-        92,
-        32,
-        33
-       ]
-      },
-      {
-       "name": "v9.8.1g: the example is always graph order",
-       "note": "graph / query / document / whole / none: 104 / 33 / 68 / 30 / 40",
-       "parts": [
-        104,
-        33,
-        68,
-        30,
-        40
-       ]
-      },
-      {
-       "name": "v9.8.1q: the example is always query order",
-       "note": "graph / query / document / whole / none: 17 / 122 / 77 / 31 / 28",
-       "parts": [
-        17,
-        122,
-        77,
-        31,
-        28
-       ]
-      }
-     ]
-    },
-    {
-     "type": "table",
-     "text": true,
-     "title": "Start: the first order the root picked (questions, of 275)",
-     "columns": [
-      "example",
-      "graph",
-      "query",
-      "document"
-     ],
-     "rows": [
-      [
-       "v9.8.1 (changes)",
-       69,
-       131,
-       75
-      ],
-      [
-       "v9.8.1g (graph)",
-       207,
-       29,
-       39
-      ],
-      [
-       "v9.8.1q (query)",
-       0,
-       273,
-       2
-      ]
-     ]
-    },
-    {
-     "type": "table",
-     "text": true,
-     "title": "End: the order of the read the final answer came from (questions, of 275)",
-     "columns": [
-      "example",
-      "graph",
-      "query",
-      "document",
-      "whole document",
-      "no answer"
-     ],
-     "rows": [
-      [
-       "v9.8.1 (changes)",
-       48,
-       70,
-       92,
-       32,
-       33
-      ],
-      [
-       "v9.8.1g (graph)",
-       104,
-       33,
-       68,
-       30,
-       40
-      ],
-      [
-       "v9.8.1q (query)",
-       17,
-       122,
-       77,
-       31,
-       28
-      ]
-     ]
-    },
-    {
-     "type": "table",
-     "text": true,
-     "title": "Start → end (questions, all five tasks)",
-     "columns": [
-      "example · started in",
-      "ended in graph",
-      "ended in query",
-      "ended in document",
-      "ended in whole document",
-      "no answer"
-     ],
-     "rows": [
-      [
-       "v9.8.1 (changes) · graph",
-       36,
-       3,
-       18,
-       8,
-       4
-      ],
-      [
-       "v9.8.1 (changes) · query",
-       8,
-       59,
-       32,
-       15,
-       17
-      ],
-      [
-       "v9.8.1 (changes) · document",
-       4,
-       8,
-       42,
-       9,
-       12
-      ],
-      [
-       "v9.8.1g (graph) · graph",
-       96,
-       13,
-       55,
-       17,
-       26
-      ],
-      [
-       "v9.8.1g (graph) · query",
-       3,
-       15,
-       5,
-       1,
-       5
-      ],
-      [
-       "v9.8.1g (graph) · document",
-       5,
-       5,
-       8,
-       12,
-       9
-      ],
-      [
-       "v9.8.1q (query) · query",
-       16,
-       122,
-       77,
-       30,
-       28
-      ],
-      [
-       "v9.8.1q (query) · document",
-       1,
-       0,
-       0,
-       1,
-       0
-      ]
-     ]
-    },
-    {
-     "type": "table",
-     "text": true,
-     "title": "Start per task (questions, of 55)",
-     "columns": [
-      "example · started in",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest"
-     ],
-     "rows": [
-      [
-       "v9.8.1 (changes) · graph",
-       11,
-       16,
-       7,
-       17,
-       18
-      ],
-      [
-       "v9.8.1 (changes) · query",
-       34,
-       26,
-       29,
-       22,
-       20
-      ],
-      [
-       "v9.8.1 (changes) · document",
-       10,
-       13,
-       19,
-       16,
-       17
-      ],
-      [
-       "v9.8.1g (graph) · graph",
-       34,
-       49,
-       23,
-       53,
-       48
-      ],
-      [
-       "v9.8.1g (graph) · query",
-       18,
-       1,
-       2,
-       2,
-       6
-      ],
-      [
-       "v9.8.1g (graph) · document",
-       3,
-       5,
-       30,
-       0,
-       1
-      ],
-      [
-       "v9.8.1q (query) · query",
-       55,
-       55,
-       53,
-       55,
-       55
-      ],
-      [
-       "v9.8.1q (query) · document",
-       0,
-       0,
-       2,
-       0,
-       0
-      ]
-     ]
-    },
-    {
-     "type": "table",
-     "text": true,
-     "title": "End per task (questions, of 55)",
-     "columns": [
-      "example · ended in",
-      "nq",
-      "hotpotqa",
-      "musique",
-      "qampari",
-      "quest"
-     ],
-     "rows": [
-      [
-       "v9.8.1 (changes) · graph",
-       9,
-       15,
-       4,
-       17,
-       3
-      ],
-      [
-       "v9.8.1 (changes) · query",
-       21,
-       17,
-       13,
-       11,
-       8
-      ],
-      [
-       "v9.8.1 (changes) · document",
-       15,
-       14,
-       5,
-       24,
-       34
-      ],
-      [
-       "v9.8.1 (changes) · whole document",
-       7,
-       5,
-       20,
-       0,
-       0
-      ],
-      [
-       "v9.8.1 (changes) · no answer",
-       3,
-       4,
-       13,
-       3,
-       10
-      ],
-      [
-       "v9.8.1g (graph) · graph",
-       23,
-       29,
-       7,
-       36,
-       9
-      ],
-      [
-       "v9.8.1g (graph) · query",
-       11,
-       6,
-       6,
-       5,
-       5
-      ],
-      [
-       "v9.8.1g (graph) · document",
-       9,
-       14,
-       6,
-       13,
-       26
-      ],
-      [
-       "v9.8.1g (graph) · whole document",
-       8,
-       4,
-       18,
-       0,
-       0
-      ],
-      [
-       "v9.8.1g (graph) · no answer",
-       4,
-       2,
-       18,
-       1,
-       15
-      ],
-      [
-       "v9.8.1q (query) · graph",
-       1,
-       2,
-       4,
-       9,
-       1
-      ],
-      [
-       "v9.8.1q (query) · query",
-       34,
-       36,
-       13,
-       28,
-       11
-      ],
-      [
-       "v9.8.1q (query) · document",
-       11,
-       8,
-       6,
-       18,
-       34
-      ],
-      [
-       "v9.8.1q (query) · whole document",
-       7,
-       6,
-       18,
-       0,
-       0
-      ],
-      [
-       "v9.8.1q (query) · no answer",
-       2,
-       3,
-       14,
-       0,
-       9
-      ]
-     ]
-    },
-    {
-     "type": "notes",
-     "items": [
-      "What differs: only the worked example's line `chunks = order_by_...()   # the order picked for this question`. v9.8.1 shows graph, query or document order, picked for each question from a hash of its text; v9.8.1g always shows graph order and v9.8.1q always query order. The rest is the v9.8.1 prompt: the order text says no order is preferred and none is right for every question. The root judges each answer from the passage around its evidence and, when not confident, reads in an order it has not used. List questions (qampari, quest) read in at least two orders.",
-      "Start: the first `order_by_...()` in the root's code. End: the order of the read the final answer came from. When the run ended through the code's own reads (after the root ran out of steps, looped or gave up), that is the whole document or the untried order the code read in. Otherwise it is the root's last read: `llm_query` in the order it last picked, or `read_whole` (whole document). No answer: the run gave none. Counted from each question's transcript (skylight/ordering/order_flow.py on fox).",
-      "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws). Query example minus the changing example: all five +2.1 (−1.3 to +5.3), nq/hotpotqa/musique −1.2 (−5.5 to +3.0), qampari/quest +7.0 (+1.2 to +13.0). Graph example minus the changing example: all five −0.5 (−3.7 to +2.7), nq/hotpotqa/musique +1.8 (−2.4 to +6.1), qampari/quest −3.9 (−9.0 to +1.2), musique alone +7.3 (+1.8 to +14.5). Query example minus graph example: all five +2.5 (−1.1 to +6.2), qampari/quest +10.9 (+5.2 to +16.8).",
-      "Runs: o128_judge981_nobudget (code skylight_order23), o128_judge981g_nobudget and o128_judge981q_nobudget (skylight_order27, `loop.example_order: bm25-graph` or `bm25-query`; nothing else changed). Each has the same 55 questions per task and no errors. They are not in the explorer or Compare, because the three share one setting there."
      ]
     }
    ]
@@ -50049,6 +51907,1544 @@
     "cost_shown": true
    },
    "note": "qa_1: 54 of 55 answered"
+  },
+  "o128_fix29g_judge_nobudget": {
+   "where": "fox, elk and Prajna",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader); musique on Prajna: A40",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "qampari": [
+     0.2,
+     1.0,
+     0.2,
+     0.6,
+     1.0,
+     0.4,
+     1.0,
+     0.2,
+     0.8,
+     0.4,
+     0.4,
+     1.0,
+     0.8,
+     0.6666666666666666,
+     0.2,
+     0.0,
+     0.2,
+     0.2,
+     1.0,
+     0.0,
+     0.4,
+     0.8,
+     0.8,
+     1.0,
+     0.8,
+     0.8,
+     0.6,
+     0.0,
+     1.0,
+     1.0,
+     0.2,
+     1.0,
+     0.4,
+     0.6,
+     1.0,
+     0.8,
+     0.2,
+     0.0,
+     0.6,
+     0.4,
+     0.8,
+     0.4,
+     0.6,
+     0.4,
+     0.4,
+     0.4,
+     0.2,
+     1.0,
+     0.8,
+     0.2,
+     0.6,
+     0.6,
+     0.8,
+     0.8333333333333334,
+     0.6
+    ],
+    "quest": [
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.5,
+     0.0,
+     0.6666666666666666,
+     0.0,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.5,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.5,
+     0.0
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": null,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "own",
+    "steps": 50,
+    "read_limit": 8192
+   }
+  },
+  "c128_x1cost_g_256mb": {
+   "where": "fox and elk",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+   "perq": {
+    "nq": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "qampari": [
+     0.2,
+     0.8,
+     0.2,
+     0.0,
+     0.2,
+     1.0,
+     0.8,
+     1.0,
+     0.6,
+     0.4,
+     0.4,
+     0.8,
+     0.8,
+     0.6666666666666666,
+     0.2,
+     0.0,
+     0.4,
+     1.0,
+     1.0,
+     0.2,
+     0.0,
+     0.8,
+     0.8,
+     1.0,
+     0.2,
+     0.2,
+     0.8,
+     0.0,
+     1.0,
+     1.0,
+     0.6,
+     0.8,
+     0.6,
+     0.2,
+     1.0,
+     0.8,
+     0.2,
+     0.0,
+     0.8,
+     1.0,
+     1.0,
+     0.4,
+     0.2,
+     0.4,
+     0.6,
+     0.8,
+     0.8,
+     0.6,
+     0.4,
+     0.6,
+     0.0,
+     0.2,
+     1.0,
+     0.8333333333333334,
+     0.6
+    ],
+    "quest": [
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.3333333333333333,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.5,
+     1.0
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 256,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "free",
+    "steps": 50,
+    "cost_shown": true
+   },
+   "cost": {
+    "nq": 44893616,
+    "hotpotqa": 122899844,
+    "musique": 157612698,
+    "qampari": 1160342142,
+    "quest": 2707533547
+   }
+  },
+  "c128_x1cost_g_512mb": {
+   "where": "fox and elk",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+   "perq": {
+    "nq": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "qampari": [
+     0.2,
+     1.0,
+     1.0,
+     0.0,
+     0.8,
+     0.4,
+     0.2,
+     1.0,
+     0.8,
+     0.2,
+     0.6,
+     0.4,
+     0.6,
+     0.6666666666666666,
+     0.2,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.4,
+     0.8,
+     0.8,
+     1.0,
+     0.6,
+     0.6,
+     0.8,
+     1.0,
+     1.0,
+     1.0,
+     0.6,
+     1.0,
+     0.4,
+     0.6,
+     1.0,
+     0.8,
+     0.2,
+     0.0,
+     0.8,
+     0.8,
+     1.0,
+     0.4,
+     0.4,
+     0.6,
+     0.6,
+     0.0,
+     1.0,
+     0.6,
+     0.8,
+     0.4,
+     0.0,
+     0.2,
+     1.0,
+     0.8333333333333334,
+     0.8
+    ],
+    "quest": [
+     1.0,
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.0,
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.5,
+     1.0
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 512,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "free",
+    "steps": 50,
+    "cost_shown": true
+   },
+   "cost": {
+    "nq": 22244515,
+    "hotpotqa": 87695509,
+    "musique": 247527129,
+    "qampari": 2085222207,
+    "quest": 2312442347
+   }
+  },
+  "c128_x1cost_g_1gb": {
+   "where": "fox and elk",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "qampari": [
+     0.2,
+     1.0,
+     0.2,
+     0.0,
+     0.8,
+     0.0,
+     0.6,
+     1.0,
+     0.2,
+     0.2,
+     0.4,
+     0.4,
+     0.6,
+     0.8333333333333334,
+     0.2,
+     0.8,
+     1.0,
+     1.0,
+     0.8,
+     0.0,
+     0.2,
+     0.8,
+     0.8,
+     1.0,
+     0.2,
+     0.8,
+     0.2,
+     0.0,
+     0.2,
+     0.6,
+     0.4,
+     0.8,
+     0.6,
+     0.4,
+     1.0,
+     1.0,
+     0.4,
+     0.0,
+     0.2,
+     0.8,
+     1.0,
+     0.6,
+     1.0,
+     0.8,
+     0.6,
+     0.8,
+     0.4,
+     0.8,
+     0.8,
+     0.4,
+     0.0,
+     0.0,
+     0.8,
+     0.6666666666666666,
+     0.6
+    ],
+    "quest": [
+     1.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.6666666666666666,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.6666666666666666,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.5,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.5,
+     0.3333333333333333
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 1024,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "free",
+    "steps": 50,
+    "cost_shown": true
+   },
+   "cost": {
+    "nq": 23996327,
+    "hotpotqa": 50291647,
+    "musique": 161733271,
+    "qampari": 268810407,
+    "quest": 1717340731
+   }
+  },
+  "c128_x1cost_g_2gb": {
+   "where": "fox and elk",
+   "gpu": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+   "perq": {
+    "nq": [
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hotpotqa": [
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "musique": [
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0,
+     1.0,
+     0.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "qampari": [
+     0.2,
+     1.0,
+     0.2,
+     0.8,
+     0.8,
+     1.0,
+     0.6,
+     0.2,
+     0.6,
+     0.4,
+     0.0,
+     0.2,
+     0.4,
+     0.16666666666666666,
+     1.0,
+     0.8,
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.4,
+     0.8,
+     0.8,
+     1.0,
+     0.2,
+     0.4,
+     1.0,
+     0.0,
+     1.0,
+     0.6,
+     0.4,
+     0.8,
+     0.8,
+     0.6,
+     1.0,
+     0.6,
+     0.6,
+     0.0,
+     0.2,
+     1.0,
+     1.0,
+     0.4,
+     0.8,
+     0.8,
+     0.6,
+     0.8,
+     0.2,
+     1.0,
+     0.8,
+     0.4,
+     0.0,
+     0.0,
+     0.2,
+     0.8333333333333334,
+     0.6
+    ],
+    "quest": [
+     1.0,
+     0.6666666666666666,
+     0.6666666666666666,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     1.0,
+     0.3333333333333333,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.3333333333333333,
+     0.5,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.3333333333333333,
+     0.3333333333333333,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.3333333333333333,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.0,
+     1.0,
+     0.3333333333333333,
+     0.0,
+     0.5,
+     0.3333333333333333,
+     0.0,
+     0.3333333333333333,
+     0.6666666666666666,
+     0.0,
+     0.6666666666666666,
+     1.0,
+     0.0,
+     1.0
+    ]
+   },
+   "setting": {
+    "rlm": "skylight",
+    "len": "128k",
+    "budget_mb": 2048,
+    "budget_applies": true,
+    "order": "judge",
+    "factor": "x1",
+    "read": "free",
+    "steps": 50,
+    "cost_shown": true
+   },
+   "cost": {
+    "nq": 0,
+    "hotpotqa": 11228727,
+    "musique": 0,
+    "qampari": 0,
+    "quest": 305261393
+   }
   }
  },
  "qids": {

@@ -28,6 +28,10 @@ def budget(run):
 
 def name(run):
     s = R[run]["setting"]
+    if run.startswith("c128_x1cost_g_"):
+        return "Budget at ×1, cost shown: v9.8.1g + fixes"
+    if run == "o128_fix29g_judge_nobudget":
+        return "v9.8.1g + fixes: root picks the order and checks its answer"
     if run.startswith("c128_abl_A3_rootorder_arch"):
         return "A3: root picks the order, default read" + ({"25+": ", reads of 25+ chunks", "50+": ", reads of 50+ chunks",
                                                             "100+": ", reads of 100+ chunks"}.get(s["read"], ""))
@@ -233,7 +237,7 @@ def dists_of(r):
 
 def fixed_of(r):
     s = R[r]["setting"]
-    return ([] if s["order"] == "root" else ["order"]) + ([] if s["factor"] == "root" else ["factor"]) + \
+    return ([] if s["order"] in ("root", "judge") else ["order"]) + ([] if s["factor"] == "root" else ["factor"]) + \
            ([] if s["read"] in ("free", "menu") else ["size"])
 
 
@@ -247,7 +251,7 @@ picker_runs = sorted(ORDER_OF_RUNS, key=lambda r: (GROUP_ORDER.index(group_of(r)
 FACETS = [
     ("len", "Benchmark", [("128k", "LOFT-128k"), ("32k", "LOFT-32k"), ("1m", "LOFT-1M")]),
     ("budget", "Memory budget", [("none", "No budget"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
-    ("order", "Ordering", [("root", "Root picks"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
+    ("order", "Ordering", [("root", "Root picks"), ("judge", "Root picks + checks its answer"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
     ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
     ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks"), ("200+", "200+ chunks")]),
 ]
@@ -300,7 +304,7 @@ entry = {
 }
 
 D["entries"] = [e for e in D["entries"] if e["id"] != "root-choices"] + [entry]
-D["updated"] = "2026-12-12"
+D["updated"] = max(D["updated"], "2026-12-12")
 if "what the root chose" not in D["source"]:
     D["source"] += "; Dec 11, what the root chose, counted from the runs' saved per-question metrics"
 DATA.write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
