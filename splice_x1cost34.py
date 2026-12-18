@@ -10,8 +10,13 @@ equal the fox pull fixed34_site.json question for question (skylight/ordering/fi
 twelve runs, plus every read of each question's last attempt and a check that no run read another order). The
 three-order runs' reads and costs: x1cost_site3.json (the Dec 18 pull). Paired intervals as the page's Compare tool:
 questions resampled within each task, Random(7), 4,000 draws.
+Where each final answer came from is counted per question: the pulls' "none" also held answers given without any
+read (no llm_query call ran) and, in one-order runs, answers whose reads the pull did not credit to the order; each
+question's last attempt in checkpoint.jsonl splits them (the three-order runs' per-question sources: the tables of
+the entry "budget-x1-cost-checks").
 Run: python3 splice_x1cost34.py data/skylight_loft_by_date.json <folder with the twelve merged run folders>
-     <fixed34_site.json> <x1cost_site3.json>   (again: rebuilt in place)
+     <fixed34_site.json> <x1cost_site3.json> <folder with the four merged c128_x1cost_fix31_* run folders>
+     (again: rebuilt in place)
 """
 import json
 import random
@@ -21,7 +26,7 @@ from pathlib import Path
 
 from site_results import merge
 
-DATA, PULLED, SITE, SITE3 = (Path(a) for a in sys.argv[1:5])
+DATA, PULLED, SITE, SITE3, JPULL = (Path(a) for a in sys.argv[1:6])
 D = json.loads(DATA.read_text())
 X = json.loads(SITE.read_text())
 X3 = json.loads(SITE3.read_text())
@@ -139,9 +144,60 @@ pool = lambda tag, key, tasks=T: sum(ST[tag][t][key] for t in tasks)
 costs = lambda tag, tasks=T: sorted(PQ[tag][t][q][6] for t in tasks for q in QIDS[t])
 q_at = lambda xs, f: xs[min(len(xs) - 1, int(f * len(xs)))]
 sizes = lambda tag, tasks=T: sorted(x for t in tasks for x in ST[tag][t]["sizes"])
+def empty(p):
+    return p is None or (isinstance(p, (list, tuple)) and not p) or str(p).strip() in ("", "[]", "None")
+
+
+def last_rows(folder, run, t):
+    """Each question's last row in checkpoint.jsonl: its finished attempt (an interrupted one comes first)."""
+    rows = {}
+    for line in open(folder / run / f"{t}_128k" / "checkpoint.jsonl"):
+        r = json.loads(line)
+        rows[r["id"].rsplit(":", 1)[-1]] = r
+    assert sorted(rows) == sorted(QIDS[t]) and all(r.get("finished") for r in rows.values()), (run, t)
+    return rows
+
+
+CK = {tag: {t: last_rows(PULLED if tag in RUN else JPULL, RID[tag], t) for t in T} for tag in TAGS}
+JTAB = {bl["title"].split(": ", 1)[1]: {r[0]: r for r in bl["rows"]} for e in D["entries"] if e["id"] == "budget-x1-cost-checks"
+        for bl in e["blocks"] if bl["type"] == "table" and bl.get("title", "").startswith("Every question, read by read: ")}
+OWN = {"graph": "graph", "query": "query", "doc": "document"}
+
+
+def source(tag, t, q):
+    """query / graph / document / whole: the read the final answer came from; noread: an answer given without any read
+    (no llm_query call ran, no whole read); none: no answer."""
+    r = CK[tag][t][q]
+    m = r.get("metrics") or {}
+    if tag in RUN:
+        x = next(x for x in EX[tag][t] if x["q"] == q)
+        end, reads = x["end"], bool(x["reads"])
+    else:
+        row = JTAB[NAME[tag]][f"{t} {q}"]
+        end, reads = row[4].split(" (")[0], row[3] != "–"
+    if empty(r.get("pred")):
+        assert end == "none", (tag, t, q, end)
+        return "none"
+    if end == "whole":
+        return "whole"
+    if m.get("sub_calls", 0) == 0:
+        assert not reads and not m.get("sub_cache_hits"), (tag, t, q)  # no read logged, none served from the cache
+        return "noread"
+    if end == "none":  # reads ran, but the pull credited none of them to an order: one-order runs only (their one order)
+        assert tag in RUN, (tag, t, q)
+        return OWN[arm_of(tag)]
+    return end
+
+
 ENDS = [("query", "query order", "blue"), ("graph", "graph order", "aqua"), ("document", "document order", "yellow"),
-        ("whole", "whole document", "violet"), ("none", "no answer", "ref")]
-ends = lambda tag: {k: sum(ST[tag][t]["end"].get(k, 0) for t in T) for k, _, _ in ENDS}
+        ("whole", "whole document", "violet"), ("noread", "answered without any read", "orange"), ("none", "no answer", "ref")]
+ANS = {tag: {t: {q: source(tag, t, q) for q in QIDS[t]} for t in T} for tag in TAGS}
+ends = lambda tag: {k: sum(v == k for t in T for v in ANS[tag][t].values()) for k, _, _ in ENDS}
+for tag in TAGS:  # every question the pull counted as answered from an order or the whole document keeps that source,
+    for t in T:   # unless no read ran at all
+        assert all(ANS[tag][t][q] in (k, "noread") for k in ("query", "graph", "document", "whole") for q in QIDS[t]
+                   if (next(x["end"] for x in EX[tag][t] if x["q"] == q) if tag in RUN
+                       else JTAB[NAME[tag]][f"{t} {q}"][4].split(" (")[0]) == k), (tag, t)
 for tag in TAGS:
     assert sum(ends(tag).values()) == 275, (tag, ends(tag))
     assert pool(tag, "whole_end") == 0, tag  # under a budget nothing reads the whole document for the root
@@ -172,9 +228,14 @@ w_fixed, w_judge = wr(list(RUN)), wr([f"judge_{b}" for b in BUDGETS])
 rng = lambda a: f"{min(mean(f'{a}_{b}') for b in BUDGETS):.1f}–{max(mean(f'{a}_{b}') for b in BUDGETS):.1f}"
 cheaper = [tag for tag in RUN if sum(costs(tag)) < sum(costs(f"judge_{bud_of(tag)}"))]
 assert len(cheaper) == 11 and "graph_2gb" not in cheaper, cheaper
-nones = lambda k: [ends(f"{k}_{b}")["none"] for b in BUDGETS]
-none_rng = lambda k: f"{min(nones(k))} to {max(nones(k))}"
-assert min(min(nones(a)) for a in ARMS) > max(nones("judge")), {k: nones(k) for k in ["judge"] + ARMS}  # every one-order run gives up more
+count = lambda k, src: [ends(f"{k}_{b}")[src] for b in BUDGETS]
+rng_of = lambda xs: f"{min(xs)} to {max(xs)}"
+noans, noread = (lambda k: count(k, "none")), (lambda k: count(k, "noread"))
+# graph and document order alone give up more often than three orders, at every budget; query order alone does not
+assert all(min(noans(a)) > max(noans("judge")) for a in ("graph", "doc")), {k: noans(k) for k in ["judge"] + ARMS}
+assert min(noans("query")) <= max(noans("judge")), noans("query")
+# every one-order run answers without any read more often than any three-order run
+assert min(min(noread(a)) for a in ARMS) > max(noread("judge")), {k: noread(k) for k in ["judge"] + ARMS}
 
 entry = {
     "id": "budget-fixed-order",
@@ -197,11 +258,15 @@ entry = {
                  f"{gap('doc')[0]:.1f} to {gap('doc')[1]:.1f} points lower, clear at every budget. Query order loses "
                  f"mainly on the list tasks (clear at 3 of the 4 budgets; never clear on nq, hotpotqa and musique "
                  f"together); graph and document order lose clearly on both the single-answer and the list tasks. "
-                 f"With one order the root ended with no answer far more often: {none_rng('query')} (query order), "
-                 f"{none_rng('graph')} (graph order) and {none_rng('doc')} (document order) of 275 questions per run, "
-                 f"against {none_rng('judge')} with three orders; it bought the whole document in only {w_fixed[0]} to "
-                 f"{w_fixed[1]} of 275 questions per run ({w_judge[0]} to {w_judge[1]} with three orders). 11 of the 12 "
-                 f"runs cost less per question than three orders at the same budget."),
+                 f"With graph or document order alone the root ended with no answer more often: "
+                 f"{rng_of(noans('graph'))} and {rng_of(noans('doc'))} of 275 questions per run, against "
+                 f"{rng_of(noans('judge'))} with three orders ({rng_of(noans('query'))} with query order alone). With "
+                 f"one order it also answered far more often without any read (no llm_query call ran): "
+                 f"{rng_of(noread('query'))} (query), {rng_of(noread('graph'))} (graph) and {rng_of(noread('doc'))} "
+                 f"(document) questions per run, against {rng_of(noread('judge'))} with three orders. It bought the "
+                 f"whole document in only {w_fixed[0]} to {w_fixed[1]} of 275 questions per run ({w_judge[0]} to "
+                 f"{w_judge[1]} with three orders). 11 of the 12 runs cost less per question than three orders at the "
+                 f"same budget."),
     "setup": ["Qwen3.5-4B", "LOFT-128k", "one fixed order: graph, query or document",
               "root checks its answer (v9.8.1g + fixes)", "list checks", "×1", "256 MB, 512 MB, 1 GB, 2 GB", "cost shown",
               "55 questions per task"],
@@ -245,7 +310,7 @@ entry = {
                   for b in BUDGETS for tag in [f"judge_{b}"] + [f"{a}_{b}" for a in ARMS]]},
         {"type": "pies", "title": "Where the final answer came from (all five tasks, 275 questions per run)",
          "legend": [[nm, c] for _, nm, c in ENDS],
-         "pies": [{"name": NAME[tag], "note": "query / graph / document / whole / none: " + " / ".join(str(ends(tag)[k]) for k, _, _ in ENDS),
+         "pies": [{"name": NAME[tag], "note": "query / graph / document / whole / no read / none: " + " / ".join(str(ends(tag)[k]) for k, _, _ in ENDS),
                    "parts": [ends(tag)[k] for k, _, _ in ENDS]}
                   for b in BUDGETS for tag in [f"judge_{b}"] + [f"{a}_{b}" for a in ARMS]]},
         {"type": "table", "text": True, "title": "Reads per question, by task",
@@ -277,9 +342,9 @@ entry = {
          "intro": "One table per fixed-order run below, every question of the run (open a table to see it); the three-order "
                   "runs' tables are in the entry \"Budgets at ×1 + list checks\":",
          "items": ["Start: the first order the root assigned (with one order, that order; none when it never assigned "
-                   "one). Answer from: the order of the read the final answer came from (as in the pies above), whole: "
-                   "the whole document, none: no answer. When the root answered without the read its code named ever "
-                   "running, the row says “no read ran”.",
+                   "one). Answer from: the order of the read the final answer came from (as in the pies above); whole: "
+                   "the whole document; no read: an answer given without any read (no llm_query call ran); none: no "
+                   "answer.",
                    "Reads, in the order they were made: the order (q query, g graph, d document, w the whole document, o "
                    "text the root picked itself) and the read's served tokens.",
                    "Score: 100 or 0 (subspan match) on nq, hotpotqa and musique; the share of the gold list named (coverage) on "
@@ -304,7 +369,7 @@ for b in BUDGETS:
         for t in T:
             for q in EX[tag][t]:
                 rd = " ".join(f"{x[0]}{tok(x[1])}" for x in q["reads"]) or "–"
-                end = q["end"] + (" (no read ran)" if not q["reads"] and q["end"] != "none" else "")
+                end = {"noread": "no read"}.get(ANS[tag][t][q["q"]], ANS[tag][t][q["q"]])
                 rows.append([f"{t} {q['q']}", f"{round(q['score'], 1):g}", q["start"], rd, end, short_cost(q["cost"]),
                              (q["list_end"] or "–").replace("_", " ") if t in LISTS else "–", q["check2"] or "–"])
         entry["blocks"].append({"type": "table", "text": True, "title": f"Every question, read by read: {NAME[tag]}",
@@ -323,6 +388,11 @@ entry["blocks"].append({"type": "notes", "items": [
     "document order start at the same chunk as with three orders, the best BM25 match for the question; with three "
     "orders the prompt finds it as order_by_query()[0], with one it calls best_match(), which returns that chunk, since "
     "the query order is not offered.",
+    "Where the final answer came from: the order of the read it came from, the whole document, an answer given "
+    "without any read (no llm_query call ran: the root answered from its own code), or no answer, from each "
+    "question's last attempt. In a one-order run, an answer whose reads the pull did not credit to an order counts for "
+    f"the one order (no run read another). The pies of the earlier budget entries count the answers given without any "
+    f"read under no answer: {rng_of(noread('judge'))} of 275 per run for the three-order runs here.",
     "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws); a "
     "difference is clear when its interval leaves out 0. End: the order of the read the final answer came from, as in "
     "the entry \"Budgets at ×1 + list checks\". Cost: each question's logged cost, recomputed from its reads with the "
