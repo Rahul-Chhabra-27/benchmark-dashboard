@@ -2,17 +2,23 @@
 
 The root picks the reading order and validates every answer from the passage around its evidence, reading another order
 when not confident; the prompt's worked example is set to graph order (judge v9.8.1g, the one version used from Dec 17).
-Two arms, one Method chip each, both "No budget":
-- ref:  v9.8.1g + the order29 fixes (o128_fix29g_judge_nobudget, Dec 17);
-- both: the same + the two list checks of order31 (o128_fix31both_judge_nobudget, Dec 17-18).
+Three arms, one Method chip each, each with its no-budget run and its GPU memory budget runs:
+- ref:  v9.8.1g + the order29 fixes: no budget (o128_fix29g_judge_nobudget, Dec 17) and 256 MB, 512 MB, 1 GB, 2 GB with
+        every read at ×1, reads past the budget offloaded to CPU memory and charged, the cost shown to the root
+        (c128_x1cost_g_<budget>, Dec 17);
+- both: the same + the two list checks of order31: no budget (o128_fix31both_judge_nobudget, Dec 17-18) and the same
+        four budgets (c128_x1cost_fix31_<budget>, Dec 18);
+- cmp:  v9.8.1g without the fixes, the root picking ×1, ×2, ×4 or ×8 for each read: no budget (o128_judge981g_nobudget,
+        Dec 16-17) and 64 MB, 128 MB (c128_j981g_root_<budget>, Dec 17-18; nq and hotpotqa only).
 These replace the Dec 16-17 arms v9.8.1 / v9.8.1g / v9.8.1q (their data stays in data/skylight_judge_main.json and in
-the Skylight page's entry "The example's order"). The same 55 LOFT-128k questions per task in both. Every question's
-prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fix31.json (site_pull_fix31.py on fox:
-each question's answers, prediction and score with the run repo's LOFT scorer, and each task's metrics).
+the Skylight page's entry "The example's order"). The same 55 LOFT-128k questions per task everywhere. Every question's
+prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fix31.json (site_pull_fix31.py on fox),
+data/skylight_judge_main.json (the v9.8.1g no-budget run) and data/skylight_main_budgets.json (main_budget_rows.py:
+the budget runs, scored with the site's LOFT scorer).
 
 index.html is rewritten as main_page.build writes it (template.html + DATA), so CI's rebuild gives the same page; the
 other tabs pass through unchanged, and running it again replaces this tab's variants.
-Run: python3 splice_skylight_main.py data/skylight_main_fix31.json
+Run: python3 splice_skylight_main.py data/skylight_main_fix31.json data/skylight_main_budgets.json data/skylight_judge_main.json
 """
 import csv
 import io
@@ -26,61 +32,98 @@ from main_page import PREVIEW_ROWS, _first, extract_data
 HERE = Path(__file__).resolve().parent
 GROUP, GROUP_TITLE = "skylight-loft128k", "Skylight RLM · LOFT 128K"
 TASKS = ["nq", "hotpotqa", "musique", "qampari", "quest"]
-BUDGET = "No budget"
-ARM = {"ref": "Root validates · graph example + fixes (v9.8.1g, Dec 17)",
-       "both": "Root validates · graph example + fixes + list checks (v9.8.1g, Dec 18)"}
-WHAT = {"ref": "v9.8.1g with the order29 fixes",
-        "both": ("v9.8.1g with the order29 fixes and the two list checks (a list is confirmed only when most of it is "
-                 "found again; a FINAL list stands only when most of its items were found in two orders)")}
-WHEN = {"ref": "Dec 17 2026", "both": "Dec 17-18 2026"}
+NOB = "No budget"
+X1 = {"256 MB": "256mb", "512 MB": "512mb", "1 GB": "1gb", "2 GB": "2gb"}
+CMP = {"64 MB": "64mb", "128 MB": "128mb"}
+X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU memory and charged, the cost model and "
+          "each read's cost are shown to the root, and the whole-document read is the root's own choice")
+CMP_HOW = ("the root picks ×1, ×2, ×4 or ×8 (KV compression on fixed kvpress servers) for each read; a read that still "
+           "does not fit is offloaded to CPU memory and charged, and the cost model and each read's cost are shown to "
+           "the root")
+# arm -> (Method chip, what the arm is, the entry on the Skylight page, [(budget, source, key, when, how)])
+ARMS = {
+    "ref": ("Root validates · graph example + fixes (v9.8.1g, Dec 17)", "v9.8.1g with the order29 fixes",
+            "\"Budgets at ×1, cost shown\"",
+            [(NOB, "fix31", "ref", "Dec 17 2026", None)]
+            + [(b, "budgets", f"x1cost_g_{k}", "Dec 17 2026", X1_HOW) for b, k in X1.items()]),
+    "both": ("Root validates · graph example + fixes + list checks (v9.8.1g, Dec 18)",
+             "v9.8.1g with the order29 fixes and the two list checks (a list is confirmed only when most of it is found "
+             "again; a FINAL list stands only when most of its items were found in two orders)",
+             "\"List checks\" (no budget) and \"Budgets at ×1 + list checks\"",
+             [(NOB, "fix31", "both", "Dec 17-18 2026", None)]
+             + [(b, "budgets", f"x1cost_fix31_{k}", "Dec 18 2026", X1_HOW) for b, k in X1.items()]),
+    "cmp": ("Root validates · graph example, root picks the compression (v9.8.1g, Dec 17-18)",
+            "v9.8.1g without the order29 fixes; under a budget the root also picks each read's compression",
+            "\"The example's order\" (no budget) and \"Compression budgets, the root picks the factor\"",
+            [(NOB, "judge", "v9.8.1g", "Dec 16-17 2026", None)]
+            + [(b, "budgets", f"j981g_root_{k}", "Dec 17-18 2026", CMP_HOW) for b, k in CMP.items()]),
+}
 
-src = json.loads(Path(sys.argv[1]).read_text())
+SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
+assert SRC["judge"]["runs"]["v9.8.1g"] == "o128_judge981g_nobudget" and SRC["fix31"]["runs"]["both"] == "o128_fix31both_judge_nobudget"
+
+
+def tasks_of(src, key):
+    return [t for t in TASKS if t in src["rows"][key]]
+
+
 index, template = HERE / "index.html", HERE / "template.html"
 data = extract_data(index.read_text())
 assert not any(d.get("group") == PUSHED for d in data), "rebuild from a page without pushed runs"
 kept = [d for d in data if d.get("group") != GROUP]
 files, new = {}, []
-for ver, arm in ARM.items():
-    run = src["runs"][ver]
-    assert src["models"][ver] == {t: ["Qwen/Qwen3.5-4B"] for t in TASKS}, src["models"][ver]
-    tasks, shared = {}, None
-    for t in TASKS:
-        rows = src["rows"][ver][t]
-        assert len(rows) == 55 and not any(x["error"] for x in rows), (ver, t)
-        m = src["metrics"][ver][t]
-        key = "coverage" if t in ("qampari", "quest") else "subspan_em"
-        primary = 100 * sum(x["score"] for x in rows) / len(rows)
-        assert abs(primary - 100 * m[key]) < 1e-6, (ver, t, primary, m[key])
-        scores = {k: 100 * v for k, v in m.items() if k in ("em", "subspan_em", "f1", "coverage")}
-        shared = set(scores) if shared is None else shared & set(scores)
-        scores["primary_score"] = primary
-        path = f"downloads/skylight/{run}/{t}_128k.csv"
-        buf = io.StringIO()
-        w = csv.writer(buf, lineterminator="\n")
-        w.writerow(["question", "answers", "predicted_answer", "score", "error"])
-        for x in rows:
-            w.writerow([f"{t}_128k question {x['q']}", json.dumps(x["answers"], ensure_ascii=False), x["pred"] or "",
-                        f"{x['score']:.6g}", ""])
-        files[path] = buf.getvalue()
-        preview = [{"row": i + 1, "question": f"{t}_128k question {x['q']}", "reference": _first(x["answers"]),
-                    "prediction": x["pred"] or "", "raw_match": bool(x["score"]), "score": round(x["score"], 3)}
-                   for i, x in enumerate(rows[:PREVIEW_ROWS])]
-        tasks[f"{t}_128k"] = {BUDGET: {
-            "scores": scores, "samples": len(rows), "retained_tokens": None, "original_tokens": None,
-            "retained_gb": None, "compression": None, "prediction_url": path, "prediction_preview": preview,
-            "fraction": None}}
+for arm, (chip, what, entry, points) in ARMS.items():
+    tasks, shared, prov, brief, runs, gaps = {}, None, {}, {}, [], {}
+    for budget, name, key, when, how in points:
+        src = SRC[name]
+        run = src["runs"][key]
+        runs.append(run)
+        for t in tasks_of(src, key):
+            assert src["models"][key][t] == ["Qwen/Qwen3.5-4B"], (key, t, src["models"][key][t])
+            rows = src["rows"][key][t]
+            assert len(rows) == 55 and not any(x["error"] for x in rows), (key, t)
+            m = src["metrics"][key][t]
+            metric = "coverage" if t in ("qampari", "quest") else "subspan_em"
+            primary = 100 * sum(x["score"] for x in rows) / len(rows)
+            assert abs(primary - 100 * m[metric]) < 1e-6, (key, t, primary, m[metric])
+            scores = {k: 100 * v for k, v in m.items() if k in ("em", "subspan_em", "f1", "coverage")}
+            shared = set(scores) if shared is None else shared & set(scores)
+            scores["primary_score"] = primary
+            path = f"downloads/skylight/{run}/{t}_128k.csv"
+            buf = io.StringIO()
+            w = csv.writer(buf, lineterminator="\n")
+            w.writerow(["question", "answers", "predicted_answer", "score", "error"])
+            for x in rows:
+                w.writerow([f"{t}_128k question {x['q']}", json.dumps(x["answers"], ensure_ascii=False), x["pred"] or "",
+                            f"{x['score']:.6g}", ""])
+            files[path] = buf.getvalue()
+            preview = [{"row": i + 1, "question": f"{t}_128k question {x['q']}", "reference": _first(x["answers"]),
+                        "prediction": x["pred"] or "", "raw_match": bool(x["score"]), "score": round(x["score"], 3)}
+                       for i, x in enumerate(rows[:PREVIEW_ROWS])]
+            tasks.setdefault(f"{t}_128k", {})[budget] = {
+                "scores": scores, "samples": len(rows), "retained_tokens": None, "original_tokens": None,
+                "retained_gb": None, "compression": None, "prediction_url": path, "prediction_preview": preview,
+                "fraction": None}
+        only = "" if len(tasks_of(src, key)) == len(TASKS) else f"; {' and '.join(tasks_of(src, key))} only"
+        for t in TASKS:  # a budget run only on some tasks (the compression arm): its chip stays usable
+            if t not in tasks_of(src, key):
+                gaps.setdefault(f"{t}_128k", []).append(budget)
+        brief[budget] = f"run {run}, {when}, fox and elk{only}"
+        prov[budget] = brief[budget] + (f": a GPU memory budget of {budget}, {how}" if how else "")
+    budgets = [p[0] for p in points]
     new.append({
-        "id": f"{GROUP}:{run}", "title": f"{arm} · {run}", "group": GROUP, "group_title": GROUP_TITLE,
-        "precision": arm, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": [BUDGET],
-        "provenance": (f"Skylight RLM on LOFT-128k, x1, no KV budget: the root picks the reading order (graph, query or "
-                       f"document) and validates every answer from the passage around its evidence, reading another "
-                       f"order when not confident; the prompt's worked example is set to graph order. This arm: "
-                       f"{WHAT[ver]}. Run {run}, {WHEN[ver]} on fox and elk; the same 55 questions per task in both "
-                       f"arms. Primary score: coverage (qampari, quest) / subspan_em (the others), with the run's LOFT "
-                       f"scorer. Each check alone, paired intervals, and where each question started and ended, with "
-                       f"charts: Skylight page, entry \"List checks\". Under Prediction verification, each question's "
-                       f"answer and score."),
-        "budget_provenance": {BUDGET: f"run {run}, {WHEN[ver]}, fox and elk"}, "tasks": tasks,
+        "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
+        "precision": chip, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": budgets,
+        "provenance": (f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
+                       f"validates every answer from the passage around its evidence, reading another order when not "
+                       f"confident; the prompt's worked example is set to graph order. This arm: {what}. No budget: "
+                       f"every read at x1, cut at 8,192 tokens ({brief[NOB]}). With a GPU memory budget, "
+                       f"{points[1][4]} (" + "; ".join(f"{b}: {brief[b]}" for b in budgets[1:])
+                       + "). The same 55 questions per task in every run. Primary score: coverage "
+                       f"(qampari, quest) / subspan_em (the others), with the LOFT scorer. Paired intervals, costs and "
+                       f"how each question ended, with charts: Skylight page, entry {entry}. Under Prediction "
+                       f"verification, each question's answer and score."),
+        "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
         "excluded": [], "updated": "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
@@ -95,4 +138,6 @@ payload = json.dumps(merged, separators=(",", ":")).replace("</", "<\\/")
 index.write_text(template.read_text().replace("__DASHBOARD_DATA__", payload))
 print(f"index.html: {len(kept)} passed through, {len(data) - len(kept)} replaced, {len(new)} added; {len(files)} CSVs")
 for v in new:
-    print(" ", v["precision"], {t: round(c[BUDGET]["scores"]["primary_score"], 1) for t, c in v["tasks"].items()})
+    print(" ", v["precision"])
+    for b in v["budgets"]:
+        print("    ", b, {t: round(c[b]["scores"]["primary_score"], 1) for t, c in v["tasks"].items() if b in c})
