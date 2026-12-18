@@ -10,6 +10,8 @@ Three arms, one Method chip each, each with its no-budget run and its GPU memory
         four budgets (c128_x1cost_fix31_<budget>, Dec 18);
 - cmp:  v9.8.1g without the fixes, the root picking ×1, ×2, ×4 or ×8 for each read: no budget (o128_judge981g_nobudget,
         Dec 16-17) and 64 MB, 128 MB (c128_j981g_root_<budget>, Dec 17-18; nq and hotpotqa only).
+- fixedquery / fixedgraph / fixeddoc (Dec 18-19): the "both" arm's code and budgets with ONE fixed order offered
+        instead of three (c128_x1cost_fixed{query,graph,doc}_<budget>, skylight_order34 54f9d53; no no-budget run).
 These replace the Dec 16-17 arms v9.8.1 / v9.8.1g / v9.8.1q (their data stays in data/skylight_judge_main.json and in
 the Skylight page's entry "The example's order"). The same 55 LOFT-128k questions per task everywhere. Every question's
 prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fix31.json (site_pull_fix31.py on fox),
@@ -57,7 +59,15 @@ ARMS = {
             "\"The example's order\" (no budget) and \"Compression budgets, the root picks the factor\"",
             [(NOB, "judge", "v9.8.1g", "Dec 16-17 2026", None)]
             + [(b, "budgets", f"j981g_root_{k}", "Dec 17-18 2026", CMP_HOW) for b, k in CMP.items()]),
+    # Dec 18-19: the "both" arm's budget runs with ONE fixed order offered instead of three (no no-budget run)
+    **{f"fixed{a}": (f"Root validates · {nm} only + fixes + list checks (v9.8.1g, Dec 18)",
+                     f"v9.8.1g with the order29 fixes and the two list checks, offered only the {nm}: the three-order "
+                     f"prompt word for word, with the other orders' reading notes and example taken out",
+                     "\"One fixed order under a budget\"",
+                     [(b, "budgets", f"x1cost_fixed{a}_{k}", "Dec 18 2026", X1_HOW) for b, k in X1.items()])
+       for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))},
 }
+ONE = {f"fixed{a}": nm for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))}
 
 SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
 assert SRC["judge"]["runs"]["v9.8.1g"] == "o128_judge981g_nobudget" and SRC["fix31"]["runs"]["both"] == "o128_fix31both_judge_nobudget"
@@ -114,18 +124,24 @@ for arm, (chip, what, entry, points) in ARMS.items():
     new.append({
         "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
         "precision": chip, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": budgets,
-        "provenance": (f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
-                       f"validates every answer from the passage around its evidence, reading another order when not "
-                       f"confident; the prompt's worked example is set to graph order. This arm: {what}. No budget: "
-                       f"every read at x1, cut at 8,192 tokens ({brief[NOB]}). With a GPU memory budget, "
-                       f"{points[1][4]} (" + "; ".join(f"{b}: {brief[b]}" for b in budgets[1:])
-                       + "). The same 55 questions per task in every run. Primary score: coverage "
+        "provenance": ((f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
+                        f"validates every answer from the passage around its evidence, reading another order when not "
+                        f"confident; the prompt's worked example is set to graph order. This arm: {what}. No budget: "
+                        f"every read at x1, cut at 8,192 tokens ({brief[NOB]}). With a GPU memory budget, "
+                        f"{points[1][4]} (" + "; ".join(f"{b}: {brief[b]}" for b in budgets[1:]) + ")")
+                       if arm not in ONE else
+                       (f"Skylight RLM on LOFT-128k with one fixed reading order: the root reads only in the {ONE[arm]} "
+                        f"and validates every answer from the passage around its evidence; once that order is judged "
+                        f"no, the prompt's rules lead to the whole document, which under a budget only the root can "
+                        f"buy. This arm: {what}. With a GPU memory budget, {points[0][4]} ("
+                        + "; ".join(f"{b}: {brief[b]}" for b in budgets) + "); no no-budget run")
+                       + ". The same 55 questions per task in every run. Primary score: coverage "
                        f"(qampari, quest) / subspan_em (the others), with the LOFT scorer. Paired intervals, costs and "
                        f"how each question ended, with charts: Skylight page, entry {entry}. Under Prediction "
                        f"verification, each question's answer and score."),
         "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
-        "excluded": [], "updated": "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
+        "excluded": [], "updated": "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
 at = max(i for i, d in enumerate(kept) if d.get("group") == "loft128k") + 1  # the tab right after LOFT 128K
 merged = kept[:at] + new + kept[at:]
