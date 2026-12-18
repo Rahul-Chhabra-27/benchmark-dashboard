@@ -39,8 +39,8 @@ assert X["tasks"] == TASKS, X["tasks"]
 NAME = {"ref": "before: v9.8.1g + fixes", "strict": "+ check 1: confirm only when most of the list is found again",
         "final": "+ check 2: a FINAL stands only when most items were found in two orders", "both": "+ both checks"}
 # the score table's row names: the explorer and Compare name a run after its first table row (the reference's
-# first row is in the Dec 17 budget entry, "v9.8.1g + fixes · no budget")
-TABLE_NAME = {"ref": "v9.8.1g + fixes · no budget", "both": "v9.8.1g + fixes + list checks · no budget"}
+# first row is in the Dec 17 budget entry); the explorer adds the budget itself (" · No budget")
+TABLE_NAME = {"ref": "v9.8.1g + fixes", "both": "v9.8.1g + fixes + list checks"}
 SHORT = {"ref": "before", "strict": "check 1", "final": "check 2", "both": "both checks"}
 COLOR = {"ref": "ref", "strict": "orange", "final": "aqua", "both": "blue"}  # the page's named colours
 GPU = "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)"

@@ -855,7 +855,7 @@ function widen(k) {
 // "Shown to the root" while the read size is Default: every cost-shown run is Root picks), the read size, compression
 // and cost rows are switched to what was run with it: the runs needing the fewest rows changed win (the read size is
 // changed first, then the compression, then the cost), and only the rows they need are changed.
-const MULTI = new Set(["order", "factor"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14)
+const MULTI = new Set(["method", "order", "factor"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14; Method too, Dec 18)
 function fit(k) {
   if (inLen().some(counts)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
@@ -878,7 +878,7 @@ function chips(k, items, swatch = false) {
   const have = new Set(valuesOf(k)), shown = items.filter(([v]) => have.has(v));
   return shown.map(([v, text, tip]) => {
     const on = EX.f[k].has(v);
-    return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(tip + " (Ctrl/⌘-click to add it to the others)")}">${
+    return `<button type="button" class="ochip${on ? " active" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" title="${esc(tip + (MULTI.has(k) ? " (click to add or remove it)" : " (Ctrl/⌘-click to add it to the others)"))}">${
       swatch ? `<i class="swatch" style="background:${COLORS[0]}"></i>` : ""}${esc(text)}</button>`;
   }).join("") + (shown.length > 1 ? `<button type="button" class="ochip ochip-all" data-k="${k}" data-all="1" title="Every setting in this row">All</button>` : "");
 }
@@ -893,8 +893,8 @@ function renderControls() {
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="${EX.len === "ruler128k" ? "RULER's string match: the share of the expected strings in the answer" : "subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest"}">` +
       `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
-    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it (Ordering and Compression: click to add or remove); Ctrl/⌘-click to add another, or All.</p>` +
-    row("Method", chips("method", METHODS)) +
+    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it (Method, Ordering and Compression: click to add or remove); Ctrl/⌘-click to add another, or All.</p>` +
+    row("Method (multi-select)", chips("method", METHODS)) +
     row("Ordering (multi-select)", chips("order", ORDERS)) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
     row("Read size", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
