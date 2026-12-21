@@ -28,6 +28,10 @@ def budget(run):
 
 def name(run):
     s = R[run]["setting"]
+    if run.startswith("c128_eq40_cmpg_"):  # Dec 21, equal settings (named as the user asked)
+        return "Budget RLM + compression"
+    if run.startswith("c128_eq40_x1_"):
+        return "Budget RLM"
     if run.startswith("c128_x1cost_g_"):
         return "Budget at ×1, cost shown: v9.8.1g + fixes"
     if run == "o128_fix29g_judge_nobudget":
@@ -117,8 +121,9 @@ def size_row(r):
             pct(sum(8192 < x <= 32768 for x in z), len(z)), pct(sum(x > 32768 for x in z), len(z))]
 
 
-# ---------- numbers for the text
-ao, af = merged(r128(root_order)), merged(r128(root_factor))
+# ---------- numbers for the text (about the runs up to Dec 18; the Dec 21 equal-settings runs are only in the picker)
+EQ40 = lambda r: r.startswith("c128_eq40_")
+ao, af = merged(r128([r for r in root_order if not EQ40(r)])), merged(r128([r for r in root_factor if not EQ40(r)]))
 x8 = af["f"].get("x8", 0) / af["reads"]
 x24 = (af["f"].get("x2", 0) + af["f"].get("x4", 0)) / af["reads"]
 comp_all = af["comp_known"]
@@ -247,12 +252,13 @@ def group_of(r):
     return f"LOFT-{R[r]['setting']['len']} · {budget(r)}"
 
 
-GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "32k", "1m") for b in ("No budget", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
+GROUP_ORDER = [f"LOFT-{L} · {b}" for L in ("128k", "32k", "1m")
+               for b in ("No budget", "25 MB", "50 MB", "100 MB", "150 MB", "256 MB", "512 MB", "1 GB", "2 GB", "4 GB")]
 picker_runs = sorted(ORDER_OF_RUNS, key=lambda r: (GROUP_ORDER.index(group_of(r)), name(r)))
 # The run's setting as clickable facets, where it first appeared, and its mean score.
 FACETS = [
     ("len", "Benchmark", [("128k", "LOFT-128k"), ("32k", "LOFT-32k"), ("1m", "LOFT-1M")]),
-    ("budget", "Memory budget", [("none", "No budget"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
+    ("budget", "Memory budget", [("none", "No budget"), ("25", "25 MB"), ("50", "50 MB"), ("100", "100 MB"), ("150", "150 MB"), ("256", "256 MB"), ("512", "512 MB"), ("1024", "1 GB"), ("2048", "2 GB"), ("4096", "4 GB")]),
     ("order", "Ordering", [("root", "Root picks"), ("judge", "Root picks + checks its answer"), ("bm25-graph", "Graph order"), ("bm25-query", "Query order"), ("document", "No ordering")]),
     ("factor", "Compression", [("x1", "×1 (none)"), ("root", "Root picks"), ("x2", "×2"), ("x4", "×4"), ("x8", "×8"), ("smallest", "Only when needed")]),
     ("read", "Read size", [("own", "Default"), ("free", "Root picks"), ("menu", "Root picks from a list"), ("25+", "25+ chunks"), ("50+", "50+ chunks"), ("100+", "100+ chunks"), ("200+", "200+ chunks")]),
@@ -290,7 +296,8 @@ picker = {"type": "choices", "facets": [{"key": k, "name": n, "values": [list(v)
 entry = {
     "id": "root-choices", "short": "What the root chose", "start": "2026-12-11", "end": "2026-12-11", "kind": "results",
     "title": "What the root chose",
-    "finished": f"Dec 11, from the saved answers of {len(C)} runs (Nov 30 – Dec 7); no new runs",
+    "finished": f"Dec 11, from the saved answers of {len(C)} runs (Nov 30 – Dec 7; later runs added as they finished, the last on "
+                f"{'Dec 21' if any(map(EQ40, C)) else 'Dec 18'}); no new runs",
     "where": "fox" + (" and Prajna" if any(R[r]["where"] == "prajna" for r in C) else ""),
     "takeaway": (f"Of the reads from an order: query order {100 * query_share:.0f}%, graph order {100 * graph_share:.0f}%, document order {100 * doc_share:.0f}%; ×8 or ×1 and almost "
                  f"never ×2 or ×4; {100 * af['un'] / comp_all:.0f}% of compressed reads would have fit uncompressed."),
@@ -300,6 +307,9 @@ entry = {
         {"type": "notes", "items": [
             "From each question's saved metrics. The order split counts only reads that came from an order (reads of a "
             "piece of the raw text the root cut itself are left out). Read sizes count reads of ordered chunks, before compression.",
+            "Runs that check their answer (from Dec 14, Budget RLM and Budget RLM + compression included): when no order "
+            "finds the answer the code reads the whole document itself (×1); that read is not the root's choice and is "
+            "not counted.",
             "Left out for now: A4 and A0 to A3 at 256 MB and 2 GB." + (f" Not here yet: {', '.join(pending)} (on Prajna)." if pending else ""),
         ]},
     ],

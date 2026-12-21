@@ -753,6 +753,12 @@ const FACTORS = [
   ["cheapest", "Cost model picks", "For each read the cost model picks the factor it prices lowest: ×1 when the read fits the budget, else the lightest factor that makes it fit (the root still sees the cost)"],
   ["x2", "×2", "Every read at ×2"], ["x4", "×4", "Every read at ×4"], ["x8", "×8", "Every read at ×8"]];
 const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntries(FACTORS.map(o => [o[0], o]));
+// Chip text of the two root-picks orderings (Dec 21): the user looked for Budget RLM under "Root picks", but it checks
+// its answer, as every run from Dec 14 on does; the chips say which runs each one holds (tables keep the labels above).
+const ORDER_CHIP = {
+  root: ["Root picks (older runs)", "The root picks graph, query or document order, with no answer check (runs up to Dec 14)"],
+  judge: ["Root picks + checks its answer (Budget RLM)", "The root picks the order, checks each answer against the passage around its evidence, and reads another order when it is not confident: every run from Dec 14 on, Budget RLM and Budget RLM + compression included"]};
+const orderChips = () => ORDERS.map(([v, t, tip]) => ORDER_CHIP[v] ? [v, ...ORDER_CHIP[v]] : [v, t, tip]);
 const COSTS = [
   ["none", "Not shown", "The root is not told what its reads cost"],
   ["shown", "Shown to the root", "After every read the root sees what it cost, and its instructions ask it to answer correctly at the lowest total cost. Reads over the budget are charged instead of cut."],
@@ -828,7 +834,21 @@ const passes = x => FACETS.every(k => (BASE_FREE.has(k) && isBase(x)) || (NOBUDG
 const counts = x => passes(x) && (x.s.budget_mb != null || ![...EX.f.budget].some(b => b !== "none") || !facetOn("budget"));
 const valuesOf = k => [...new Set((BASE_FREE.has(k) ? inLen().filter(x => !isBase(x)) : inLen()).map(VAL[k]))];
 const budgetsAt = () => valuesOf("budget").sort((a, b) => (b === "none") - (a === "none") || +a - +b);
-function resetFilters() {
+// The newest comparison (Dec 21): Budget RLM vs Budget RLM + compression at 50 MB (else their smallest budget), every
+// other row set to what those runs were run with. The explorer opens on it, and the "Newest runs" button goes back to it.
+const isNewest = x => /^Budget RLM( \+ compression)? · /.test(x.r.label);
+function newestFilters() {
+  const xs = inLen().filter(isNewest);
+  if (!xs.length) return null;
+  const bs = [...new Set(xs.map(VAL.budget))].sort((a, b) => +a - +b);
+  const of = k => new Set(xs.map(VAL[k]));
+  return {model: new Set(valuesOf("model")), method: of("method"), budget: new Set([bs.includes("50") ? "50" : bs[0]]),
+          order: of("order"), factor: of("factor"), read: of("read"), cost: of("cost")};
+}
+const sameFilters = (a, b) => FACETS.every(k => a[k].size === b[k].size && [...a[k]].every(v => b[k].has(v)));
+function resetFilters(classic = false) {
+  const nf = !classic && newestFilters();
+  if (nf) { EX.f = nf; return; }
   const has = (k, v) => valuesOf(k).includes(v);
   EX.f = {model: new Set(valuesOf("model")),
           method: new Set(has("method", "skylight") ? ["skylight"] : valuesOf("method")),
@@ -855,7 +875,7 @@ function widen(k) {
 // "Shown to the root" while the read size is Default: every cost-shown run is Root picks), the read size, compression
 // and cost rows are switched to what was run with it: the runs needing the fewest rows changed win (the read size is
 // changed first, then the compression, then the cost), and only the rows they need are changed.
-const MULTI = new Set(["budget", "method", "order", "factor", "read", "cost"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14; Method and the budget too, Dec 18; the read size, and the cost with it, Dec 21)
+const MULTI = new Set(["model", "budget", "method", "order", "factor", "read", "cost"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14; Method and the budget too, Dec 18; the read size, the cost and the model too, Dec 21: every row)
 function fit(k) {
   if (inLen().some(counts)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
@@ -885,6 +905,7 @@ function chips(k, items, swatch = false) {
 const row = (label, html) => `<div class="task-filter"><span class="olabel">${label}</span><div class="ochips">${html}</div></div>`;
 function renderControls() {
   const lens = LENS.filter(l => RUNSET.some(x => x.s.len === l));
+  const nf = newestFilters(), nfOn = !!nf && sameFilters(nf, EX.f);
   $("#ex-ctl").innerHTML =
     `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
       `<option value="${l}"${l === EX.len ? " selected" : ""}>${benchName(l)}</option>`).join("")}</select></div>` +
@@ -893,14 +914,16 @@ function renderControls() {
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="${EX.len === "ruler128k" ? "RULER's string match: the share of the expected strings in the answer" : "subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest"}">` +
       `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
-    `<p class="ohint">A run is shown only if it matches every row. Click a setting to pick only it (KV memory budget, Method, Ordering and Compression: click to add or remove); Ctrl/⌘-click to add another, or All.</p>` +
+    `<p class="ohint">A run is shown only if it matches every row. Every row is multi-select: click a setting to add or remove it, or All for the whole row.</p>` +
+    (nf ? row("Newest runs", `<button type="button" class="ochip${nfOn ? " active" : ""}" data-preset="newest" aria-pressed="${nfOn}" title="Budget RLM and Budget RLM + compression (Dec 21) at ${esc(bTxt([...nf.budget][0]))}, every other row set to what they were run with; add budgets in the KV memory budget row">Budget RLM vs Budget RLM + compression</button>`) : "") +
     row("Method (multi-select)", chips("method", METHODS)) +
-    row("Ordering (multi-select)", chips("order", ORDERS)) +
+    row("Ordering (multi-select)", chips("order", orderChips())) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
-    row("Read size", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
-    row("Cost", chips("cost", COSTS)) +
+    row("Read size (multi-select)", chips("read", READS.filter(v => valuesOf("read").includes(v)).map(readItem))) +
+    row("Cost (multi-select)", chips("cost", COSTS)) +
     row("Tasks (multi-select)", TK().map(t =>
-      `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}" title="${esc(t)}">${esc(tl(t))}</button>`).join(""));
+      `<button type="button" class="ochip${EX.tasks.has(t) ? " active" : ""}" data-t="${t}" aria-pressed="${EX.tasks.has(t)}" title="${esc(t)}">${esc(tl(t))}</button>`).join("") +
+      (TK().length > 1 ? `<button type="button" class="ochip ochip-all" data-tall="1" title="Every task">All</button>` : ""));
 }
 const shownTasks = () => TK().filter(t => EX.tasks.has(t));
 const meanOf = x => shownTasks().reduce((a, t) => a + num(x.r.tasks[TK().indexOf(t)]), 0) / shownTasks().length;
@@ -912,7 +935,7 @@ const costName = x => !x.s.cost_shown ? null : x.s.order === "root" && x.s.facto
 const baseName = x => {
   const b = bTxt(bkey(x.s));
   let l = costName(x) || plainName(x.r.label);
-  if (x.s.cost_shown && !/cost shown/.test(l)) l = l.includes(b) ? l.replace(b, `cost shown · ${b}`) : `${l}, cost shown`;
+  if (x.s.cost_shown && !/cost shown/.test(l) && !isNewest(x)) l = l.includes(b) ? l.replace(b, `cost shown · ${b}`) : `${l}, cost shown`;
   return l.includes(b) ? l : `${l} · ${b}`;
 };
 const nameBits = x => ({read: x.s.read === "menu" ? `from ${(x.s.read_sizes || []).join("/")} chunks` : x.s.read === "free" ? "any size" : "default read size",
@@ -988,7 +1011,7 @@ function renderExplorer(push = true) {
 // A method with no run in the selection: say which one setting rules it out, with a button to add what was run
 // (e.g. No budget with compression or the cost shown: without a budget nothing is compressed or charged).
 const FACET_NAME = {budget: "Budget", factor: "Compression", order: "Ordering", read: "Read size", cost: "Cost"};
-const valueName = (k, v) => k === "budget" ? bTxt(v) : k === "order" ? (OL[v] || [v, v])[1] : k === "factor" ? (FL[v] || [v, v])[1]
+const valueName = (k, v) => k === "budget" ? bTxt(v) : k === "order" ? (ORDER_CHIP[v] || OL[v] || [v, v])[ORDER_CHIP[v] ? 0 : 1] : k === "factor" ? (FL[v] || [v, v])[1]
   : k === "read" ? readItem(v)[1] : k === "cost" ? (COSTS.find(c => c[0] === v) || [v, v])[1] : v;
 function blocked(m, t) {
   const cands = inLen().filter(x => VAL.method(x) === m && VAL.read(x) !== "other");
@@ -1043,8 +1066,10 @@ $("#settings").addEventListener("click", e => {
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
+    if (c.dataset.preset) { resetFilters(); renderExplorer(); return; }
     const k = c.dataset.k, v = c.dataset.v, add = e.ctrlKey || e.metaKey || e.shiftKey || MULTI.has(k);
-    if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
+    if (c.dataset.tall) EX.tasks = new Set(TK());
+    else if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
     else if (c.dataset.all) EX.f[k] = new Set(valuesOf(k));
     else if (add) { toggleSet(EX.f[k], v); if (EX.f[k].has(v)) bringIn(k, v); widen(k); }
     else { EX.f[k] = new Set([v]); fit(k); }
@@ -1063,11 +1088,11 @@ $("#settings").addEventListener("change", e => {
   else if (e.target.id === "ex-metric") { EX.metric = e.target.value; renderExplorer(); }
   else if (e.target.classList.contains("tick")) tick(e.target.dataset.id, e.target.checked);
 });
-resetFilters();
 const setHash = (location.hash.match(/^#setting=(.*)$/) || [])[1];
+resetFilters(setHash != null);
 if (setHash != null) {
   const [l, view, ...rest] = setHash.split("/").map(decodeURIComponent);
-  if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; EX.tasks = new Set(TK()); resetFilters(); }
+  if (LENS.includes(l) && RUNSET.some(x => x.s.len === l)) { EX.len = l; EX.tasks = new Set(TK()); resetFilters(true); }
   if (view === "sweep" || view === "task") EX.view = view;
   LINKED.forEach((k, i) => { if (rest[i]) EX.f[k] = new Set(rest[i].split(",")); });
   if (rest[5]) EX.f.method = new Set(rest[5].split(","));
@@ -1139,7 +1164,7 @@ function renderAnalysis() {
   };
   el.innerHTML = `<div class="cardtop"><h2 id="an-h">What the root chose in these runs</h2><div class="oviews" role="group" aria-label="Chart">` +
     `<button type="button" class="oview${AN.kind === "bar" ? " active" : ""}" data-kind="bar">Bar</button><button type="button" class="oview${AN.kind === "pie" ? " active" : ""}" data-kind="pie">Pie</button></div></div>` +
-    `<p class="cap" style="margin:2px 0 6px">The runs picked in the explorer above: how often each setting was used, as a share of all reads, averaged over the five tasks.</p>` +
+    `<p class="cap" style="margin:2px 0 6px">The runs picked in the explorer above: how often each setting was used, as a share of the reads the root made, averaged over the five tasks (when no order finds the answer, the code's own whole-document read at ×1 is not counted).</p>` +
     (runs.length ? block("Ordering: where the reads came from", "order", AN_ORD) + block("Compression: the factor of each read", "factor", AN_FAC) +
                    block("Read size: how big each read was", "size", AN_SIZE, true)
                  : `<p class="cap">Pick a Skylight or archive RLM run in the explorer above.</p>`) +
