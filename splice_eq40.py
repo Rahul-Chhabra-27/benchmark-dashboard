@@ -1,0 +1,311 @@
+"""Add the Dec 21 entry "budget-equal-settings" to data/skylight_loft_by_date.json: under the same settings, the root
+picking the order with every read at ×1 (c128_eq40_x1_<budget>) against the root picking the order and the compression
+(c128_eq40_cmpg_<budget>: a read that fits the budget is read at ×1, a bigger one at a factor above 1 that the root
+picks from the config's ×2, ×4 and ×8), at 50, 100 and 150 MB. Code skylight_order40 b9f0401 (order40g).
+
+Scores of the six runs come from site_results (the LOFT scorer; every task must equal its metrics.json) and must equal
+the fox pull eq40_site.json question for question (skylight/ordering/eq40_site.py: every read of each question's last
+attempt with its factor and cost; each read's cost recomputed from the cost model equals the logged cost). Paired
+intervals as the page's Compare tool: questions resampled within each task, Random(7), 4,000 draws.
+Run: python3 splice_eq40.py data/skylight_loft_by_date.json <folder with the six merged run folders> <eq40_site.json>
+     (again: rebuilt in place)
+"""
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+
+from site_results import merge
+
+DATA, PULLED, SITE = (Path(a) for a in sys.argv[1:4])
+D = json.loads(DATA.read_text())
+X = json.loads(SITE.read_text())
+T = D["tasks"]
+assert T == ["nq", "hotpotqa", "musique", "qampari", "quest"], T
+SINGLE, LISTS = T[:3], T[3:]
+BUDGETS = ["50mb", "100mb", "150mb"]
+LAB = {"50mb": "50 MB", "100mb": "100 MB", "150mb": "150 MB"}
+MB = {"50mb": 50, "100mb": 100, "150mb": 150}
+TOKENS = {"50mb": 1525, "100mb": 3051, "150mb": 4577}
+ARMS = ["x1", "cmp"]
+RUN = {**{f"x1_{b}": f"c128_eq40_x1_{b}" for b in BUDGETS}, **{f"cmp_{b}": f"c128_eq40_cmpg_{b}" for b in BUDGETS}}
+assert X["runs"] == RUN, X["runs"]
+assert X["budget_tokens"] == {tag: TOKENS[tag.split("_")[1]] for tag in RUN}, X["budget_tokens"]
+TAGS = [f"{a}_{b}" for b in BUDGETS for a in ARMS]
+# the score table's row names (the explorer and Compare name a run after its first table row)
+NAME = {**{f"x1_{b}": f"v9.8.1g + fixes + list checks · {LAB[b]} · ×1, cost shown · equal settings" for b in BUDGETS},
+        **{f"cmp_{b}": f"root picks the compression · v9.8.1g + fixes + list checks · {LAB[b]} · cost shown · equal settings"
+           for b in BUDGETS}}
+SHORT = {**{f"x1_{b}": f"{LAB[b]} · order" for b in BUDGETS}, **{f"cmp_{b}": f"{LAB[b]} · order + compression" for b in BUDGETS}}
+SERIES = {"x1": "the root picks the order (every read ×1)", "cmp": "the root picks the order and the compression"}
+COLOR = {"x1": "ref", "cmp": "blue"}  # the page's named colours
+GPU = {"x1": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
+       "cmp": "fox: RTX 6000 Ada (root) + RTX A6000 (reader and the compressed reads); elk: RTX A6000 (root and reader) "
+              "+ RTX A6000 (the compressed reads)"}
+arm_of = lambda tag: tag.split("_")[0]
+bud_of = lambda tag: tag.split("_")[1]
+
+# ---- the six runs, scored by the site itself (rerunning: replaced)
+scratch = json.loads(json.dumps({k: D[k] for k in ("runs", "qids", "tasks", "entries", "headline", "updated")}))
+scratch["runs"] = {k: v for k, v in scratch["runs"].items() if k not in RUN.values()}
+scratch["entries"] = [e for e in scratch["entries"] if not e["id"].startswith("pushed-")]
+assert sorted(p.name for p in PULLED.iterdir() if p.is_dir()) == sorted(RUN.values())
+merge(scratch, PULLED)  # raises if a run is unfinished or its scores do not match metrics.json
+for tag, run in RUN.items():
+    s = scratch["runs"][run]["setting"]
+    assert s["order"] == "judge" and s["budget_mb"] == MB[bud_of(tag)] and s["read"] == "free" and s["cost_shown"], s
+    assert s["factor"] == ("x1" if arm_of(tag) == "x1" else "root"), s
+    D["runs"][run] = {"where": "fox and elk", "gpu": GPU[arm_of(tag)], "perq": scratch["runs"][run]["perq"], "setting": s}
+
+# ---- the fox pull must score every question the same; every read's cost follows the cost model
+QIDS = {t: [str(q).rsplit(":", 1)[-1] for q in D["qids"]["128k"][t]] for t in T}
+PQ = {tag: {t: {row[0]: row for row in X["perq"][tag][t]} for t in T} for tag in TAGS}
+EX = {tag: {t: {q["q"]: q for q in X["ex"][tag][t]} for t in T} for tag in TAGS}
+ST = X["stats"]
+late = 0
+for tag in TAGS:
+    for t in T:
+        page = D["runs"][RUN[tag]]["perq"][t]
+        assert None not in page and sorted(PQ[tag][t]) == sorted(QIDS[t]) == sorted(EX[tag][t]), (tag, t)
+        for q, p in zip(QIDS[t], page):
+            assert abs(100 * p - PQ[tag][t][q][1]) < 1e-3, (tag, t, q, p, PQ[tag][t][q][1])
+            assert abs(EX[tag][t][q]["score"] - PQ[tag][t][q][1]) < 1e-6, (tag, t, q)
+        c = X["checks"][tag][t]
+        assert all(x.endswith(":earlier-attempt-reads") for x in c["reads_not_aligned"]) and not c["cost_mismatch"], (tag, t, c)
+        late += len(c["reads_not_aligned"])
+        if arm_of(tag) == "x1":  # the order runs read only at ×1
+            assert all(rd[2] == 1 for q in EX[tag][t].values() for rd in q["reads"]), (tag, t)
+        else:  # the compression runs: over the budget the root's reads are compressed; only the code's own reads go at ×1
+            assert all(rd[2] in (1, 2, 4, 8) for q in EX[tag][t].values() for rd in q["reads"]), (tag, t)
+
+# cost per question as splice_cost.py stores it (mean over the scored questions, rounded)
+for tag in TAGS:
+    D["runs"][RUN[tag]]["cost"] = {t: round(sum(PQ[tag][t][q][5] for q in QIDS[t]) / len(QIDS[t])) for t in T}
+
+P = {tag: {t: D["runs"][RUN[tag]]["perq"][t] for t in T} for tag in TAGS}
+tmean = lambda tag, t: 100 * sum(P[tag][t]) / len(P[tag][t])
+mean = lambda tag, tasks=T: sum(tmean(tag, t) for t in tasks) / len(tasks)
+
+
+def paired(a, b, tasks, draws=4000):
+    """a - b, as the page's Compare tool (Python's Random(7), the same draws)."""
+    rnd = random.Random(7)
+    d = {t: [100 * (x - y) for x, y in zip(P[a][t], P[b][t])] for t in tasks}
+    s = []
+    for _ in range(draws):
+        tot = 0
+        for t in tasks:
+            xs, n = d[t], len(d[t])
+            tot += sum(xs[int(rnd.random() * n)] for _ in range(n)) / n
+        s.append(tot / len(tasks))
+    s.sort()
+    return sum(sum(d[t]) / len(d[t]) for t in tasks) / len(tasks), s[int(0.025 * draws)], s[int(0.975 * draws) - 1]
+
+
+def diffs(a, b):
+    return {**{t: paired(a, b, [t]) for t in T}, "single": paired(a, b, SINGLE), "lists": paired(a, b, LISTS),
+            "all": paired(a, b, T)}
+
+
+sg = lambda x: ("−" if x < 0 else "+") + f"{abs(x):.1f}"
+fmt = lambda p: f"{sg(p[0])} ({sg(p[1])} to {sg(p[2])})"
+clear = lambda p: p[1] > 0 or p[2] < 0
+VS = {b: diffs(f"cmp_{b}", f"x1_{b}") for b in BUDGETS}  # compression minus order only, the same budget and questions
+GROUPS = (("all", "mean of the five"), ("single", "nq, hotpotqa, musique"), ("lists", "qampari, quest"))
+
+
+def short_cost(x):
+    for size, unit in ((1e9, "G"), (1e6, "M"), (1e3, "k")):
+        if x >= size:
+            return f"{x / size:.1f}{unit}"
+    return f"{x:g}"
+
+
+qs = lambda tag: [EX[tag][t][q] for t in T for q in QIDS[t]]
+costs = lambda tag: sorted(q["cost"] for q in qs(tag))
+q_at = lambda xs, f: xs[min(len(xs) - 1, int(f * len(xs)))]
+pool = lambda tag, key, tasks=T: sum(ST[tag][t][key] for t in tasks)
+timeouts = lambda tag: sum(q["timeout"] for q in qs(tag))
+wholes = lambda tag: sum(q["whole"] for q in qs(tag))
+refused = lambda tag: sum(q["refused"] for q in qs(tag))
+steps = lambda tag: sum(q["steps"] for q in qs(tag)) / 275
+seconds = lambda tag: sorted(q["seconds"] for q in qs(tag))
+cost_change = lambda b: 100 * (sum(costs(f"cmp_{b}")) / sum(costs(f"x1_{b}")) - 1)
+KINDS = [("fit", "×1, fits the budget", "blue"), ("x1", "×1 over the budget, offloaded", "ref"), ("x2", "×2", "aqua"),
+         ("x4", "×4", "yellow"), ("x8", "×8", "orange"), ("whole", "the whole document (the code, ×1)", "violet")]
+
+
+def kind(tag, rd):
+    letter, tokens, factor = rd[0], rd[1], rd[2]
+    if letter == "w":
+        return "whole"
+    if tokens <= TOKENS[bud_of(tag)]:
+        return "fit"
+    return "x1" if factor == 1 else f"x{factor}"
+
+
+kinds = lambda tag: {k: sum(kind(tag, rd) == k for q in qs(tag) for rd in q["reads"]) for k, _, _ in KINDS}
+for tag in TAGS:  # the pull's factor counts say the same
+    got = {}
+    for t in T:
+        for k, v in ST[tag][t]["factors"].items():
+            k = {"x1 fits": "fit", "whole": "whole"}.get(k, k)
+            got[k] = got.get(k, 0) + v
+    assert {k: v for k, v in kinds(tag).items() if v} == got, (tag, kinds(tag), got)
+    assert sum(1 for q in qs(tag) if q["whole"]) == pool(tag, "whole_end"), tag
+    assert timeouts(tag) == pool(tag, "timeouts") and refused(tag) == pool(tag, "refused"), tag
+# where the root compressed: its reads over the budget, by factor
+comp = lambda tag: {k: kinds(tag)[k] for k in ("x2", "x4", "x8")}
+
+# ---- what the text claims, checked
+assert all(mean(f"cmp_{b}") < mean(f"x1_{b}") for b in BUDGETS)  # compression below order only at every budget
+assert [b for b in BUDGETS if clear(VS[b]["all"])] == ["50mb"]  # clear at 50 MB only
+assert all(VS[b]["lists"][0] < VS[b]["single"][0] for b in BUDGETS)  # the lists lose more, every budget
+assert clear(VS["50mb"]["lists"]) and VS["50mb"]["lists"][0] < 0
+assert not any(clear(VS[b]["single"]) for b in BUDGETS)  # never clear on nq, hotpotqa and musique together
+assert all(timeouts(f"cmp_{b}") > timeouts(f"x1_{b}") for b in BUDGETS)
+assert all(wholes(f"cmp_{b}") > wholes(f"x1_{b}") for b in BUDGETS)
+assert all(steps(f"cmp_{b}") > steps(f"x1_{b}") for b in BUDGETS)
+assert all(refused(f"x1_{b}") == 0 for b in BUDGETS)
+assert all(kinds(f"x1_{b}")[k] == 0 for b in BUDGETS for k in ("x2", "x4", "x8"))
+rng = lambda f, arm: ", ".join(str(f(f"{arm}_{b}")) for b in BUDGETS)
+step_txt = lambda arm: ", ".join(f"{steps(f'{arm}_{b}'):.1f}" for b in BUDGETS)
+cost_txt = ", ".join(f"{sg(cost_change(b))[0]}{abs(cost_change(b)):.0f}%" for b in BUDGETS)
+
+entry = {
+    "id": "budget-equal-settings",
+    "short": "Order vs order + compression, equal settings",
+    "start": "2026-12-21",
+    "end": "2026-12-21",
+    "kind": "results",
+    "title": "Equal settings at 50, 100 and 150 MB: the root picking the compression as well as the order scores below "
+             "the root picking only the order",
+    "finished": "Dec 21, 00:40 – 10:31 IST",
+    "where": "fox and elk",
+    "takeaway": (f"The same model, prompt rules, budgets, cost model, time limit and questions; the only difference is "
+                 f"whether a read over the budget is read at ×1 (offloaded) or compressed at ×2, ×4 or ×8, which the "
+                 f"root picks. Mean of the five tasks at 50, 100 and 150 MB: the root picking the order "
+                 + ", ".join(f"{mean(f'x1_{b}'):.1f}" for b in BUDGETS) + "; picking the order and the compression "
+                 + ", ".join(f"{mean(f'cmp_{b}'):.1f}" for b in BUDGETS) + ". The difference is "
+                 + ", ".join(f"{sg(VS[b]['all'][0])}" for b in BUDGETS) + " points: clear at 50 MB, within noise at "
+                 f"100 and 150 MB. The losses are on the list tasks (qampari {sg(VS['50mb']['qampari'][0])} and quest "
+                 f"{sg(VS['50mb']['quest'][0])} at 50 MB), never clear on nq, hotpotqa and musique together. With "
+                 f"compression the root took more steps per question ({step_txt('cmp')} against {step_txt('x1')}), "
+                 f"ran out of the 900 seconds more often ({rng(timeouts, 'cmp')} of 275 questions against "
+                 f"{rng(timeouts, 'x1')}) and ended at the code's whole-document read more often ({rng(wholes, 'cmp')} "
+                 f"against {rng(wholes, 'x1')}). Its read cost per question against order only: {cost_txt}."),
+    "setup": ["Qwen3.5-4B", "LOFT-128k", "root picks the order (three orders)", "root checks its answer (v9.8.1g + fixes)",
+              "list checks", "×1, or ×2 / ×4 / ×8 picked by the root", "50 MB, 100 MB, 150 MB", "cost shown",
+              "900 s per question", "55 questions per task"],
+    "blocks": [
+        {"type": "grouped", "title": "Mean of the five tasks at each budget", "groups": [LAB[b] for b in BUDGETS],
+         "series": [{"name": SERIES[a], "color": COLOR[a], "values": [round(mean(f"{a}_{b}"), 1) for b in BUDGETS]}
+                    for a in ARMS],
+         "labels": True,
+         "caption": "The same settings in both: only how a read over the budget is made differs. Mean of nq, hotpotqa "
+                    "and musique (subspan match) and qampari and quest (coverage)."},
+        *[{"type": "grouped", "title": f"Score per task at {LAB[b]}", "groups": T + ["mean of the five"],
+           "series": [{"name": SERIES[a], "color": COLOR[a],
+                       "values": [round(tmean(f"{a}_{b}", t), 1) for t in T] + [round(mean(f"{a}_{b}"), 1)]}
+                      for a in ARMS],
+           "labels": False} for b in BUDGETS],
+        {"type": "table", "title": "Score per task", "columns": ["run (LOFT-128k)"] + T + ["mean"],
+         "rows": [[NAME[tag]] + [round(tmean(tag, t), 1) for t in T] + [round(mean(tag), 1)] for tag in TAGS],
+         "best": True, "note": None, "runs": [RUN[tag] for tag in TAGS]},
+        {"type": "table", "text": True,
+         "title": "Order + compression against order only, the same budget and questions (points, paired 95% interval)",
+         "columns": ["tasks"] + [LAB[b] for b in BUDGETS],
+         "rows": [[nm] + [fmt(VS[b][k]) for b in BUDGETS] for k, nm in GROUPS]
+                 + [[t] + [fmt(VS[b][t]) for b in BUDGETS] for t in T]},
+        {"type": "table", "text": True, "title": "What the reads cost (all five tasks, 275 questions per run)",
+         "columns": ["budget · arm", "mean cost per question", "median", "cost 0", "reads over the budget",
+                     "whole-document reads (the code)"],
+         "rows": [[SHORT[tag], short_cost(sum(costs(tag)) / 275), short_cost(q_at(costs(tag), .5)),
+                   f"{sum(1 for c in costs(tag) if c == 0)} of 275", f"{pool(tag, 'over')} of {pool(tag, 'reads')}",
+                   f"{wholes(tag)} of 275"] for tag in TAGS]},
+        {"type": "table", "text": True, "title": "Cost per question by task (mean)", "columns": ["budget · arm"] + T,
+         "rows": [[SHORT[tag]] + [short_cost(sum(EX[tag][t][q]["cost"] for q in QIDS[t]) / 55) for t in T] for tag in TAGS]},
+        {"type": "table", "text": True, "title": "Time and steps (all five tasks, 275 questions per run; out of time: hit the 900 s limit; ×1 refused: the root's ×1 tries over the budget, refused)",
+         "columns": ["budget · arm", "steps per question", "median s", "90th pct s", "out of time", "×1 refused"],
+         "rows": [[SHORT[tag], f"{steps(tag):.1f}", f"{q_at(seconds(tag), .5):.0f}", f"{q_at(seconds(tag), .9):.0f}",
+                   f"{timeouts(tag)} of 275", f"{refused(tag)} ({refused(tag) / 275:.1f}/q)"] for tag in TAGS]},
+        {"type": "table", "text": True, "title": "Ran out of the 900 s, by task (questions, of 55)",
+         "columns": ["budget · arm"] + T,
+         "rows": [[SHORT[tag]] + [ST[tag][t]["timeouts"] for t in T] for tag in TAGS]},
+        {"type": "pies", "title": "How each read was made (all five tasks; every read of each question's last attempt)",
+         "legend": [[nm, c] for _, nm, c in KINDS],
+         "pies": [{"name": NAME[tag], "note": " / ".join(f"{nm} {kinds(tag)[k]}" for k, nm, _ in KINDS if kinds(tag)[k]),
+                   "parts": [kinds(tag)[k] for k, _, _ in KINDS]} for tag in TAGS]},
+        {"type": "table", "text": True, "title": "The factor the root picked for its reads over the budget (compression runs)",
+         "columns": ["budget"] + ["×2", "×4", "×8"] + ["reads"],
+         "rows": [[LAB[b]] + [f"{comp(f'cmp_{b}')[k]} ({100 * comp(f'cmp_{b}')[k] / sum(comp(f'cmp_{b}').values()):.0f}%)"
+                              for k in ("x2", "x4", "x8")] + [sum(comp(f"cmp_{b}").values())] for b in BUDGETS]},
+        {"type": "table", "text": True, "title": "Reads per question, by task",
+         "columns": ["budget · arm"] + T + ["all five"],
+         "rows": [[SHORT[tag]] + [f"{ST[tag][t]['reads'] / 55:.1f}" for t in T] + [f"{pool(tag, 'reads') / 275:.1f}"]
+                  for tag in TAGS]},
+        {"type": "bullets", "title": "How to read the tables of every question",
+         "intro": "One table per run below, every question of the run (open a table to see it):",
+         "items": ["Start: the first order the root assigned (none when it never assigned one).",
+                   "Reads, in the order they were made: the order (q query, g graph, d document, w the whole document "
+                   "read by the code, o text the root picked itself), the read's served tokens and, when compressed, "
+                   "its factor (×2, ×4, ×8).",
+                   "Score: 100 or 0 (subspan match) on nq, hotpotqa and musique; the share of the gold list named "
+                   "(coverage) on qampari and quest. Cost: the question's logged read cost (0 within the budget). "
+                   "Refused: the root's ×1 tries over the budget that were refused (compression runs). Out of time: "
+                   "the question hit the 900 s limit.",
+                   f"Each question's last attempt; for {late} questions an earlier, interrupted attempt also made reads, "
+                   "which are left out.",
+                   "Each question's text, gold answers and the run's answer: the run's checkpoint in skylight/results "
+                   "on fox."]},
+    ],
+}
+
+
+def tok(n):
+    return f"{n}" if n < 1000 else f"{n / 1000:.1f}k" if n < 10000 else f"{n / 1000:.0f}k"
+
+
+for tag in TAGS:
+    rows = []
+    for t in T:
+        for q in QIDS[t]:
+            x = EX[tag][t][q]
+            rd = " ".join(f"{r[0]}{tok(r[1])}" + (f"×{r[2]}" if r[2] != 1 else "") for r in x["reads"]) or "–"
+            rows.append([f"{t} {q}", f"{round(x['score'], 1):g}", x["start"], rd, short_cost(x["cost"]),
+                         x["refused"] or "–", x["steps"], f"{x['seconds']:.0f}", "yes" if x["timeout"] else "–"])
+    entry["blocks"].append({"type": "table", "text": True, "title": f"Every question, read by read: {NAME[tag]}",
+                            "columns": ["question", "score", "start", "reads, in order", "cost", "refused", "steps",
+                                        "seconds", "out of time"], "rows": rows})
+entry["blocks"].append({"type": "notes", "items": [
+    "Both arms: v9.8.1g + fixes + list checks, three orders, the root picks the order and must make a first read in "
+    "every order; when no order finds the answer, the code reads the whole document at ×1 (not compressed in either "
+    "arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: 50, 100 and "
+    "150 MB hold 1,525, 3,051 and 4,577 tokens.",
+    "Order only: every read at ×1; a read over the budget keeps its first tokens on the GPU and offloads the rest to "
+    "CPU memory, charged 100 × (N − budget) × (1 + A) for a read of N tokens with an answer of A tokens.",
+    "Order + compression: a read that fits the budget is read at ×1 for accuracy (free); a bigger read must be "
+    "compressed at a factor above 1 that the root picks from the config's ×2, ×4 and ×8 (the prompt prefers none). A "
+    "read of N tokens at ×F keeps ⌈N / F⌉ tokens; what does not fit is offloaded, charged 100 × ((N − budget) + "
+    "(⌈N / F⌉ − budget) × A). A ×1 read over the budget from the root is refused and nothing is read; the code's own "
+    "reads (the end path's reads in orders not yet used, and the whole document) go at ×1 as in the order-only arm.",
+    "Both prompts are the same word for word except the compression note; each read's cost is shown to the root. "
+    "Every read's logged cost was recomputed from the formula above and is equal for every read.",
+    "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws); a "
+    "difference is clear when its interval leaves out 0.",
+    "Runs: c128_eq40_x1_<budget> and c128_eq40_cmpg_<budget> at 50mb, 100mb and 150mb (code skylight_order40 at "
+    "b9f0401), 55 questions per task, no errors; the site's scores equal each task's metrics.json.",
+]})
+at = [i for i, e in enumerate(D["entries"]) if e["id"] == entry["id"]]
+if at:  # run again: the entry is rebuilt in place
+    D["entries"][at[0]] = entry
+else:
+    D["entries"].append(entry)
+D["updated"] = max(D["updated"], "2026-12-21")
+DATA.write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
+print("added", entry["id"], "|", entry["takeaway"])
+for b in BUDGETS:
+    print(f"  {LAB[b]}: order {mean(f'x1_{b}'):.1f} | order + compression {mean(f'cmp_{b}'):.1f} {fmt(VS[b]['all'])} | "
+          f"cost {cost_change(b):+.0f}% | timeouts {timeouts(f'x1_{b}')} vs {timeouts(f'cmp_{b}')} | whole "
+          f"{wholes(f'x1_{b}')} vs {wholes(f'cmp_{b}')} | factors {comp(f'cmp_{b}')}")
