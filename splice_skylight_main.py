@@ -12,6 +12,10 @@ Three arms, one Method chip each, each with its no-budget run and its GPU memory
         Dec 16-17) and 64 MB, 128 MB (c128_j981g_root_<budget>, Dec 17-18; nq and hotpotqa only).
 - fixedquery / fixedgraph / fixeddoc (Dec 18-19): the "both" arm's code and budgets with ONE fixed order offered
         instead of three (c128_x1cost_fixed{query,graph,doc}_<budget>, skylight_order34 54f9d53; no no-budget run).
+- eq40x1 / eq40cmp (Dec 21): equal settings at 50, 100 and 150 MB (900 s per question, a first read in every order,
+        the code's whole-document read when no order finds the answer): the root picks the order with every read at ×1
+        (c128_eq40_x1_<budget>), or the order and the compression of each read over the budget (c128_eq40_cmpg_<budget>);
+        skylight_order40 b9f0401, no no-budget run.
 These replace the Dec 16-17 arms v9.8.1 / v9.8.1g / v9.8.1q (their data stays in data/skylight_judge_main.json and in
 the Skylight page's entry "The example's order"). The same 55 LOFT-128k questions per task everywhere. Every question's
 prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fix31.json (site_pull_fix31.py on fox),
@@ -42,6 +46,12 @@ X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU 
 CMP_HOW = ("the root picks ×1, ×2, ×4 or ×8 (KV compression on fixed kvpress servers) for each read; a read that still "
            "does not fit is offloaded to CPU memory and charged, and the cost model and each read's cost are shown to "
            "the root")
+EQ = {"50 MB": "50mb", "100 MB": "100mb", "150 MB": "150mb"}
+EQ_X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU memory and charged, the cost model and "
+             "each read's cost are shown to the root; 900 s per question")
+EQ_CMP_HOW = ("a read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the root "
+              "picks (×1 over the budget is refused); what still does not fit is offloaded to CPU memory and charged, "
+              "and the cost model and each read's cost are shown to the root; 900 s per question")
 # arm -> (Method chip, what the arm is, the entry on the Skylight page, [(budget, source, key, when, how)])
 ARMS = {
     "ref": ("Root validates · graph example + fixes (v9.8.1g, Dec 17)", "v9.8.1g with the order29 fixes",
@@ -66,7 +76,19 @@ ARMS = {
                      "\"One fixed order under a budget\"",
                      [(b, "budgets", f"x1cost_fixed{a}_{k}", "Dec 18 2026", X1_HOW) for b, k in X1.items()])
        for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))},
+    # Dec 21: equal settings at 50, 100 and 150 MB, the root picking the order vs the order and the compression
+    "eq40x1": ("Root validates · root picks the order, equal settings (v9.8.1g + fixes + list checks, Dec 21)",
+               "v9.8.1g with the order29 fixes and the two list checks; every read at ×1",
+               "\"Order vs order + compression, equal settings\"",
+               [(b, "budgets", f"eq40_x1_{k}", "Dec 21 2026", EQ_X1_HOW) for b, k in EQ.items()]),
+    "eq40cmp": ("Root validates · root picks the order and the compression, equal settings (v9.8.1g + fixes + list "
+                "checks, Dec 21)",
+                "v9.8.1g with the order29 fixes and the two list checks; the root also picks the compression of each read "
+                "over the budget",
+                "\"Order vs order + compression, equal settings\"",
+                [(b, "budgets", f"eq40_cmpg_{k}", "Dec 21 2026", EQ_CMP_HOW) for b, k in EQ.items()]),
 }
+EQUAL = {"eq40x1", "eq40cmp"}
 ONE = {f"fixed{a}": nm for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))}
 
 SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
@@ -121,10 +143,18 @@ for arm, (chip, what, entry, points) in ARMS.items():
         brief[budget] = f"run {run}, {when}, fox and elk{only}"
         prov[budget] = brief[budget] + (f": a GPU memory budget of {budget}, {how}" if how else "")
     budgets = [p[0] for p in points]
+    eq_prov = (f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document), makes a first "
+               f"read in every order and validates every answer from the passage around its evidence; when no order "
+               f"finds the answer, the code reads the whole document (×1, charged). This arm: {what}. With a GPU "
+               f"memory budget, {points[0][4]} (" + "; ".join(f"{b}: {brief[b]}" for b in budgets) + "); no no-budget "
+               f"run. The two equal-settings arms differ only in how a read over the budget is made. The same 55 "
+               f"questions per task in every run. Primary score: coverage (qampari, quest) / subspan_em (the others), "
+               f"with the LOFT scorer. Paired intervals, costs, time and how each read was made, with charts: Skylight "
+               f"page, entry {entry}. Under Prediction verification, each question's answer and score.")
     new.append({
         "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
         "precision": chip, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": budgets,
-        "provenance": ((f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
+        "provenance": eq_prov if arm in EQUAL else ((f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
                         f"validates every answer from the passage around its evidence, reading another order when not "
                         f"confident; the prompt's worked example is set to graph order. This arm: {what}. No budget: "
                         f"every read at x1, cut at 8,192 tokens ({brief[NOB]}). With a GPU memory budget, "
@@ -141,7 +171,7 @@ for arm, (chip, what, entry, points) in ARMS.items():
                        f"verification, each question's answer and score."),
         "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
-        "excluded": [], "updated": "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
+        "excluded": [], "updated": "2026-12-21" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
 at = max(i for i, d in enumerate(kept) if d.get("group") == "loft128k") + 1  # the tab right after LOFT 128K
 merged = kept[:at] + new + kept[at:]
