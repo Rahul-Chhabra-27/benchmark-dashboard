@@ -1,7 +1,9 @@
 """Add the Dec 21 entry "budget-equal-settings" to data/skylight_loft_by_date.json: under the same settings, the root
 picking the order with every read at ×1 (c128_eq40_x1_<budget>) against the root picking the order and the compression
 (c128_eq40_cmpg_<budget>: a read that fits the budget is read at ×1, a bigger one at a factor above 1 that the root
-picks from the config's ×2, ×4 and ×8), at 50, 100 and 150 MB. Code skylight_order40 b9f0401 (order40g).
+picks from the config's ×2, ×4 and ×8), at 50, 100 and 150 MB, and 25 MB once its two runs are in the pull (queued
+Dec 21 13:12). Code skylight_order40 b9f0401 (order40g). The budgets are those with both arms in the pull (which may
+also hold the fixed-order runs: eq40_site_all.py).
 
 Scores of the six runs come from site_results (the LOFT scorer; every task must equal its metrics.json) and must equal
 the fox pull eq40_site.json question for question (skylight/ordering/eq40_site.py: every read of each question's last
@@ -24,21 +26,32 @@ X = json.loads(SITE.read_text())
 T = D["tasks"]
 assert T == ["nq", "hotpotqa", "musique", "qampari", "quest"], T
 SINGLE, LISTS = T[:3], T[3:]
-BUDGETS = ["50mb", "100mb", "150mb"]
-LAB = {"50mb": "50 MB", "100mb": "100 MB", "150mb": "150 MB"}
-MB = {"50mb": 50, "100mb": 100, "150mb": 150}
-TOKENS = {"50mb": 1525, "100mb": 3051, "150mb": 4577}
+LAB = {"25mb": "25 MB", "50mb": "50 MB", "100mb": "100 MB", "150mb": "150 MB"}
+MB = {"25mb": 25, "50mb": 50, "100mb": 100, "150mb": 150}
+TOKENS = {"25mb": 762, "50mb": 1525, "100mb": 3051, "150mb": 4577}
 ARMS = ["x1", "cmp"]
+BUDGETS = [b for b in LAB if f"x1_{b}" in X["runs"] and f"cmp_{b}" in X["runs"]]
+assert BUDGETS[-3:] == ["50mb", "100mb", "150mb"], BUDGETS
 RUN = {**{f"x1_{b}": f"c128_eq40_x1_{b}" for b in BUDGETS}, **{f"cmp_{b}": f"c128_eq40_cmpg_{b}" for b in BUDGETS}}
-assert X["runs"] == RUN, X["runs"]
-assert X["budget_tokens"] == {tag: TOKENS[tag.split("_")[1]] for tag in RUN}, X["budget_tokens"]
+assert all(X["runs"][tag] == run and X["budget_tokens"][tag] == TOKENS[tag.split("_")[1]] for tag, run in RUN.items())
+FINISHED = {False: "Dec 21, 00:40 – 10:31 IST", True: None}["25mb" in BUDGETS]  # 25 MB: set when its runs end
+assert FINISHED, "set the 25 MB runs' end time"
+
+
+def and_join(xs):
+    xs = [str(x) for x in xs]
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+mb_list = lambda bs: and_join([MB[b] for b in bs]) + " MB"  # "50, 100 and 150 MB"
 TAGS = [f"{a}_{b}" for b in BUDGETS for a in ARMS]
 # the score table's row names (the explorer and Compare name a run after its first table row)
-NAME = {**{f"x1_{b}": f"v9.8.1g + fixes + list checks · {LAB[b]} · ×1, cost shown · equal settings" for b in BUDGETS},
-        **{f"cmp_{b}": f"root picks the compression · v9.8.1g + fixes + list checks · {LAB[b]} · cost shown · equal settings"
-           for b in BUDGETS}}
-SHORT = {**{f"x1_{b}": f"{LAB[b]} · order" for b in BUDGETS}, **{f"cmp_{b}": f"{LAB[b]} · order + compression" for b in BUDGETS}}
-SERIES = {"x1": "the root picks the order (every read ×1)", "cmp": "the root picks the order and the compression"}
+# (Dec 21, the user: name them Budget RLM and Budget RLM + compression, not "v9.8.1g + fixes + list checks · ...")
+NAME = {**{f"x1_{b}": f"Budget RLM · {LAB[b]}" for b in BUDGETS},
+        **{f"cmp_{b}": f"Budget RLM + compression · {LAB[b]}" for b in BUDGETS}}
+SHORT = NAME
+SERIES = {"x1": "Budget RLM (the root picks the order, every read ×1)",
+          "cmp": "Budget RLM + compression (the root picks the order and ×2 / ×4 / ×8)"}
 COLOR = {"x1": "ref", "cmp": "blue"}  # the page's named colours
 GPU = {"x1": "fox: RTX 6000 Ada (root) + RTX A6000 (reader); elk: RTX A6000 (root and reader)",
        "cmp": "fox: RTX 6000 Ada (root) + RTX A6000 (reader and the compressed reads); elk: RTX A6000 (root and reader) "
@@ -160,7 +173,9 @@ comp = lambda tag: {k: kinds(tag)[k] for k in ("x2", "x4", "x8")}
 
 # ---- what the text claims, checked
 assert all(mean(f"cmp_{b}") < mean(f"x1_{b}") for b in BUDGETS)  # compression below order only at every budget
-assert [b for b in BUDGETS if clear(VS[b]["all"])] == ["50mb"]  # clear at 50 MB only
+CLEAR = [b for b in BUDGETS if clear(VS[b]["all"])]
+NOISE = [b for b in BUDGETS if b not in CLEAR]
+assert CLEAR and all(VS[b]["all"][0] < 0 for b in CLEAR) and CLEAR == BUDGETS[:len(CLEAR)], CLEAR  # the smallest budgets
 assert all(VS[b]["lists"][0] < VS[b]["single"][0] for b in BUDGETS)  # the lists lose more, every budget
 assert clear(VS["50mb"]["lists"]) and VS["50mb"]["lists"][0] < 0
 assert not any(clear(VS[b]["single"]) for b in BUDGETS)  # never clear on nq, hotpotqa and musique together
@@ -175,28 +190,28 @@ cost_txt = ", ".join(f"{sg(cost_change(b))[0]}{abs(cost_change(b)):.0f}%" for b 
 
 entry = {
     "id": "budget-equal-settings",
-    "short": "Order vs order + compression, equal settings",
+    "short": "Budget RLM vs Budget RLM + compression",
     "start": "2026-12-21",
     "end": "2026-12-21",
     "kind": "results",
-    "title": "Equal settings at 50, 100 and 150 MB: the root picking the compression as well as the order scores below "
-             "the root picking only the order",
-    "finished": "Dec 21, 00:40 – 10:31 IST",
+    "title": f"Budget RLM + compression scores below Budget RLM at {mb_list(BUDGETS)}, with equal settings",
+    "finished": FINISHED,
     "where": "fox and elk",
-    "takeaway": (f"The same model, prompt rules, budgets, cost model, time limit and questions; the only difference is "
-                 f"whether a read over the budget is read at ×1 (offloaded) or compressed at ×2, ×4 or ×8, which the "
-                 f"root picks. Mean of the five tasks at 50, 100 and 150 MB: the root picking the order "
-                 + ", ".join(f"{mean(f'x1_{b}'):.1f}" for b in BUDGETS) + "; picking the order and the compression "
+    "takeaway": (f"Budget RLM: the root picks the order and every read is ×1; Budget RLM + compression: the root also "
+                 f"picks the compression. The same model, prompt rules, budgets, cost model, time limit and questions; "
+                 f"the only difference is whether a read over the budget is read at ×1 (offloaded) or compressed at ×2, "
+                 f"×4 or ×8, which the root picks. Mean of the five tasks at {mb_list(BUDGETS)}: Budget RLM "
+                 + ", ".join(f"{mean(f'x1_{b}'):.1f}" for b in BUDGETS) + "; Budget RLM + compression "
                  + ", ".join(f"{mean(f'cmp_{b}'):.1f}" for b in BUDGETS) + ". The difference is "
-                 + ", ".join(f"{sg(VS[b]['all'][0])}" for b in BUDGETS) + " points: clear at 50 MB, within noise at "
-                 f"100 and 150 MB. The losses are on the list tasks (qampari {sg(VS['50mb']['qampari'][0])} and quest "
+                 + ", ".join(f"{sg(VS[b]['all'][0])}" for b in BUDGETS) + f" points: clear at {mb_list(CLEAR)}, within "
+                 f"noise at {mb_list(NOISE)}. The losses are on the list tasks (qampari {sg(VS['50mb']['qampari'][0])} and quest "
                  f"{sg(VS['50mb']['quest'][0])} at 50 MB), never clear on nq, hotpotqa and musique together. With "
                  f"compression the root took more steps per question ({step_txt('cmp')} against {step_txt('x1')}), "
                  f"ran out of the 900 seconds more often ({rng(timeouts, 'cmp')} of 275 questions against "
                  f"{rng(timeouts, 'x1')}) and ended at the code's whole-document read more often ({rng(wholes, 'cmp')} "
                  f"against {rng(wholes, 'x1')}). Its read cost per question against order only: {cost_txt}."),
     "setup": ["Qwen3.5-4B", "LOFT-128k", "root picks the order (three orders)", "root checks its answer (v9.8.1g + fixes)",
-              "list checks", "×1, or ×2 / ×4 / ×8 picked by the root", "50 MB, 100 MB, 150 MB", "cost shown",
+              "list checks", "×1, or ×2 / ×4 / ×8 picked by the root", ", ".join(LAB[b] for b in BUDGETS), "cost shown",
               "900 s per question", "55 questions per task"],
     "blocks": [
         {"type": "grouped", "title": "Mean of the five tasks at each budget", "groups": [LAB[b] for b in BUDGETS],
@@ -214,24 +229,24 @@ entry = {
          "rows": [[NAME[tag]] + [round(tmean(tag, t), 1) for t in T] + [round(mean(tag), 1)] for tag in TAGS],
          "best": True, "note": None, "runs": [RUN[tag] for tag in TAGS]},
         {"type": "table", "text": True,
-         "title": "Order + compression against order only, the same budget and questions (points, paired 95% interval)",
+         "title": "Budget RLM + compression against Budget RLM, the same budget and questions (points, paired 95% interval)",
          "columns": ["tasks"] + [LAB[b] for b in BUDGETS],
          "rows": [[nm] + [fmt(VS[b][k]) for b in BUDGETS] for k, nm in GROUPS]
                  + [[t] + [fmt(VS[b][t]) for b in BUDGETS] for t in T]},
         {"type": "table", "text": True, "title": "What the reads cost (all five tasks, 275 questions per run)",
-         "columns": ["budget · arm", "mean cost per question", "median", "cost 0", "reads over the budget",
+         "columns": ["run", "mean cost per question", "median", "cost 0", "reads over the budget",
                      "whole-document reads (the code)"],
          "rows": [[SHORT[tag], short_cost(sum(costs(tag)) / 275), short_cost(q_at(costs(tag), .5)),
                    f"{sum(1 for c in costs(tag) if c == 0)} of 275", f"{pool(tag, 'over')} of {pool(tag, 'reads')}",
                    f"{wholes(tag)} of 275"] for tag in TAGS]},
-        {"type": "table", "text": True, "title": "Cost per question by task (mean)", "columns": ["budget · arm"] + T,
+        {"type": "table", "text": True, "title": "Cost per question by task (mean)", "columns": ["run"] + T,
          "rows": [[SHORT[tag]] + [short_cost(sum(EX[tag][t][q]["cost"] for q in QIDS[t]) / 55) for t in T] for tag in TAGS]},
         {"type": "table", "text": True, "title": "Time and steps (all five tasks, 275 questions per run; out of time: hit the 900 s limit; ×1 refused: the root's ×1 tries over the budget, refused)",
-         "columns": ["budget · arm", "steps per question", "median s", "90th pct s", "out of time", "×1 refused"],
+         "columns": ["run", "steps per question", "median s", "90th pct s", "out of time", "×1 refused"],
          "rows": [[SHORT[tag], f"{steps(tag):.1f}", f"{q_at(seconds(tag), .5):.0f}", f"{q_at(seconds(tag), .9):.0f}",
                    f"{timeouts(tag)} of 275", f"{refused(tag)} ({refused(tag) / 275:.1f}/q)"] for tag in TAGS]},
         {"type": "table", "text": True, "title": "Ran out of the 900 s, by task (questions, of 55)",
-         "columns": ["budget · arm"] + T,
+         "columns": ["run"] + T,
          "rows": [[SHORT[tag]] + [ST[tag][t]["timeouts"] for t in T] for tag in TAGS]},
         {"type": "pies", "title": "How each read was made (all five tasks; every read of each question's last attempt)",
          "legend": [[nm, c] for _, nm, c in KINDS],
@@ -242,7 +257,7 @@ entry = {
          "rows": [[LAB[b]] + [f"{comp(f'cmp_{b}')[k]} ({100 * comp(f'cmp_{b}')[k] / sum(comp(f'cmp_{b}').values()):.0f}%)"
                               for k in ("x2", "x4", "x8")] + [sum(comp(f"cmp_{b}").values())] for b in BUDGETS]},
         {"type": "table", "text": True, "title": "Reads per question, by task",
-         "columns": ["budget · arm"] + T + ["all five"],
+         "columns": ["run"] + T + ["all five"],
          "rows": [[SHORT[tag]] + [f"{ST[tag][t]['reads'] / 55:.1f}" for t in T] + [f"{pool(tag, 'reads') / 275:.1f}"]
                   for tag in TAGS]},
         {"type": "bullets", "title": "How to read the tables of every question",
@@ -279,22 +294,22 @@ for tag in TAGS:
                             "columns": ["question", "score", "start", "reads, in order", "cost", "refused", "steps",
                                         "seconds", "out of time"], "rows": rows})
 entry["blocks"].append({"type": "notes", "items": [
-    "Both arms: v9.8.1g + fixes + list checks, three orders, the root picks the order and must make a first read in "
+    "Both arms: v9.8.1g + fixes + list checks (the one version used since Dec 17), three orders, the root picks the order and must make a first read in "
     "every order; when no order finds the answer, the code reads the whole document at ×1 (not compressed in either "
-    "arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: 50, 100 and "
-    "150 MB hold 1,525, 3,051 and 4,577 tokens.",
-    "Order only: every read at ×1; a read over the budget keeps its first tokens on the GPU and offloads the rest to "
+    "arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: "
+    f"{mb_list(BUDGETS)} hold {and_join([f'{TOKENS[b]:,}' for b in BUDGETS])} tokens.",
+    "Budget RLM: every read at ×1; a read over the budget keeps its first tokens on the GPU and offloads the rest to "
     "CPU memory, charged 100 × (N − budget) × (1 + A) for a read of N tokens with an answer of A tokens.",
-    "Order + compression: a read that fits the budget is read at ×1 for accuracy (free); a bigger read must be "
+    "Budget RLM + compression: a read that fits the budget is read at ×1 for accuracy (free); a bigger read must be "
     "compressed at a factor above 1 that the root picks from the config's ×2, ×4 and ×8 (the prompt prefers none). A "
     "read of N tokens at ×F keeps ⌈N / F⌉ tokens; what does not fit is offloaded, charged 100 × ((N − budget) + "
     "(⌈N / F⌉ − budget) × A). A ×1 read over the budget from the root is refused and nothing is read; the code's own "
-    "reads (the end path's reads in orders not yet used, and the whole document) go at ×1 as in the order-only arm.",
+    "reads (the end path's reads in orders not yet used, and the whole document) go at ×1 as in Budget RLM.",
     "Both prompts are the same word for word except the compression note; each read's cost is shown to the root. "
     "Every read's logged cost was recomputed from the formula above and is equal for every read.",
     "Paired 95% intervals, as the Compare tool (questions resampled within each task, Random(7), 4,000 draws); a "
     "difference is clear when its interval leaves out 0.",
-    "Runs: c128_eq40_x1_<budget> and c128_eq40_cmpg_<budget> at 50mb, 100mb and 150mb (code skylight_order40 at "
+    f"Runs: c128_eq40_x1_<budget> and c128_eq40_cmpg_<budget> at {and_join(BUDGETS)} (code skylight_order40 at "
     "b9f0401), 55 questions per task, no errors; the site's scores equal each task's metrics.json.",
 ]})
 at = [i for i, e in enumerate(D["entries"]) if e["id"] == entry["id"]]

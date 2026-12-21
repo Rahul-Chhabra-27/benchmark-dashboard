@@ -98,8 +98,7 @@ ARMS = {
 }
 EQUAL = {"eq40x1", "eq40cmp"}
 SHOW = ("eq40x1", "eq40cmp")  # Dec 21: only the newest runs on the dashboard
-CHIP = {"eq40x1": "Budget RLM · the root picks the order, every read ×1 (Dec 21)",
-        "eq40cmp": "Budget RLM + compression · the root picks the order and ×2 / ×4 / ×8 (Dec 21)"}
+CHIP = {"eq40x1": "Budget RLM", "eq40cmp": "Budget RLM + compression"}
 EQ_SHORT = {"eq40x1": "Every read at ×1: what does not fit the GPU budget is offloaded to CPU memory and charged.",
             "eq40cmp": "A read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the "
                        "root picks (×1 over the budget is refused); what still does not fit is offloaded and charged."}
@@ -200,7 +199,7 @@ for arm, (chip, what, entry, points) in ARMS.items():
     budgets = [p[0] for p in points]
     eq_prov = (f"Qwen3.5-4B on LOFT-128k, 55 questions per task, 900 s per question (Dec 21, fox and elk). The root "
                f"picks the reading order (graph, query or document) and checks every answer; when no order finds it, "
-               f"the code reads the whole document (×1, charged). {EQ_SHORT.get(arm, '')} The cost model and each "
+               f"the code reads the whole document (×1, charged). {"Budget RLM + compression" if arm == "eq40cmp" else "Budget RLM"}: {EQ_SHORT.get(arm, '')} The cost model and each "
                f"read's cost are shown to the root. Runs: " + ", ".join(runs) + ". Score: coverage (qampari, quest), "
                f"subspan match (the others).") if arm in EQUAL else None
     new.append({
