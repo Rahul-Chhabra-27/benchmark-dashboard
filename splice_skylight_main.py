@@ -22,9 +22,17 @@ prediction is a CSV under downloads/skylight/<run>/. Data: data/skylight_main_fi
 data/skylight_judge_main.json (the v9.8.1g no-budget run) and data/skylight_main_budgets.json (main_budget_rows.py:
 the budget runs, scored with the site's LOFT scorer).
 
+Dec 21 (the user: "send the newest runs only"): the tab shows ONLY the two early-morning equal-settings arms, named
+Budget RLM (eq40x1) and Budget RLM + compression (eq40cmp), at the budgets that have results (25 MB joins once both of
+its runs are in data/skylight_main_budgets.json), each run with its distributions (every question's cost, time, steps,
+reads, first order, answer source and score, and every read's kind and size) from the fox pull eq40_site_all.json
+(4th argument), drawn by the page's "Distributions for the selected settings" panel. The other arms stay defined below
+(and on the Skylight page) but are not built.
+
 index.html is rewritten as main_page.build writes it (template.html + DATA), so CI's rebuild gives the same page; the
 other tabs pass through unchanged, and running it again replaces this tab's variants.
 Run: python3 splice_skylight_main.py data/skylight_main_fix31.json data/skylight_main_budgets.json data/skylight_judge_main.json
+     <eq40_site_all.json>
 """
 import csv
 import io
@@ -46,7 +54,7 @@ X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU 
 CMP_HOW = ("the root picks ×1, ×2, ×4 or ×8 (KV compression on fixed kvpress servers) for each read; a read that still "
            "does not fit is offloaded to CPU memory and charged, and the cost model and each read's cost are shown to "
            "the root")
-EQ = {"50 MB": "50mb", "100 MB": "100mb", "150 MB": "150mb"}
+EQ = {"25 MB": "25mb", "50 MB": "50mb", "100 MB": "100mb", "150 MB": "150mb"}  # budgets without both runs are left out
 EQ_X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU memory and charged, the cost model and "
              "each read's cost are shown to the root; 900 s per question")
 EQ_CMP_HOW = ("a read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the root "
@@ -89,9 +97,49 @@ ARMS = {
                 [(b, "budgets", f"eq40_cmpg_{k}", "Dec 21 2026", EQ_CMP_HOW) for b, k in EQ.items()]),
 }
 EQUAL = {"eq40x1", "eq40cmp"}
+SHOW = ("eq40x1", "eq40cmp")  # Dec 21: only the newest runs on the dashboard
+CHIP = {"eq40x1": "Budget RLM · the root picks the order, every read ×1 (Dec 21)",
+        "eq40cmp": "Budget RLM + compression · the root picks the order and ×2 / ×4 / ×8 (Dec 21)"}
+EQ_SHORT = {"eq40x1": "Every read at ×1: what does not fit the GPU budget is offloaded to CPU memory and charged.",
+            "eq40cmp": "A read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the "
+                       "root picks (×1 over the budget is refused); what still does not fit is offloaded and charged."}
 ONE = {f"fixed{a}": nm for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))}
 
 SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
+PULL = json.loads(Path(sys.argv[4]).read_text())  # eq40_site_all.json: every question and read of the eq40 runs
+KIND = {"fit": 0, "x1": 1, "x2": 2, "x4": 3, "x8": 4, "whole": 5}
+START = {"graph": 0, "query": 1, "document": 2, "none": 3}
+END = {"query": 0, "graph": 1, "document": 2, "whole": 3, "own": 4, "noread": 5, "none": 6}
+
+
+def dist(key, t, rows):
+    """The page's distribution arrays for one run and task, from the pull; every score must equal the row's."""
+    tag = key.replace("eq40_cmpg_", "cmp_").replace("eq40_", "")
+    assert PULL["runs"][tag] == f"c128_{key}", (tag, key)
+    b = PULL["budget_tokens"][tag]
+    qs = {x["q"]: x for x in PULL["ex"][tag][t]}
+    assert sorted(qs) == sorted(str(r["q"]) for r in rows), (key, t)
+    d = {k: [] for k in ("score", "cost", "sec", "steps", "nreads", "timeout", "refused", "whole", "start", "end", "rk", "rt")}
+    for r in rows:
+        x = qs[str(r["q"])]
+        assert abs(100 * r["score"] - x["score"]) < 1e-3, (key, t, r["q"])  # the pull rounds to 4 decimals
+        if x["pred_empty"]:
+            src = "none"
+        elif x["end"] == "whole":
+            src = "whole"
+        elif x["noread"]:
+            src = "noread"
+        else:
+            src = x["end"]
+        for k, v in (("score", round(x["score"], 2)), ("cost", int(round(x["cost"]))), ("sec", round(x["seconds"])),
+                     ("steps", x["steps"]), ("nreads", len(x["reads"])), ("timeout", x["timeout"]),
+                     ("refused", x["refused"]), ("whole", x["whole"]), ("start", START[x["start"]]), ("end", END[src])):
+            d[k].append(v)
+        for rd in x["reads"]:
+            kind = "whole" if rd[0] == "w" else "fit" if rd[1] <= b else "x1" if rd[2] == 1 else f"x{rd[2]}"
+            d["rk"].append(KIND[kind])
+            d["rt"].append(rd[1])
+    return d
 assert SRC["judge"]["runs"]["v9.8.1g"] == "o128_judge981g_nobudget" and SRC["fix31"]["runs"]["both"] == "o128_fix31both_judge_nobudget"
 
 
@@ -105,6 +153,11 @@ assert not any(d.get("group") == PUSHED for d in data), "rebuild from a page wit
 kept = [d for d in data if d.get("group") != GROUP]
 files, new = {}, []
 for arm, (chip, what, entry, points) in ARMS.items():
+    if arm not in SHOW:
+        continue
+    chip = CHIP.get(arm, chip)
+    if arm in EQUAL:  # budgets with both runs only
+        points = [pt for pt in points if all(f"eq40_{a}_{pt[2].rsplit('_', 1)[1]}" in SRC["budgets"]["rows"] for a in ("x1", "cmpg"))]
     tasks, shared, prov, brief, runs, gaps = {}, None, {}, {}, [], {}
     for budget, name, key, when, how in points:
         src = SRC[name]
@@ -136,6 +189,8 @@ for arm, (chip, what, entry, points) in ARMS.items():
                 "scores": scores, "samples": len(rows), "retained_tokens": None, "original_tokens": None,
                 "retained_gb": None, "compression": None, "prediction_url": path, "prediction_preview": preview,
                 "fraction": None}
+            if arm in EQUAL:
+                tasks[f"{t}_128k"][budget]["dist"] = dist(key, t, rows)
         only = "" if len(tasks_of(src, key)) == len(TASKS) else f"; {' and '.join(tasks_of(src, key))} only"
         for t in TASKS:  # a budget run only on some tasks (the compression arm): its chip stays usable
             if t not in tasks_of(src, key):
@@ -143,14 +198,11 @@ for arm, (chip, what, entry, points) in ARMS.items():
         brief[budget] = f"run {run}, {when}, fox and elk{only}"
         prov[budget] = brief[budget] + (f": a GPU memory budget of {budget}, {how}" if how else "")
     budgets = [p[0] for p in points]
-    eq_prov = (f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document), makes a first "
-               f"read in every order and validates every answer from the passage around its evidence; when no order "
-               f"finds the answer, the code reads the whole document (×1, charged). This arm: {what}. With a GPU "
-               f"memory budget, {points[0][4]} (" + "; ".join(f"{b}: {brief[b]}" for b in budgets) + "); no no-budget "
-               f"run. The two equal-settings arms differ only in how a read over the budget is made. The same 55 "
-               f"questions per task in every run. Primary score: coverage (qampari, quest) / subspan_em (the others), "
-               f"with the LOFT scorer. Paired intervals, costs, time and how each read was made, with charts: Skylight "
-               f"page, entry {entry}. Under Prediction verification, each question's answer and score.")
+    eq_prov = (f"Qwen3.5-4B on LOFT-128k, 55 questions per task, 900 s per question (Dec 21, fox and elk). The root "
+               f"picks the reading order (graph, query or document) and checks every answer; when no order finds it, "
+               f"the code reads the whole document (×1, charged). {EQ_SHORT.get(arm, '')} The cost model and each "
+               f"read's cost are shown to the root. Runs: " + ", ".join(runs) + ". Score: coverage (qampari, quest), "
+               f"subspan match (the others).") if arm in EQUAL else None
     new.append({
         "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
         "precision": chip, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": budgets,

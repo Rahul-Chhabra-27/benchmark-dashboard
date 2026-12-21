@@ -855,7 +855,7 @@ function widen(k) {
 // "Shown to the root" while the read size is Default: every cost-shown run is Root picks), the read size, compression
 // and cost rows are switched to what was run with it: the runs needing the fewest rows changed win (the read size is
 // changed first, then the compression, then the cost), and only the rows they need are changed.
-const MULTI = new Set(["budget", "method", "order", "factor"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14; Method and the budget too, Dec 18)
+const MULTI = new Set(["budget", "method", "order", "factor", "read", "cost"]);  // rows where a plain click adds or removes (multi-select), as the user asked (Dec 14; Method and the budget too, Dec 18; the read size, and the cost with it, Dec 21)
 function fit(k) {
   if (inLen().some(counts)) return;
   const loose = ["read", "factor", "cost"].filter(j => j !== k), W = {read: 1, factor: 1.1, cost: 1.2};
