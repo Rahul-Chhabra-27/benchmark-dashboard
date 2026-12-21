@@ -215,6 +215,7 @@ th .sw{margin-right:7px}
 .ochip{font:inherit;font-size:13px;border:0;background:#fafafa;border-radius:20px;padding:7px 12px;font-weight:650;color:#596271;cursor:pointer}
 .ochip:hover{background:#f0f4f7}
 .ochip-all{background:none;border:1px dashed #c9cfd6;font-weight:600}
+.annotes{list-style:none;padding:0;margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}.annotes li{margin:5px 0}.annotes b{color:var(--ink)}
 .ohint{font-size:12.5px;color:#596271;margin:0}
 .ochip.active{background:var(--navy);color:#fff}
 .rsep{display:inline-block;width:1px;height:22px;background:var(--line,#dde2e7);margin:0 6px;vertical-align:middle}
@@ -1117,16 +1118,28 @@ const AN = {kind: "bar"};
 const AN_ORD = [["bm25-query", "Query order", "blue"], ["document", "No ordering (document order)", "yellow"], ["bm25-graph", "Graph order", "aqua"]];
 const AN_FAC = [["x1", "×1 (none)", "blue"], ["x2", "×2", "aqua"], ["x4", "×4", "yellow"], ["x8", "×8", "orange"]];
 const AN_SIZE = ANB ? ANB.dists.size.labels.map((l, i) => ["s" + i, l + " tokens", ANB.dists.size.colors[i]]) : [];
+// Dec 21 (runs with every read saved, the equal-settings runs so far): did each read fit the budget at ×1 and how was it
+// read, and where the run's cost came from (count_read_cost.py)
+const AN_FIT = [["fit1", "fits the budget, read at ×1", "blue"], ["fitc", "fits, but compressed", "orange"],
+  ["bigc", "over the budget, compressed to fit", "aqua"], ["bigs", "over the budget, compressed, still over", "yellow"],
+  ["big1", "over the budget, read at ×1 (offloaded)", "violet"]];
+const AN_COST = [["whole", "the code's whole-document read", "navy"], ["big1", "reads over the budget at ×1", "violet"],
+  ["comp", "compressed reads", "aqua"]];
+const AN_KEYS = {order: AN_ORD, factor: AN_FAC, fit: AN_FIT, cost: AN_COST};
 // Each task's share of the reads, then the mean over the five tasks, so every task counts the same (as in the scores).
 function anSplit(x, what) {
-  const keys = (what === "order" ? AN_ORD : what === "factor" ? AN_FAC : AN_SIZE).map(k => k[0]), n = keys.length;
-  if (what !== "size") {
+  const keys = (AN_KEYS[what] || AN_SIZE).map(k => k[0]), n = keys.length;
+  if (what === "order" || what === "factor") {
     const fixed = what === "order" ? x.s.order : x.s.factor;
     if (keys.includes(fixed)) return {parts: keys.map(k => k === fixed ? 1 : 0), how: "fixed"};
   }
   const a = ANB && ANB.runs.find(r => r.id === x.r.run);
-  if (!a) return null;
-  const how = what === "size" ? "size" : x.s.factor === "smallest" && what === "factor" ? "only when needed" : "root picks";
+  if (!a || !a.d[what]) return null;
+  const how = ["size", "fit", "cost"].includes(what) ? what : x.s.factor === "smallest" && what === "factor" ? "only when needed" : "root picks";
+  if (what === "cost") {  // the cost: shares of the run's total (tasks' costs differ by orders of magnitude), as the means below it
+    const sum = keys.map((_, i) => T.reduce((u, t) => u + ((a.d.cost[t] || [])[i] || 0), 0)), tot = sum.reduce((u, v) => u + v, 0);
+    return {parts: tot ? sum.map(v => v / tot) : Array(n).fill(0), how};
+  }
   const shares = T.map(t => (a.d[what][t] || []).slice(0, n)).map(c => [c, c.reduce((u, v) => u + v, 0)]).filter(([, tot]) => tot > 0)
     .map(([c, tot]) => c.map(v => v / tot));
   return {parts: shares.length ? keys.map((_, i) => shares.reduce((u, c) => u + c[i], 0) / shares.length) : Array(n).fill(0), how};
@@ -1135,7 +1148,20 @@ const anName = x => `<span class="ann"><b>${esc(plainName(x.r.label))}</b><span>
   `Ordering: ${OL[x.s.order] ? OL[x.s.order][1] : x.s.order}`, `Compression: ${FL[x.s.factor] ? FL[x.s.factor][1] : x.s.factor}`,
   `Read size: ${readDetail(x)}`, bTxt(bkey(x.s)), `mean ${f1(meanOf(x))}%`].join(" · "))}</span></span>`;
 const anMissing = x => D.runs[x.r.run] && D.runs[x.r.run].where === "prajna" ? "not counted yet: this run is on Prajna" : "not counted yet";
-const AN_HOW = {"fixed": "set by the run", "root picks": "picked by the root", "only when needed": "only when a read does not fit", "size": "tokens per read"};
+const AN_HOW = {"fixed": "set by the run", "root picks": "picked by the root", "only when needed": "only when a read does not fit", "size": "tokens per read", "fit": "share of the reads", "cost": "share of the cost"};
+// Under the cost bars: each run's cost per question, and what compression did to the cost of its own reads
+function anCostNotes(rows) {
+  return `<ul class="annotes">` + rows.map(({x}) => {
+    const a = ANB.runs.find(r => r.id === x.r.run), i = a && a.costinfo;
+    if (!i) return "";
+    const bits = [`${shortCost(i.cost_mean)} per question on average (median ${shortCost(i.cost_median)})`,
+      `${i.cost_zero} of ${i.questions} questions cost nothing`, `the code read the whole document in ${i.whole_reads}`];
+    if (i.refused_per_q > 0) bits.push(`the root's ×1 tries over the budget were refused ${i.refused_per_q.toFixed(1)} times per question`);
+    if (i.compressed_reads) bits.push(`its ${i.compressed_reads} compressed reads cost ${shortCost(i.compressed_cost)}, against ` +
+      `${shortCost(i.compressed_cost_at_x1)} for the same reads at ×1 (${Math.round(100 * (1 - i.compressed_cost / i.compressed_cost_at_x1))}% less)`);
+    return `<li><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(plainName(x.r.label))}</b>: ${esc(bits.join("; "))}.</li>`;
+  }).join("") + `</ul>`;
+}
 function anBars(rows, leg) {
   return `<div class="anbars">` + rows.map(({x, sp}) => {
     const tot = sp ? sp.parts.reduce((a, v) => a + v, 0) : 0;
@@ -1158,15 +1184,22 @@ function renderAnalysis() {
   const el = $("#analysis");
   if (!el || !EX.shown) return;
   const runs = EX.shown.filter(x => !isBase(x)), base = EX.shown.filter(isBase);
-  const block = (title, what, leg, counted) => {
+  const block = (title, what, leg, counted, cap = "", tail = () => "") => {
     const rows = runs.map(x => ({x, sp: anSplit(x, what)})).filter(r => !counted || r.sp);
-    return rows.length ? `<div class="block"><h4>${title}</h4>${legend(leg.map(l => [l[2], l[1]]))}${AN.kind === "pie" ? anPies(rows, leg) : anBars(rows, leg)}</div>` : "";
+    return rows.length ? `<div class="block"><h4>${title}</h4>${cap ? `<p class="cap" style="margin:-2px 0 8px">${cap}</p>` : ""}` +
+      `${legend(leg.map(l => [l[2], l[1]]))}${AN.kind === "pie" ? anPies(rows, leg) : anBars(rows, leg)}${tail(rows)}</div>` : "";
   };
   el.innerHTML = `<div class="cardtop"><h2 id="an-h">What the root chose in these runs</h2><div class="oviews" role="group" aria-label="Chart">` +
     `<button type="button" class="oview${AN.kind === "bar" ? " active" : ""}" data-kind="bar">Bar</button><button type="button" class="oview${AN.kind === "pie" ? " active" : ""}" data-kind="pie">Pie</button></div></div>` +
-    `<p class="cap" style="margin:2px 0 6px">The runs picked in the explorer above: how often each setting was used, as a share of the reads the root made, averaged over the five tasks (when no order finds the answer, the code's own whole-document read at ×1 is not counted).</p>` +
+    `<p class="cap" style="margin:2px 0 6px">The runs picked in the explorer above: how often each setting was used, as a share of the reads, averaged over the five tasks; the code's own whole-document read at ×1 (when no order finds the answer) is counted only in the cost.</p>` +
     (runs.length ? block("Ordering: where the reads came from", "order", AN_ORD) + block("Compression: the factor of each read", "factor", AN_FAC) +
-                   block("Read size: how big each read was", "size", AN_SIZE, true)
+                   block("Read size: how big each read was", "size", AN_SIZE, true) +
+                   block("Fits the budget at ×1? How each read was made", "fit", AN_FIT, true,
+                     "Every read but the code's whole-document read: whether it fitted the KV budget at ×1, and whether it was compressed. " +
+                     "In Budget RLM + compression a read that fits is always read at ×1 and the root's ×1 tries over the budget are refused, " +
+                     "so its ×1 reads over the budget are the code's own.") +
+                   block("Cost: where each run's cost came from", "cost", AN_COST, true,
+                     esc(D.cost_rule) + " Share of each run's total cost over the five tasks; reads that fit cost nothing.", anCostNotes)
                  : `<p class="cap">Pick a Skylight or archive RLM run in the explorer above.</p>`) +
     (base.length ? `<p class="cap">${base.map(x => esc(seriesName(x))).join(", ")}: no order or compression to choose.</p>` : "");
 }

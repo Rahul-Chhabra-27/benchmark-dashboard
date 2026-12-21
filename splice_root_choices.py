@@ -4,16 +4,19 @@ Input, one pair per server, pulled from each question's metrics (orderings_read,
 sub_calls) and reads (compressed_unneeded) in checkpoint.jsonl:
   root_choices_<server>.json       {run: {task: {n, orders, factors, unneeded, has_unneeded, sizes, subcalls}}}
   root_choices_perq_<server>.json  {run: {task: {qid: [orders, factors, compressed_unneeded, sub_calls]}}}
-Run: python3 splice_root_choices.py data/skylight_loft_by_date.json data/root_choices_*.json
+Also (Dec 21), from count_read_cost.py for runs with every read saved: root_reads_<tag>.json {run: {tasks: {task: {fit,
+cost}}, info}} -- whether each read fitted the budget at x1 and how it was read, and where the run's cost came from.
+Run: python3 splice_root_choices.py data/skylight_loft_by_date.json data/root_choices_*.json data/root_reads_*.json
 """
 import json
 import sys
 from pathlib import Path
 
 DATA = Path(sys.argv[1])
-C, PQ = {}, {}
+C, PQ, RR = {}, {}, {}
 for f in sys.argv[2:]:
-    (PQ if "_perq_" in f else C).update(json.loads(Path(f).read_text()))
+    (RR if "root_reads_" in f else PQ if "_perq_" in f else C).update(json.loads(Path(f).read_text()))
+assert set(RR) <= set(C), sorted(set(RR) - set(C))
 D = json.loads(DATA.read_text())
 R, T = D["runs"], D["tasks"]
 
@@ -239,6 +242,9 @@ def dists_of(r):
             for o, f, un, sub in PQ.get(r, {}).get(tt, {}).values():
                 n[min(sum(f.values()), 4)] += 1
         d["reads"][t] = n
+    if r in RR:  # Dec 21: fit at x1 and the cost's sources, per task (the tab averages each task's share)
+        d["fit"] = {t: RR[r]["tasks"][t]["fit"] for t in T}
+        d["cost"] = {t: RR[r]["tasks"][t]["cost"] for t in T}
     return d
 
 
@@ -291,7 +297,8 @@ picker = {"type": "choices", "facets": [{"key": k, "name": n, "values": [list(v)
                     "reads": {"name": "Reads per question", "unit": "questions", "labels": ["no read", "1", "2", "3", "4 or more"],
                               "colors": ["ref"] + RAMP[2:6]}},
           "runs": [{"id": r, "label": f"{name(r)} · {budget(r)}", "group": group_of(r), "fixed": fixed_of(r), "d": dists_of(r),
-                    "cfg": cfg_of(r), "src": src_of(r), "mean": mean_of(r)} for r in picker_runs]}
+                    "cfg": cfg_of(r), "src": src_of(r), "mean": mean_of(r), **({"costinfo": RR[r]["info"]} if r in RR else {})}
+                   for r in picker_runs]}
 
 entry = {
     "id": "root-choices", "short": "What the root chose", "start": "2026-12-11", "end": "2026-12-11", "kind": "results",
