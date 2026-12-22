@@ -12,7 +12,7 @@ Three arms, one Method chip each, each with its no-budget run and its GPU memory
         Dec 16-17) and 64 MB, 128 MB (c128_j981g_root_<budget>, Dec 17-18; nq and hotpotqa only).
 - fixedquery / fixedgraph / fixeddoc (Dec 18-19): the "both" arm's code and budgets with ONE fixed order offered
         instead of three (c128_x1cost_fixed{query,graph,doc}_<budget>, skylight_order34 54f9d53; no no-budget run).
-- eq40x1 / eq40cmp (Dec 21): equal settings at 50, 100 and 150 MB (900 s per question, a first read in every order,
+- eq40x1 / eq40cmp (Dec 21-22): equal settings at 25 MB to 2 GB (900 s per question, a first read in every order,
         the code's whole-document read when no order finds the answer): the root picks the order with every read at ×1
         (c128_eq40_x1_<budget>), or the order and the compression of each read over the budget (c128_eq40_cmpg_<budget>);
         skylight_order40 b9f0401, no no-budget run.
@@ -54,7 +54,9 @@ X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU 
 CMP_HOW = ("the root picks ×1, ×2, ×4 or ×8 (KV compression on fixed kvpress servers) for each read; a read that still "
            "does not fit is offloaded to CPU memory and charged, and the cost model and each read's cost are shown to "
            "the root")
-EQ = {"25 MB": "25mb", "50 MB": "50mb", "100 MB": "100mb", "150 MB": "150mb"}  # budgets without both runs are left out
+EQ = {"25 MB": "25mb", "50 MB": "50mb", "100 MB": "100mb", "150 MB": "150mb", "256 MB": "256mb", "512 MB": "512mb",
+      "1 GB": "1gb", "2 GB": "2gb"}  # budgets without both runs are left out
+EQ_WHEN = {k: ("Dec 21 2026" if k in ("50mb", "100mb", "150mb") else "Dec 21-22 2026") for k in EQ.values()}
 EQ_X1_HOW = ("every read at ×1; a read bigger than the budget is offloaded to CPU memory and charged, the cost model and "
              "each read's cost are shown to the root; 900 s per question")
 EQ_CMP_HOW = ("a read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the root "
@@ -88,13 +90,13 @@ ARMS = {
     "eq40x1": ("Root validates · root picks the order, equal settings (v9.8.1g + fixes + list checks, Dec 21)",
                "v9.8.1g with the order29 fixes and the two list checks; every read at ×1",
                "\"Order vs order + compression, equal settings\"",
-               [(b, "budgets", f"eq40_x1_{k}", "Dec 21 2026", EQ_X1_HOW) for b, k in EQ.items()]),
+               [(b, "budgets", f"eq40_x1_{k}", EQ_WHEN[k], EQ_X1_HOW) for b, k in EQ.items()]),
     "eq40cmp": ("Root validates · root picks the order and the compression, equal settings (v9.8.1g + fixes + list "
                 "checks, Dec 21)",
                 "v9.8.1g with the order29 fixes and the two list checks; the root also picks the compression of each read "
                 "over the budget",
                 "\"Order vs order + compression, equal settings\"",
-                [(b, "budgets", f"eq40_cmpg_{k}", "Dec 21 2026", EQ_CMP_HOW) for b, k in EQ.items()]),
+                [(b, "budgets", f"eq40_cmpg_{k}", EQ_WHEN[k], EQ_CMP_HOW) for b, k in EQ.items()]),
 }
 EQUAL = {"eq40x1", "eq40cmp"}
 SHOW = ("eq40x1", "eq40cmp")  # Dec 21: only the newest runs on the dashboard
@@ -197,10 +199,12 @@ for arm, (chip, what, entry, points) in ARMS.items():
         brief[budget] = f"run {run}, {when}, fox and elk{only}"
         prov[budget] = brief[budget] + (f": a GPU memory budget of {budget}, {how}" if how else "")
     budgets = [p[0] for p in points]
-    eq_prov = (f"Qwen3.5-4B on LOFT-128k, 55 questions per task, 900 s per question (Dec 21, fox and elk). The root "
+    eq_prov = (f"Qwen3.5-4B on LOFT-128k, 55 questions per task, 900 s per question (Dec 21-22, fox and elk). The root "
                f"picks the reading order (graph, query or document) and checks every answer; when no order finds it, "
                f"the code reads the whole document (×1, charged). {"Budget RLM + compression" if arm == "eq40cmp" else "Budget RLM"}: {EQ_SHORT.get(arm, '')} The cost model and each "
-               f"read's cost are shown to the root. Runs: " + ", ".join(runs) + ". Score: coverage (qampari, quest), "
+               f"read's cost are shown to the root. The 25 MB and 256 MB-2 GB runs ran with more parts at once on the same "
+               f"servers (slower steps, more questions out of time): compare the two methods within a budget. Runs: "
+               + ", ".join(runs) + ". Score: coverage (qampari, quest), "
                f"subspan match (the others).") if arm in EQUAL else None
     new.append({
         "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
@@ -222,7 +226,7 @@ for arm, (chip, what, entry, points) in ARMS.items():
                        f"verification, each question's answer and score."),
         "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
-        "excluded": [], "updated": "2026-12-21" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
+        "excluded": [], "updated": "2026-12-22" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
 at = max(i for i, d in enumerate(kept) if d.get("group") == "loft128k") + 1  # the tab right after LOFT 128K
 merged = kept[:at] + new + kept[at:]

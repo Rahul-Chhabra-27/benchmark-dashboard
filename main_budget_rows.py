@@ -6,7 +6,7 @@
   the cost shown (skylight_order28 e0d313e); nq and hotpotqa only.
 - c128_x1cost_fixed{graph,query,doc}_<budget> (Dec 18): the Dec 18 runs with ONE fixed order offered instead of three
   (skylight_order34 54f9d53: the three-order prompt word for word, the other orders' notes taken out).
-- c128_eq40_x1_<budget> and c128_eq40_cmpg_<budget> (Dec 21): equal settings at 50, 100 and 150 MB, the root picking
+- c128_eq40_x1_<budget> and c128_eq40_cmpg_<budget> (Dec 21-22): equal settings at 25 MB to 2 GB, the root picking
   the order (every read x1) or the order and the compression (skylight_order40 b9f0401).
 Reads merged run folders (<run>/<task>_128k/{config.yaml,metrics.json,checkpoint.jsonl}) and scores every question
 with the site's LOFT scorer as site_results.read_run does (the last record of each question); each task must have the
@@ -27,7 +27,8 @@ from site_results import LIST_TASKS, TASKS, TOLERANCE, _plain, setting_from_conf
 TAGS = {"x1cost_g": ["256mb", "512mb", "1gb", "2gb"], "x1cost_fix31": ["256mb", "512mb", "1gb", "2gb"],
         "j981g_root": ["64mb", "128mb"],
         **{f"x1cost_fixed{a}": ["256mb", "512mb", "1gb", "2gb"] for a in ("graph", "query", "doc")},
-        "eq40_x1": ["50mb", "100mb", "150mb"], "eq40_cmpg": ["50mb", "100mb", "150mb"]}
+        "eq40_x1": ["25mb", "50mb", "100mb", "150mb", "256mb", "512mb", "1gb", "2gb"],
+        "eq40_cmpg": ["25mb", "50mb", "100mb", "150mb", "256mb", "512mb", "1gb", "2gb"]}
 RUNS = {f"{k}_{b}": f"c128_{k}_{b}" for k, bs in TAGS.items() for b in bs}
 TASKS_OF = {k: (["nq", "hotpotqa"] if k.startswith("j981g_root") else list(TASKS)) for k in RUNS}
 

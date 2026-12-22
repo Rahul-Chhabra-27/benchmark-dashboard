@@ -1,15 +1,16 @@
 """Add the Dec 21 entry "budget-equal-settings" to data/skylight_loft_by_date.json: under the same settings, the root
 picking the order with every read at ×1 (c128_eq40_x1_<budget>) against the root picking the order and the compression
 (c128_eq40_cmpg_<budget>: a read that fits the budget is read at ×1, a bigger one at a factor above 1 that the root
-picks from the config's ×2, ×4 and ×8), at 50, 100 and 150 MB, and 25 MB once its two runs are in the pull (queued
-Dec 21 13:12). Code skylight_order40 b9f0401 (order40g). The budgets are those with both arms in the pull (which may
-also hold the fixed-order runs: eq40_site_all.py).
+picks from the config's ×2, ×4 and ×8). Code skylight_order40 b9f0401 (order40g). Dec 22: all eight budgets, 25 MB,
+50 MB, 100 MB, 150 MB, 256 MB, 512 MB, 1 GB and 2 GB (the 50-150 MB runs Dec 21 00:40-10:31 IST; 25 MB queued Dec 21
+13:12; 256 MB-2 GB queued Dec 21 16:29, with more parts at once; the last part ended Dec 22 05:06). The pull may also
+hold the fixed-order runs (eq40_site_all.py / eq40_site_big.py on fox).
 
-Scores of the six runs come from site_results (the LOFT scorer; every task must equal its metrics.json) and must equal
-the fox pull eq40_site.json question for question (skylight/ordering/eq40_site.py: every read of each question's last
-attempt with its factor and cost; each read's cost recomputed from the cost model equals the logged cost). Paired
-intervals as the page's Compare tool: questions resampled within each task, Random(7), 4,000 draws.
-Run: python3 splice_eq40.py data/skylight_loft_by_date.json <folder with the six merged run folders> <eq40_site.json>
+Scores of the sixteen runs come from site_results (the LOFT scorer; every task must equal its metrics.json) and must
+equal the fox pull question for question (every read of each question's last attempt with its factor and cost; each
+read's cost recomputed from the cost model equals the logged cost). Paired intervals as the page's Compare tool:
+questions resampled within each task, Random(7), 4,000 draws.
+Run: python3 splice_eq40.py data/skylight_loft_by_date.json <folder with the sixteen merged run folders> <pull.json>
      (again: rebuilt in place)
 """
 import json
@@ -26,16 +27,18 @@ X = json.loads(SITE.read_text())
 T = D["tasks"]
 assert T == ["nq", "hotpotqa", "musique", "qampari", "quest"], T
 SINGLE, LISTS = T[:3], T[3:]
-LAB = {"25mb": "25 MB", "50mb": "50 MB", "100mb": "100 MB", "150mb": "150 MB"}
-MB = {"25mb": 25, "50mb": 50, "100mb": 100, "150mb": 150}
-TOKENS = {"25mb": 762, "50mb": 1525, "100mb": 3051, "150mb": 4577}
+LAB = {"25mb": "25 MB", "50mb": "50 MB", "100mb": "100 MB", "150mb": "150 MB", "256mb": "256 MB", "512mb": "512 MB",
+       "1gb": "1 GB", "2gb": "2 GB"}
+MB = {"25mb": 25, "50mb": 50, "100mb": 100, "150mb": 150, "256mb": 256, "512mb": 512, "1gb": 1024, "2gb": 2048}
+TOKENS = {"25mb": 762, "50mb": 1525, "100mb": 3051, "150mb": 4577, "256mb": 7812, "512mb": 15625, "1gb": 31250,
+          "2gb": 62500}  # int(MB x 10^6 // 32768)
 ARMS = ["x1", "cmp"]
 BUDGETS = [b for b in LAB if f"x1_{b}" in X["runs"] and f"cmp_{b}" in X["runs"]]
-assert BUDGETS[-3:] == ["50mb", "100mb", "150mb"], BUDGETS
+assert BUDGETS == list(LAB), BUDGETS  # Dec 22: both runs at every budget
 RUN = {**{f"x1_{b}": f"c128_eq40_x1_{b}" for b in BUDGETS}, **{f"cmp_{b}": f"c128_eq40_cmpg_{b}" for b in BUDGETS}}
 assert all(X["runs"][tag] == run and X["budget_tokens"][tag] == TOKENS[tag.split("_")[1]] for tag, run in RUN.items())
-FINISHED = {False: "Dec 21, 00:40 – 10:31 IST", True: None}["25mb" in BUDGETS]  # 25 MB: set when its runs end
-assert FINISHED, "set the 25 MB runs' end time"
+FIRST = ["50mb", "100mb", "150mb"]  # ran first (Dec 21 00:40-10:31 IST); 25 MB and 256 MB-2 GB later, more parts at once
+FINISHED = "Dec 21, 00:40 – Dec 22, 05:06 IST"
 
 
 def and_join(xs):
@@ -43,7 +46,14 @@ def and_join(xs):
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
-mb_list = lambda bs: and_join([MB[b] for b in bs]) + " MB"  # "50, 100 and 150 MB"
+labs = lambda bs: and_join([LAB[b] for b in bs])  # "25 MB, 50 MB and 1 GB"
+
+
+def span(bs):
+    """Neighbouring budgets as text: "25 MB and 50 MB", "100 MB to 2 GB"."""
+    i = BUDGETS.index(bs[0])
+    assert list(bs) == BUDGETS[i:i + len(bs)], bs
+    return labs(bs) if len(bs) <= 2 else f"{LAB[bs[0]]} to {LAB[bs[-1]]}"
 TAGS = [f"{a}_{b}" for b in BUDGETS for a in ARMS]
 # the score table's row names (the explorer and Compare name a run after its first table row)
 # (Dec 21, the user: name them Budget RLM and Budget RLM + compression, not "v9.8.1g + fixes + list checks · ...")
@@ -171,45 +181,44 @@ for tag in TAGS:  # the pull's factor counts say the same
 # where the root compressed: its reads over the budget, by factor
 comp = lambda tag: {k: kinds(tag)[k] for k in ("x2", "x4", "x8")}
 
-# ---- what the text claims, checked
-assert all(mean(f"cmp_{b}") < mean(f"x1_{b}") for b in BUDGETS)  # compression below order only at every budget
+# ---- what the text claims, checked (Dec 22: all eight budgets)
 CLEAR = [b for b in BUDGETS if clear(VS[b]["all"])]
 NOISE = [b for b in BUDGETS if b not in CLEAR]
-assert CLEAR and all(VS[b]["all"][0] < 0 for b in CLEAR) and CLEAR == BUDGETS[:len(CLEAR)], CLEAR  # the smallest budgets
-assert all(VS[b]["lists"][0] < VS[b]["single"][0] for b in BUDGETS)  # the lists lose more, every budget
-assert clear(VS["50mb"]["lists"]) and VS["50mb"]["lists"][0] < 0
+assert CLEAR == BUDGETS[:2] and all(VS[b]["all"][0] < 0 for b in CLEAR), CLEAR  # clearly lower at the two smallest
+BELOW = [b for b in BUDGETS if mean(f"cmp_{b}") < mean(f"x1_{b}")]
+assert BELOW == BUDGETS[:4], BELOW  # lower up to 150 MB; from 256 MB a little higher, within noise
+LISTS = [b for b in BUDGETS if clear(VS[b]["lists"])]
+assert LISTS == BUDGETS[:4] and all(VS[b]["lists"][0] < 0 for b in LISTS), LISTS  # the list tasks lose, up to 150 MB
 assert not any(clear(VS[b]["single"]) for b in BUDGETS)  # never clear on nq, hotpotqa and musique together
-assert all(timeouts(f"cmp_{b}") > timeouts(f"x1_{b}") for b in BUDGETS)
-assert all(wholes(f"cmp_{b}") > wholes(f"x1_{b}") for b in BUDGETS)
-assert all(steps(f"cmp_{b}") > steps(f"x1_{b}") for b in BUDGETS)
+MORE = BUDGETS[:5]  # 25 MB to 256 MB: with compression more steps, more time-outs, more whole-document reads
+assert all(steps(f"cmp_{b}") > steps(f"x1_{b}") and timeouts(f"cmp_{b}") > timeouts(f"x1_{b}")
+           and wholes(f"cmp_{b}") > wholes(f"x1_{b}") for b in MORE)
+FITS = BUDGETS[5:]  # 512 MB to 2 GB: nearly every read of the compression runs fits the budget at x1
+fit_share = lambda tag: 100 * kinds(tag)["fit"] / sum(v for k, v in kinds(tag).items() if k != "whole")
+assert all(fit_share(f"cmp_{b}") >= 96 for b in FITS) and all(fit_share(f"cmp_{b}") < 80 for b in MORE)
+# load: the 25 MB and 256 MB-2 GB runs ran later with more parts at once on the same servers; median seconds per root
+# step (questions within the 900 s) against the same arm's 50-150 MB runs
+sec_step = lambda tag: statistics.median(q["seconds"] / q["steps"] for q in qs(tag) if not q["timeout"] and q["steps"] > 0)
+LATER = [b for b in BUDGETS if b not in FIRST]
+assert all(sec_step(f"{a}_{b}") > 1.5 * max(sec_step(f"{a}_{f}") for f in FIRST) for a in ARMS for b in LATER)
+ss = lambda arm, bs: f"{min(sec_step(f'{arm}_{b}') for b in bs):.0f}–{max(sec_step(f'{arm}_{b}') for b in bs):.0f}"
 assert all(refused(f"x1_{b}") == 0 for b in BUDGETS)
 assert all(kinds(f"x1_{b}")[k] == 0 for b in BUDGETS for k in ("x2", "x4", "x8"))
-rng = lambda f, arm: ", ".join(str(f(f"{arm}_{b}")) for b in BUDGETS)
-step_txt = lambda arm: ", ".join(f"{steps(f'{arm}_{b}'):.1f}" for b in BUDGETS)
+rng = lambda f, arm, bs=BUDGETS: ", ".join(str(f(f"{arm}_{b}")) for b in bs)
+step_txt = lambda arm, bs=BUDGETS: ", ".join(f"{steps(f'{arm}_{b}'):.1f}" for b in bs)
 cost_txt = ", ".join(f"{sg(cost_change(b))[0]}{abs(cost_change(b)):.0f}%" for b in BUDGETS)
 
 entry = {
     "id": "budget-equal-settings",
     "short": "Budget RLM vs Budget RLM + compression",
     "start": "2026-12-21",
-    "end": "2026-12-21",
+    "end": "2026-12-22",
     "kind": "results",
-    "title": f"Budget RLM + compression scores below Budget RLM at {mb_list(BUDGETS)}, with equal settings",
+    "title": (f"Budget RLM + compression against Budget RLM with equal settings: clearly lower at {span(CLEAR)}, "
+              f"within noise from {span(NOISE)}"),
     "finished": FINISHED,
     "where": "fox and elk",
-    "takeaway": (f"Budget RLM: the root picks the order and every read is ×1; Budget RLM + compression: the root also "
-                 f"picks the compression. The same model, prompt rules, budgets, cost model, time limit and questions; "
-                 f"the only difference is whether a read over the budget is read at ×1 (offloaded) or compressed at ×2, "
-                 f"×4 or ×8, which the root picks. Mean of the five tasks at {mb_list(BUDGETS)}: Budget RLM "
-                 + ", ".join(f"{mean(f'x1_{b}'):.1f}" for b in BUDGETS) + "; Budget RLM + compression "
-                 + ", ".join(f"{mean(f'cmp_{b}'):.1f}" for b in BUDGETS) + ". The difference is "
-                 + ", ".join(f"{sg(VS[b]['all'][0])}" for b in BUDGETS) + f" points: clear at {mb_list(CLEAR)}, within "
-                 f"noise at {mb_list(NOISE)}. The losses are on the list tasks (qampari {sg(VS['50mb']['qampari'][0])} and quest "
-                 f"{sg(VS['50mb']['quest'][0])} at 50 MB), never clear on nq, hotpotqa and musique together. With "
-                 f"compression the root took more steps per question ({step_txt('cmp')} against {step_txt('x1')}), "
-                 f"ran out of the 900 seconds more often ({rng(timeouts, 'cmp')} of 275 questions against "
-                 f"{rng(timeouts, 'x1')}) and ended at the code's whole-document read more often ({rng(wholes, 'cmp')} "
-                 f"against {rng(wholes, 'x1')}). Its read cost per question against order only: {cost_txt}."),
+    "takeaway": None,  # below, once the load numbers are in
     "setup": ["Qwen3.5-4B", "LOFT-128k", "root picks the order (three orders)", "root checks its answer (v9.8.1g + fixes)",
               "list checks", "×1, or ×2 / ×4 / ×8 picked by the root", ", ".join(LAB[b] for b in BUDGETS), "cost shown",
               "900 s per question", "55 questions per task"],
@@ -241,10 +250,11 @@ entry = {
                    f"{wholes(tag)} of 275"] for tag in TAGS]},
         {"type": "table", "text": True, "title": "Cost per question by task (mean)", "columns": ["run"] + T,
          "rows": [[SHORT[tag]] + [short_cost(sum(EX[tag][t][q]["cost"] for q in QIDS[t]) / 55) for t in T] for tag in TAGS]},
-        {"type": "table", "text": True, "title": "Time and steps (all five tasks, 275 questions per run; out of time: hit the 900 s limit; ×1 refused: the root's ×1 tries over the budget, refused)",
-         "columns": ["run", "steps per question", "median s", "90th pct s", "out of time", "×1 refused"],
+        {"type": "table", "text": True, "title": "Time and steps (all five tasks, 275 questions per run; s per step: median over the questions within the limit; out of time: hit the 900 s limit; ×1 refused: the root's ×1 tries over the budget, refused)",
+         "columns": ["run", "steps per question", "median s", "90th pct s", "s per step", "out of time", "×1 refused"],
          "rows": [[SHORT[tag], f"{steps(tag):.1f}", f"{q_at(seconds(tag), .5):.0f}", f"{q_at(seconds(tag), .9):.0f}",
-                   f"{timeouts(tag)} of 275", f"{refused(tag)} ({refused(tag) / 275:.1f}/q)"] for tag in TAGS]},
+                   f"{sec_step(tag):.0f}", f"{timeouts(tag)} of 275", f"{refused(tag)} ({refused(tag) / 275:.1f}/q)"]
+                  for tag in TAGS]},
         {"type": "table", "text": True, "title": "Ran out of the 900 s, by task (questions, of 55)",
          "columns": ["run"] + T,
          "rows": [[SHORT[tag]] + [ST[tag][t]["timeouts"] for t in T] for tag in TAGS]},
@@ -254,8 +264,9 @@ entry = {
                    "parts": [kinds(tag)[k] for k, _, _ in KINDS]} for tag in TAGS]},
         {"type": "table", "text": True, "title": "The factor the root picked for its reads over the budget (compression runs)",
          "columns": ["budget"] + ["×2", "×4", "×8"] + ["reads"],
-         "rows": [[LAB[b]] + [f"{comp(f'cmp_{b}')[k]} ({100 * comp(f'cmp_{b}')[k] / sum(comp(f'cmp_{b}').values()):.0f}%)"
-                              for k in ("x2", "x4", "x8")] + [sum(comp(f"cmp_{b}").values())] for b in BUDGETS]},
+         "rows": [[LAB[b]] + [(f"{comp(f'cmp_{b}')[k]} ({100 * comp(f'cmp_{b}')[k] / sum(comp(f'cmp_{b}').values()):.0f}%)"
+                               if sum(comp(f"cmp_{b}").values()) else "0") for k in ("x2", "x4", "x8")]
+                  + [sum(comp(f"cmp_{b}").values())] for b in BUDGETS]},  # 2 GB: nothing compressed
         {"type": "table", "text": True, "title": "Reads per question, by task",
          "columns": ["run"] + T + ["all five"],
          "rows": [[SHORT[tag]] + [f"{ST[tag][t]['reads'] / 55:.1f}" for t in T] + [f"{pool(tag, 'reads') / 275:.1f}"]
@@ -276,6 +287,25 @@ entry = {
                    "on fox."]},
     ],
 }
+entry["takeaway"] = (
+    f"Budget RLM: the root picks the order and every read is ×1; Budget RLM + compression: the root also picks the "
+    f"compression. The same model, prompt rules, budgets, cost model, time limit and questions; the only difference is "
+    f"whether a read over the budget is read at ×1 (offloaded) or compressed at ×2, ×4 or ×8, which the root picks. "
+    f"Mean of the five tasks at {labs(BUDGETS)}: Budget RLM " + ", ".join(f"{mean(f'x1_{b}'):.1f}" for b in BUDGETS)
+    + "; Budget RLM + compression " + ", ".join(f"{mean(f'cmp_{b}'):.1f}" for b in BUDGETS) + ". The difference is "
+    + ", ".join(f"{sg(VS[b]['all'][0])}" for b in BUDGETS) + f" points: clearly lower at {span(CLEAR)}, within noise "
+    f"from {span(NOISE)}. The losses are on the list tasks: on qampari and quest together compression is clearly lower "
+    f"from {span(LISTS)} (" + ", ".join(sg(VS[b]["lists"][0]) for b in LISTS) + "), and it is never clearly different "
+    f"on nq, hotpotqa and musique together. From {span(MORE)} the root with compression took more steps per question "
+    f"({step_txt('cmp', MORE)} against {step_txt('x1', MORE)}), ran out of the 900 seconds more often "
+    f"({rng(timeouts, 'cmp', MORE)} of 275 questions against {rng(timeouts, 'x1', MORE)}) and ended at the code's "
+    f"whole-document read more often ({rng(wholes, 'cmp', MORE)} against {rng(wholes, 'x1', MORE)}); from {span(FITS)} "
+    f"{min(fit_share(f'cmp_{b}') for b in FITS):.0f}–{max(fit_share(f'cmp_{b}') for b in FITS):.0f}% of the "
+    f"compression runs' reads fit the budget at ×1 and the two arms are close. Read cost per question against Budget "
+    f"RLM: {cost_txt}. The {span(FIRST)} runs ran first; the 25 MB and {span(LATER[1:])} runs ran later with more parts "
+    f"at once, so each step took about twice as long and more questions hit the time limit: compare the two arms "
+    f"within a budget.")
+assert LATER == ["25mb"] + BUDGETS[4:], LATER
 
 
 def tok(n):
@@ -297,7 +327,14 @@ entry["blocks"].append({"type": "notes", "items": [
     "Both arms: v9.8.1g + fixes + list checks (the one version used since Dec 17), three orders, the root picks the order and must make a first read in "
     "every order; when no order finds the answer, the code reads the whole document at ×1 (not compressed in either "
     "arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: "
-    f"{mb_list(BUDGETS)} hold {and_join([f'{TOKENS[b]:,}' for b in BUDGETS])} tokens.",
+    f"{labs(BUDGETS)} hold {and_join([f'{TOKENS[b]:,}' for b in BUDGETS])} tokens (1 GB = 1,024 MB).",
+    f"Load: the {span(FIRST)} runs ran first (Dec 21, 00:40 – 10:31 IST). The 25 MB runs (queued Dec 21 13:12) and "
+    f"the {span(LATER[1:])} runs (Dec 21 17:25 to Dec 22 02:30) ran with more parts at once on the same servers, so each "
+    f"root step took about twice as long (median seconds per step over the questions within the limit: Budget RLM "
+    f"{sec_step('x1_25mb'):.0f} at 25 MB, {ss('x1', FIRST)} at {span(FIRST)}, {ss('x1', LATER[1:])} at "
+    f"{span(LATER[1:])}; Budget RLM + compression {sec_step('cmp_25mb'):.0f}, {ss('cmp', FIRST)} and "
+    f"{ss('cmp', LATER[1:])}) and more questions hit the 900 s limit. The two arms of each budget were queued "
+    f"together, so compare them within a budget; across budgets the load differs.",
     "Budget RLM: every read at ×1; a read over the budget keeps its first tokens on the GPU and offloads the rest to "
     "CPU memory, charged 100 × (N − budget) × (1 + A) for a read of N tokens with an answer of A tokens.",
     "Budget RLM + compression: a read that fits the budget is read at ×1 for accuracy (free); a bigger read must be "
@@ -317,10 +354,11 @@ if at:  # run again: the entry is rebuilt in place
     D["entries"][at[0]] = entry
 else:
     D["entries"].append(entry)
-D["updated"] = max(D["updated"], "2026-12-21")
+D["updated"] = max(D["updated"], "2026-12-22")
 DATA.write_text(json.dumps(D, indent=1, ensure_ascii=False) + "\n")
 print("added", entry["id"], "|", entry["takeaway"])
 for b in BUDGETS:
     print(f"  {LAB[b]}: order {mean(f'x1_{b}'):.1f} | order + compression {mean(f'cmp_{b}'):.1f} {fmt(VS[b]['all'])} | "
           f"cost {cost_change(b):+.0f}% | timeouts {timeouts(f'x1_{b}')} vs {timeouts(f'cmp_{b}')} | whole "
-          f"{wholes(f'x1_{b}')} vs {wholes(f'cmp_{b}')} | factors {comp(f'cmp_{b}')}")
+          f"{wholes(f'x1_{b}')} vs {wholes(f'cmp_{b}')} | factors {comp(f'cmp_{b}')} | s/step "
+          f"{sec_step(f'x1_{b}'):.0f} vs {sec_step(f'cmp_{b}'):.0f}")
