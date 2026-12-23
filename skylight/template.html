@@ -258,6 +258,15 @@ th .sw{margin-right:7px}
   <p class="lead" id="lead" hidden></p>
   <div class="tiles" id="tiles" hidden></div>
   <details class="gloss" data-panel="results"><summary>What the arms are</summary><div id="gloss"></div></details>
+  <details class="gloss" id="cost-how" data-panel="results"><summary>How the cost is calculated</summary><p>The cost is what does not fit the GPU budget and has to move to and from CPU memory. A read that fits the budget costs 0; a run with no budget has no cost.</p>
+<p><b>Cost of a read = 100 × (tokens read over the budget) + 100 × (tokens kept over the budget) × (answer tokens)</b></p>
+<ul><li>First part, once: while the text is read, everything over the budget is written to CPU memory.</li>
+<li>Second part, for every answer token: the kept cache over the budget is fetched again. Compression lowers only this part (at ×1 every token is kept).</li>
+<li>A question's cost is the sum over its reads, the whole-document read included; the page shows the mean per question.</li></ul>
+<p>Example, 50 MB budget (1,525 tokens at 32,768 bytes each), a read of 5,065 tokens, 3,540 over:</p>
+<ul><li>×1, 52 answer tokens: 100 × 3,540 + 100 × 3,540 × 52 = <b>18.8M</b></li>
+<li>×2, 39 answer tokens, 2,533 kept, 1,008 over: 100 × 3,540 + 100 × 1,008 × 39 = <b>4.3M</b></li></ul>
+<p>The unit is our own, not seconds or money. The root model's own tokens are not charged.</p></details>
   <section class="cmp orig" id="settings" data-panel="results" aria-labelledby="set-h"></section>
   <section class="cmp" id="analysis" data-panel="results" aria-labelledby="an-h"></section>
   <section class="cmp" id="compare" data-panel="compare" aria-labelledby="cmp-h"></section>
