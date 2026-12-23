@@ -933,7 +933,9 @@ const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(
 // existed); the root-picks ones share one name, told apart by date (and steps) when shown together.
 const costName = x => !x.s.cost_shown ? null : x.s.order === "root" && x.s.factor === "root" && x.s.read === "free"
   ? `root picks the order and the compression, cost shown${x.s.cost_history ? " + earlier reads' costs" : ""}` : null;
+// vanilla has no budget to name: its KV cache instead (LOFT-128k: 118,958 tokens x 32,768 bytes)
 const baseName = x => {
+  if (x.s.rlm === "vanilla" && x.s.len === "128k") return "vanilla · KV cache 3.9 GB";
   const b = bTxt(bkey(x.s));
   let l = costName(x) || plainName(x.r.label);
   if (x.s.cost_shown && !/cost shown/.test(l) && !isNewest(x)) l = l.includes(b) ? l.replace(b, `cost shown · ${b}`) : `${l}, cost shown`;
