@@ -253,7 +253,7 @@ th .sw{margin-right:7px}
 <body>
 <header><div class="head"><div><h1>Skylight RLM on LOFT and RULER: results by date</h1><div class="sub" id="sub"></div></div><a class="back" href="../">All benchmark results</a></div></header>
 <main>
-  <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results">Results explorer</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="nq">NQ answers</button><button type="button" data-tab="timeline">Results by date</button></nav>
+  <nav class="tabs" id="tabs" aria-label="Sections"><button type="button" data-tab="results" data-preset="ordering">Ordering</button><button type="button" data-tab="results" data-preset="compression">Ordering vs Ordering + Compression</button><button type="button" data-tab="results" data-preset="">Results explorer</button><button type="button" data-tab="compare">Compare runs</button><button type="button" data-tab="nq">NQ answers</button><button type="button" data-tab="timeline">Results by date</button></nav>
   <!-- hidden for now (Dec 11): the scoring note and the five best-result cards; remove `hidden` to show them again -->
   <p class="lead" id="lead" hidden></p>
   <div class="tiles" id="tiles" hidden></div>
@@ -630,6 +630,12 @@ const HIDDEN_RUNS = new Set(["A0_doc", "A1_graph", "A2_query"].flatMap(a => ["25
 // Also hidden (Dec 14): C, root picks the order, the compression and the size with the cost shown at 1 GB, 50 steps (Dec 2).
 HIDDEN_RUNS.add("c128_abl_C_rootfree_1gb");
 const ALL = allRows().filter(r => !HIDDEN_RUNS.has(r.run));
+// KV cache size of a run by task, in bytes (data/kv_cache_size.json): a question's largest read, averaged over questions
+const fmtKV = v => v == null ? "—" : v >= 1e9 ? `${(v / 1e9).toFixed(1)} GB` : `${Math.round(v / 1e6)} MB`;
+const kvOf = (run, t) => { const k = D.runs[run] && D.runs[run].kv; return k && k[t] != null ? k[t] : null; };
+const kvAvg = (run, ts) => { const v = ts.map(t => kvOf(run, t)); return !v.length || v.some(c => c == null) ? null : v.reduce((a, c) => a + c, 0) / v.length; };
+const kvText = (run, ts) => { const v = kvAvg(run, ts); return (v != null && D.runs[run].kv_about ? "about " : "") + fmtKV(v); };
+const KV_NOTE = "KV cache: the largest read of a question, averaged over the questions. With a budget, the GPU holds up to the budget and the rest sits in CPU memory. The root's own context (about 0.2 to 0.4 GB) is not counted. A dash means the run did not save its read sizes.";
 // ---------- compare
 const PICK = ALL.filter(r => r.run && !r.wd), BYID = Object.fromEntries(PICK.map(r => [r.id, r]));
 const SLOT = ["blue", "orange", "aqua", "yellow"], NEWEST = D.entries.slice().sort((a, b) => (b.end + b.start).localeCompare(a.end + a.start));
@@ -667,6 +673,8 @@ function compareOut() {
   if (picked.length < 2) return `<p class="cap">Choose at least two runs.</p>`;
   const [[ref]] = picked, rest = picked.slice(1), TT = tasksOf(ref.len);
   const mixed = picked.some(([r]) => tasksOf(r.len) !== TT);
+  const kvTbl = `<h4>KV cache size</h4><div class="tw"><table><thead><tr><th scope="col">run</th>${mixed ? "" : TT.map(t => `<th scope="col" class="num">${tl(t)}</th>`).join("")}<th scope="col" class="num">mean</th></tr></thead><tbody>${
+    picked.map(([r, i]) => `<tr><th scope="row"><i class="sw" style="background:${color(SLOT[i])}"></i>${esc(lab(r))}</th>${mixed ? "" : TT.map(t => `<td class="num">${fmtKV(kvOf(r.run, t))}</td>`).join("")}<td class="num"><b>${kvText(r.run, tasksOf(r.len))}</b></td></tr>`).join("")}</tbody></table></div><p class="cap">${esc(KV_NOTE)}</p>`;
   const dhead = `<thead><tr><th scope="col">compared with the reference</th>${TT.map(t => `<th scope="col" class="num">${tl(t)}</th>`).join("")}<th scope="col" class="num">mean [95% interval]</th><th scope="col">verdict</th></tr></thead>`;
   const diff = `<h4>Difference from the reference: ${esc(runName(ref))}</h4><div class="tw"><table>${dhead}<tbody>${rest.map(([o, i]) => diffRow(o, ref, i)).join("")}</tbody></table></div>
     <p class="cap">Points, the compared run minus the reference. Mean: of the ${TT.length} tasks, each first averaged over its questions. The 95% interval resamples the questions within each task 4,000 times, keeping the pairs (the same question in both runs), as in the findings. <b>Clearly higher / lower</b>: the interval leaves out 0; with 55 questions per task, a gap under about 5 points is usually within noise. ↑ ↓: questions on which the run scored higher / lower than the reference.</p>`;
@@ -682,12 +690,12 @@ function compareOut() {
   }
   const ents = new Set(picked.map(([r]) => r.e.id));
   if (ents.size > 1) warns.push("The runs come from different campaigns, which can differ in more than the arm (budget, steps, read size): see their setups in the timeline.");
-  if (mixed) return diff + `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
+  if (mixed) return diff + kvTbl + `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
   const scoresTbl = scoresTable({title: "Scores", columns: ["run", ...TT.map(tl), "mean"], best: true,
     rows: picked.map(([r]) => [runName(r), ...r.tasks, r.mean])});
   const chart = grouped({title: "Scores by task", groups: [...TT.map(tl), "mean"], labels: picked.length <= 3,
     series: picked.map(([r, i]) => ({name: runName(r), color: SLOT[i], values: [...r.tasks.map(num), r.mean]}))});
-  return diff + (warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "") +
+  return diff + kvTbl + (warns.length ? `<ul class="warns">${warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "") +
     `<div class="block">${chart}</div><div class="block">${scoresTbl}</div>`;
 }
 function renderCompare(push = true) {
@@ -757,6 +765,7 @@ const OL = Object.fromEntries(ORDERS.map(o => [o[0], o])), FL = Object.fromEntri
 // Chip text of the two root-picks orderings (Dec 21): the user looked for Budget RLM under "Root picks", but it checks
 // its answer, as every run from Dec 14 on does; the chips say which runs each one holds (tables keep the labels above).
 const ORDER_CHIP = {
+  document: ["Document order", "Chunks in the order they stand in the document (no ordering)"],
   root: ["Root picks (older runs)", "The root picks graph, query or document order, with no answer check (runs up to Dec 14)"],
   judge: ["Root picks + checks its answer (Budget RLM)", "The root picks the order, checks each answer against the passage around its evidence, and reads another order when it is not confident: every run from Dec 14 on, Budget RLM and Budget RLM + compression included"]};
 const orderChips = () => ORDERS.map(([v, t, tip]) => ORDER_CHIP[v] ? [v, ...ORDER_CHIP[v]] : [v, t, tip]);
@@ -788,7 +797,7 @@ const VAL = {model: x => D.runs[x.r.run].model || "Qwen3.5-4B", method: x => x.s
   // Two read settings for now (Dec 11): the default cut, or the root picks any size (as A5). Runs that picked from the
   // 10/25/50/100 menu (as A4) or had a minimum per read are left out of the explorer; they stay in their dated entries.
   read: x => x.s.read === "own" ? "own" : x.s.read === "free" ? "root" : "other"};
-const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" || x.s.read === "menu") ? "Root picks" : `${x.s.read} chunks per read`;
+const readDetail = x => x.s.read === "own" ? "Default" : (x.s.read === "free" || x.s.read === "menu") ? "Root picks" : x.s.read === "whole" ? "Whole document" : `${x.s.read} chunks per read`;
 // Run names say only "root picks the size"; which way it picked (a menu or any size) is added only when two runs
 // shown together would otherwise have the same name.
 // "no compression" dropped from run names (the Compression column says ×1), so a setting has one name at every budget
@@ -835,20 +844,22 @@ const passes = x => FACETS.every(k => (BASE_FREE.has(k) && isBase(x)) || (NOBUDG
 const counts = x => passes(x) && (x.s.budget_mb != null || ![...EX.f.budget].some(b => b !== "none") || !facetOn("budget"));
 const valuesOf = k => [...new Set((BASE_FREE.has(k) ? inLen().filter(x => !isBase(x)) : inLen()).map(VAL[k]))];
 const budgetsAt = () => valuesOf("budget").sort((a, b) => (b === "none") - (a === "none") || +a - +b);
-// The newest comparison (Dec 21): Budget RLM vs Budget RLM + compression at 50 MB (else their smallest budget), every
-// other row set to what those runs were run with. The explorer opens on it, and the "Newest runs" button goes back to it.
-const isNewest = x => /^Budget RLM( \+ compression)? · /.test(x.r.label);
-function newestFilters() {
-  const xs = inLen().filter(isNewest);
+// The page's first two tabs (Dec 23, the user's choice): the explorer set to one comparison, at 50 MB (add budgets in
+// the KV memory budget row), with vanilla for reference. The page opens on the first.
+const isNewest = x => /^Budget RLM(,| \+ compression)?/.test(x.r.label);
+const PRESETS = {ordering: x => /^Budget RLM(, | · )/.test(x.r.label), compression: x => /^Budget RLM( \+ compression)? · /.test(x.r.label)};
+function presetFilters(p) {
+  const xs = PRESETS[p] ? inLen().filter(PRESETS[p]) : [];
   if (!xs.length) return null;
-  const bs = [...new Set(xs.map(VAL.budget))].sort((a, b) => +a - +b);
-  const of = k => new Set(xs.map(VAL[k]));
-  return {model: new Set(valuesOf("model")), method: of("method"), budget: new Set([bs.includes("50") ? "50" : bs[0]]),
+  const bs = [...new Set(xs.map(VAL.budget))].sort((a, b) => +a - +b), of = k => new Set(xs.map(VAL[k]));
+  return {model: new Set(valuesOf("model")), method: of("method").add("vanilla"), budget: new Set([bs.includes("50") ? "50" : bs[0]]),
           order: of("order"), factor: of("factor"), read: of("read"), cost: of("cost")};
 }
-const sameFilters = (a, b) => FACETS.every(k => a[k].size === b[k].size && [...a[k]].every(v => b[k].has(v)));
+// a tab stays lit while only the budget, tasks or metric change; any other row turns it into the plain explorer
+const keepsPreset = p => { const f = presetFilters(p); return !!f && FACETS.every(k => k === "budget" || (f[k].size === EX.f[k].size && [...f[k]].every(v => EX.f[k].has(v)))); };
 function resetFilters(classic = false) {
-  const nf = !classic && newestFilters();
+  const nf = !classic && presetFilters("ordering");
+  EX.preset = nf ? "ordering" : "";
   if (nf) { EX.f = nf; return; }
   const has = (k, v) => valuesOf(k).includes(v);
   EX.f = {model: new Set(valuesOf("model")),
@@ -906,7 +917,6 @@ function chips(k, items, swatch = false) {
 const row = (label, html) => `<div class="task-filter"><span class="olabel">${label}</span><div class="ochips">${html}</div></div>`;
 function renderControls() {
   const lens = LENS.filter(l => RUNSET.some(x => x.s.len === l));
-  const nf = newestFilters(), nfOn = !!nf && sameFilters(nf, EX.f);
   $("#ex-ctl").innerHTML =
     `<div><span class="olabel">Benchmark</span><select id="ex-len" aria-label="Benchmark">${lens.map(l =>
       `<option value="${l}"${l === EX.len ? " selected" : ""}>${benchName(l)}</option>`).join("")}</select></div>` +
@@ -914,9 +924,8 @@ function renderControls() {
     `<div><span class="olabel">KV memory budget ${EX.view === "sweep" ? "(budget sweep: every budget)" : "(multi-select)"}</span><div class="ochips">${chips("budget",
       budgetsAt().map(b => [b, bTxt(b), b === "none" ? "No KV memory budget (reads are still cut at 8,192 tokens)" : `A ${bTxt(b)} KV memory budget`]), true)}</div></div>` +
     `<div><span class="olabel">Metric</span><select id="ex-metric" aria-label="Metric" title="${EX.len === "ruler128k" ? "RULER's string match: the share of the expected strings in the answer" : "subspan exact match for nq, hotpotqa and musique; the share of each answer list found for qampari and quest"}">` +
-      `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option></select></div>` +
+      `<option value="score"${EX.metric === "score" ? " selected" : ""}>score (all tasks)</option><option value="cost"${EX.metric === "cost" ? " selected" : ""}>cost per question</option><option value="kv"${EX.metric === "kv" ? " selected" : ""}>KV cache size</option></select></div>` +
     `<p class="ohint">A run is shown only if it matches every row. Every row is multi-select: click a setting to add or remove it, or All for the whole row.</p>` +
-    (nf ? row("Newest runs", `<button type="button" class="ochip${nfOn ? " active" : ""}" data-preset="newest" aria-pressed="${nfOn}" title="Budget RLM and Budget RLM + compression (Dec 21) at ${esc(bTxt([...nf.budget][0]))}, every other row set to what they were run with; add budgets in the KV memory budget row">Budget RLM vs Budget RLM + compression</button>`) : "") +
     row("Method (multi-select)", chips("method", METHODS)) +
     row("Ordering (multi-select)", chips("order", orderChips())) +
     row("Compression factor (multi-select)", chips("factor", FACTORS)) +
@@ -933,9 +942,9 @@ const selected = () => inLen().filter(passes).sort((a, b) => meanOf(b) - meanOf(
 // existed); the root-picks ones share one name, told apart by date (and steps) when shown together.
 const costName = x => !x.s.cost_shown ? null : x.s.order === "root" && x.s.factor === "root" && x.s.read === "free"
   ? `root picks the order and the compression, cost shown${x.s.cost_history ? " + earlier reads' costs" : ""}` : null;
-// vanilla has no budget to name: its KV cache instead (LOFT-128k: 118,958 tokens x 32,768 bytes)
+// vanilla has no budget to name
 const baseName = x => {
-  if (x.s.rlm === "vanilla" && x.s.len === "128k") return "Vanilla (no RLM) · KV cache 3.9 GB";
+  if (x.s.rlm === "vanilla") return "Vanilla (no RLM)";
   const b = bTxt(bkey(x.s));
   let l = costName(x) || plainName(x.r.label);
   if (x.s.cost_shown && !/cost shown/.test(l) && !isNewest(x)) l = l.includes(b) ? l.replace(b, `cost shown · ${b}`) : `${l}, cost shown`;
@@ -953,8 +962,10 @@ const seriesName = x => {
 const meanName = () => shownTasks().length === TK().length ? "mean" : `mean of ${shownTasks().length}`;
 // One bar per run in each task and in the mean, as in the main dashboard's chart
 function svgTask(ss) {
-  const cost = EX.metric === "cost", fmt = v => cost ? shortCost(v) : `${v.toFixed(1)}%`;
-  const groups = [...shownTasks(), "mean"], val = cost ? (x, g) => g === "mean" ? costMean(x) : costOf(x, g)
+  const kv = EX.metric === "kv", cost = EX.metric === "cost" || kv, short = kv ? fmtKV : shortCost;  // both are amounts, not shares
+  const fmt = v => cost ? short(v) : `${v.toFixed(1)}%`;
+  const groups = [...shownTasks(), "mean"], val = kv ? (x, g) => g === "mean" ? kvAvg(x.r.run, shownTasks()) : kvOf(x.r.run, g)
+    : cost ? (x, g) => g === "mean" ? costMean(x) : costOf(x, g)
     : (x, g) => g === "mean" ? meanOf(x) : num(x.r.tasks[TK().indexOf(g)]);
   const W = Math.max(860, groups.length * (groups.length > 8 ? 76 : 140) + 90), H = 400, L = 62, R = 16, Tp = 22, B = 44, ph = H - Tp - B;
   const top = Math.max(0, ...ss.flatMap(x => groups.map(g => val(x, g) || 0)));
@@ -963,7 +974,7 @@ function svgTask(ss) {
   let s = "";
   for (let v = 0; v <= yMax + 1e-9; v += step) {
     const y = Tp + ph - v / yMax * ph;
-    s += `<line class="og" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="oa" x="${L - 10}" y="${y + 4}" text-anchor="end">${cost ? shortCost(v) : v + "%"}</text>`;
+    s += `<line class="og" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="oa" x="${L - 10}" y="${y + 4}" text-anchor="end">${cost ? short(v) : v + "%"}</text>`;
   }
   const gw = (W - L - R) / groups.length, bw = Math.max(4, Math.min(30, gw * 0.8 / ss.length));
   groups.forEach((g, gi) => {
@@ -972,7 +983,7 @@ function svgTask(ss) {
       const v = val(x, g);
       if (v == null) return;
       const h = v / yMax * ph;
-      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : tl(g)} · ${seriesName(x)} · ${fmt(v)}${cost ? " per question" : ""}`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
+      s += `<rect class="bar" data-tip="${esc(`${g === "mean" ? meanName() : tl(g)} · ${seriesName(x)} · ${fmt(v)}${cost && !kv ? " per question" : kv ? "" : ` · KV cache ${kvText(x.r.run, g === "mean" ? shownTasks() : [g])}`}`)}" x="${start + si * bw + 2}" y="${Tp + ph - h}" width="${Math.max(3, bw - 4)}" height="${h}" rx="3" fill="${colourOf(x)}"/>`;
     });
     s += `<text class="ox" x="${L + (gi + 0.5) * gw}" y="${H - B + 24}" text-anchor="middle">${g === "mean" ? meanName() : esc(tl(g))}</text>`;
   });
@@ -983,11 +994,11 @@ function svgTask(ss) {
 }
 function tableHTML(ms) {
   const head = `<thead><tr><th scope="col" class="pk">Compare</th><th scope="col">Run</th><th scope="col">Budget</th><th scope="col">Ordering</th><th scope="col">Compression</th><th scope="col">Read size</th>${
-    TK().map(t => `<th scope="col" class="num" title="${esc(t)}">${esc(tl(t))}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col" class="num" title="${esc(D.cost_rule || "")}">Cost</th><th scope="col">Finished</th></tr></thead>`;
+    TK().map(t => `<th scope="col" class="num" title="${esc(t)}">${esc(tl(t))}</th>`).join("")}<th scope="col" class="num">${meanName()}</th><th scope="col" class="num" title="${esc(KV_NOTE)}">KV cache</th><th scope="col" class="num" title="${esc(D.cost_rule || "")}">Cost</th><th scope="col">Finished</th></tr></thead>`;
   const body = ms.map((x, i) => `<tr><td class="pk"><input type="checkbox" class="tick" data-id="${esc(x.r.id)}" aria-label="Compare ${esc(plainName(lab(x.r)))}"${sel.includes(x.r.id) ? " checked" : ""}></td>` +
     `<th scope="row">${EX.color.has(x.r.id) ? `<i class="swatch" style="background:${colourOf(x)}"></i>` : ""}${esc(plainName(x.r.label))}<span class="src">${esc(otherText(x.s))} · <a href="#${esc(x.r.e.id)}">${esc(x.r.e.short)}</a></span></th>` +
     `<td>${bTxt(bkey(x.s))}</td><td>${esc(OL[x.s.order][1])}</td><td>${esc(FL[x.s.factor][1])}</td><td>${esc(readDetail(x))}</td>` +
-    x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="num">${shortCost(costMean(x))}</td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
+    x.r.tasks.map(c => scoreCell(c)).join("") + `<td class="num"><b>${f1(meanOf(x))}</b></td><td class="num" style="white-space:nowrap">${kvText(x.r.run, shownTasks())}</td><td class="num">${shortCost(costMean(x))}</td><td class="d">${drange(x.r.e.end, x.r.e.end)} · ${esc(where(x.r))}</td></tr>`).join("");
   return head + `<tbody>${body || `<tr><td colspan="${TK().length + 9}" class="na">No completed results for this selection. Combinations nobody ran are left out rather than estimated.</td></tr>`}</tbody>`;
 }
 function renderExplorer(push = true) {
@@ -1033,10 +1044,10 @@ function blocked(m, t) {
     fixes.length ? ` Runs exist with:</span><span class="ochips" style="display:inline-flex;margin:2px 6px 2px 0">${fixes.join("")}</span>` : " Try fewer settings.</span>"}`;
 }
   const none = METHODS.filter(([m]) => EX.f.method.has(m) && inLen().some(x => VAL.method(x) === m) && !ms.some(x => VAL.method(x) === m));
-  $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}%${costMean(x) == null ? "" : ` · cost ${shortCost(costMean(x))} per question`}</span>`).join("") +
+  $("#ex-sum").innerHTML = ss.map(x => `<span class="pill"><i class="swatch" style="background:${colourOf(x)}"></i><b>${esc(seriesName(x))}</b> — ${meanName()} ${f1(meanOf(x))}% · KV cache ${kvText(x.r.run, shownTasks())}${costMean(x) == null ? "" : ` · cost ${shortCost(costMean(x))} per question`}</span>`).join("") +
     none.map(([m, t]) => blocked(m, t)).join("") +
     (ms.length > ss.length ? `<span class="pill ex">${ms.length} runs match; the chart shows the ${ss.length} best and the table below lists all ${ms.length}</span>` : "");
-  $("#ex-title").textContent = `${benchName(EX.len)} — ${sweep ? "budget sweep, every budget" : "selected filters"} (${EX.metric === "cost" ? "cost per question" : "score"})`;
+  $("#ex-title").textContent = `${benchName(EX.len)} — ${sweep ? "budget sweep, every budget" : "selected filters"} (${{cost: "cost per question", kv: "KV cache size"}[EX.metric] || "score"})`;
   const svg = $("#ex-chart");
   if (ss.length) {
     const c = svgTask(ss);
@@ -1044,10 +1055,12 @@ function blocked(m, t) {
     svg.setAttribute("aria-label", `${$("#ex-title").textContent}. ${c.aria}`);
     svg.innerHTML = c.s;
   } else svg.innerHTML = "";
-  $("#ex-legend").innerHTML = ss.map(x => `<span><i class="swatch" style="background:${colourOf(x)}"></i>${esc(seriesName(x))}</span>`).join("");
+  $("#ex-legend").innerHTML = ss.map(x => `<span><i class="swatch" style="background:${colourOf(x)}"></i>${esc(seriesName(x))} · KV cache ${kvText(x.r.run, shownTasks())}</span>`).join("");
   $("#ex-go").textContent = ms.length > 1 ? `Compare the top ${Math.min(4, ms.length)} →` : "Open it in Compare →";
   $("#ex-tbl").innerHTML = tableHTML(ms);
   renderAnalysis();
+  if (EX.preset && !keepsPreset(EX.preset)) EX.preset = "";
+  markTabs();
   if (push) history.replaceState(null, "", "#setting=" + [EX.len, EX.view, ...LINKED.map(k => [...EX.f[k]].join(",")), [...EX.tasks].join(","),
     [...EX.f.read].join(","), [...EX.f.method].join(","), [...EX.f.cost].join(",")]
     .map(encodeURIComponent).join("/"));
@@ -1060,7 +1073,7 @@ $("#settings").innerHTML = `<div class="cardtop"><h2 id="set-h">Results explorer
   <h3 class="chart-title" id="ex-title"></h3>
   <div class="chart-wrap"><svg class="ochart" id="ex-chart" role="img"></svg></div>
   <div class="olegend" id="ex-legend"></div>
-  <p class="onote">Hover over a bar for exact values. Missing budget / ordering / compression combinations are omitted rather than estimated.</p>
+  <p class="onote">Hover over a bar for exact values. Missing budget / ordering / compression combinations are omitted rather than estimated. ${esc(KV_NOTE)}</p>
   <div class="cardtop" style="margin:22px 0 4px"><h3 class="chart-title" style="margin:0">Completed runs in this selection</h3><button type="button" class="oview" id="ex-go"></button></div>
   <div class="tw"><table class="otable" id="ex-tbl"></table></div>`;
 $("#settings").addEventListener("click", e => {
@@ -1069,7 +1082,6 @@ $("#settings").addEventListener("click", e => {
   const c = e.target.closest(".ochip");
   if (c) {
     if (c.disabled) return;
-    if (c.dataset.preset) { resetFilters(); renderExplorer(); return; }
     const k = c.dataset.k, v = c.dataset.v, add = e.ctrlKey || e.metaKey || e.shiftKey || MULTI.has(k);
     if (c.dataset.tall) EX.tasks = new Set(TK());
     else if (c.dataset.t) toggleSet(EX.tasks, c.dataset.t);
@@ -1102,6 +1114,7 @@ if (setHash != null) {
   if (rest[6]) EX.f.cost = new Set(rest[6].split(","));  // links made before Dec 14 have no cost: Not shown
   if (rest[3]) { const ts = rest[3].split(",").filter(t => TK().includes(t)); if (ts.length) EX.tasks = new Set(ts); }
   if (rest[4]) EX.f.read = new Set(rest[4].split(",").map(v => v === "own" ? v : "root"));  // older links named each read setting
+  EX.preset = Object.keys(PRESETS).find(keepsPreset) || "";
 }
 
 // ---------- page
@@ -1320,14 +1333,26 @@ $("#nqout").addEventListener("click", e => {
 
 // ---------- tabs: one section at a time
 const TABS = ["results", "compare", "nq", "timeline"];
+var curTab;
+function markTabs() {
+  document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-selected",
+    String(b.dataset.tab === curTab && (b.dataset.preset ?? EX.preset) === EX.preset)));
+}
 function showTab(t, push) {
   document.querySelectorAll("[data-panel]").forEach(el => { el.hidden = el.dataset.panel !== t; });
-  document.querySelectorAll("#tabs [data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  curTab = t;
+  markTabs();
   if (push) history.replaceState(null, "", "#" + t);
 }
 $("#tabs").addEventListener("click", e => {
   const b = e.target.closest("[data-tab]");
-  if (b) { showTab(b.dataset.tab, true); window.scrollTo(0, 0); }
+  if (!b) return;
+  const p = b.dataset.preset;
+  if (p) { EX.len = "128k"; EX.tasks = new Set(TK()); EX.view = "task"; EX.f = presetFilters(p); }
+  if (p != null) EX.preset = p;
+  showTab(b.dataset.tab, true);
+  if (p) renderExplorer();
+  window.scrollTo(0, 0);
 });
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));

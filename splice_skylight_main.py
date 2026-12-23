@@ -118,6 +118,7 @@ ONE = {f"fixed{a}": nm for a, nm in (("query", "query order"), ("graph", "graph 
 
 SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
 PULL = json.loads(Path(sys.argv[4]).read_text())  # eq40_site_all.json: every question and read of the eq40 runs
+KVS = json.loads((HERE / "data/kv_cache_size.json").read_text())["runs"]  # a question's largest read, averaged
 KIND = {"fit": 0, "x1": 1, "x2": 2, "x4": 3, "x8": 4, "whole": 5}
 START = {"graph": 0, "query": 1, "document": 2, "none": 3}
 END = {"query": 0, "graph": 1, "document": 2, "whole": 3, "own": 4, "noread": 5, "none": 6}
@@ -204,6 +205,7 @@ for group, group_title, arm in [(g, title, a) for g, title, arms in TABS for a i
                 "fraction": None}
             if arm in EQUAL:
                 tasks[f"{t}_128k"][budget]["dist"] = dist(key, t, rows)
+                tasks[f"{t}_128k"][budget]["kv"] = KVS[run]["kv"][t]  # bytes
         only = "" if len(tasks_of(src, key)) == len(TASKS) else f"; {' and '.join(tasks_of(src, key))} only"
         for t in TASKS:  # a budget run only on some tasks (the compression arm): its chip stays usable
             if t not in tasks_of(src, key):
@@ -231,7 +233,7 @@ for group, group_title, arm in [(g, title, a) for g, title, arms in TABS for a i
                        f"(qampari, quest) / subspan_em (the others), with the LOFT scorer. Paired intervals, costs and "
                        f"how each question ended, with charts: Skylight page, entry {entry}. Under Prediction "
                        f"verification, each question's answer and score."),
-        "vanilla_kv": "3.9 GB (the whole document, about 119,000 tokens)",  # 118,958 x 32,768 bytes, as the budgets count
+        "vanilla_kv": "3.9 GB",  # 118,958 x 32,768 bytes, as the budgets count
         "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
         "excluded": [], "updated": "2026-12-22" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
