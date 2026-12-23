@@ -5200,7 +5200,7 @@
    "setup": [
     "Qwen3.5-4B",
     "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1)",
+    "root picks the order and checks its answer",
     "×1",
     "no budget",
     "55 questions per task"
@@ -5219,7 +5219,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1: the example's order changes by question",
+       "name": "the example's order changes by question",
        "color": "orange",
        "values": [
         81.8,
@@ -5231,7 +5231,7 @@
        ]
       },
       {
-       "name": "v9.8.1g: the example is always graph order",
+       "name": "the example is always graph order",
        "color": "aqua",
        "values": [
         80.0,
@@ -5243,7 +5243,7 @@
        ]
       },
       {
-       "name": "v9.8.1q: the example is always query order",
+       "name": "the example is always query order",
        "color": "yellow",
        "values": [
         78.2,
@@ -5272,7 +5272,7 @@
      ],
      "rows": [
       [
-       "v9.8.1: the example's order changes by question",
+       "the example's order changes by question",
        81.8,
        70.9,
        38.2,
@@ -5281,7 +5281,7 @@
        49.8
       ],
       [
-       "v9.8.1g: the example is always graph order",
+       "the example is always graph order",
        80.0,
        70.9,
        45.5,
@@ -5290,7 +5290,7 @@
        49.3
       ],
       [
-       "v9.8.1q: the example is always query order",
+       "the example is always query order",
        78.2,
        67.3,
        41.8,
@@ -5321,7 +5321,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1: the example's order changes by question",
+       "name": "the example's order changes by question",
        "note": "started in graph / query / document: 69 / 131 / 75",
        "parts": [
         69,
@@ -5330,7 +5330,7 @@
        ]
       },
       {
-       "name": "v9.8.1g: the example is always graph order",
+       "name": "the example is always graph order",
        "note": "started in graph / query / document: 207 / 29 / 39",
        "parts": [
         207,
@@ -5339,7 +5339,7 @@
        ]
       },
       {
-       "name": "v9.8.1q: the example is always query order",
+       "name": "the example is always query order",
        "note": "started in graph / query / document: 0 / 273 / 2",
        "parts": [
         0,
@@ -5370,42 +5370,56 @@
        "blue"
       ],
       [
+       "text the root picked",
+       "navy"
+      ],
+      [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
      ],
      "pies": [
       {
-       "name": "v9.8.1: the example's order changes by question",
-       "note": "graph / query / document / whole / none: 48 / 70 / 92 / 32 / 33",
+       "name": "the example's order changes by question",
+       "note": "graph 47 / query 69 / document 91 / whole document 32 / answered without any read 14 / no answer 22",
        "parts": [
-        48,
-        70,
-        92,
+        47,
+        69,
+        91,
         32,
-        33
+        0,
+        14,
+        22
        ]
       },
       {
-       "name": "v9.8.1g: the example is always graph order",
-       "note": "graph / query / document / whole / none: 104 / 33 / 68 / 30 / 40",
+       "name": "the example is always graph order",
+       "note": "graph 104 / query 33 / document 67 / whole document 30 / answered without any read 15 / no answer 26",
        "parts": [
         104,
         33,
-        68,
+        67,
         30,
-        40
+        0,
+        15,
+        26
        ]
       },
       {
-       "name": "v9.8.1q: the example is always query order",
-       "note": "graph / query / document / whole / none: 17 / 122 / 77 / 31 / 28",
+       "name": "the example is always query order",
+       "note": "graph 17 / query 119 / document 74 / whole document 31 / text the root picked 2 / answered without any read 17 / no answer 15",
        "parts": [
         17,
-        122,
-        77,
+        119,
+        74,
         31,
-        28
+        2,
+        17,
+        15
        ]
       }
      ]
@@ -5422,19 +5436,19 @@
      ],
      "rows": [
       [
-       "v9.8.1 (changes)",
+       "example changes",
        69,
        131,
        75
       ],
       [
-       "v9.8.1g (graph)",
+       "graph example",
        207,
        29,
        39
       ],
       [
-       "v9.8.1q (query)",
+       "query example",
        0,
        273,
        2
@@ -5451,32 +5465,40 @@
       "query",
       "document",
       "whole document",
+      "text the root picked",
+      "answered without any read",
       "no answer"
      ],
      "rows": [
       [
-       "v9.8.1 (changes)",
-       48,
-       70,
-       92,
+       "example changes",
+       47,
+       69,
+       91,
        32,
-       33
+       0,
+       14,
+       22
       ],
       [
-       "v9.8.1g (graph)",
+       "graph example",
        104,
        33,
-       68,
+       67,
        30,
-       40
+       0,
+       15,
+       26
       ],
       [
-       "v9.8.1q (query)",
+       "query example",
        17,
-       122,
-       77,
+       119,
+       74,
        31,
-       28
+       2,
+       17,
+       15
       ]
      ]
     },
@@ -5490,71 +5512,89 @@
       "ended in query",
       "ended in document",
       "ended in whole document",
+      "text the root picked",
+      "answered without any read",
       "no answer"
      ],
      "rows": [
       [
-       "v9.8.1 (changes) · graph",
-       36,
+       "example changes · graph",
+       35,
        3,
        18,
        8,
+       0,
+       1,
        4
       ],
       [
-       "v9.8.1 (changes) · query",
+       "example changes · query",
        8,
-       59,
-       32,
+       58,
+       31,
        15,
-       17
+       0,
+       8,
+       11
       ],
       [
-       "v9.8.1 (changes) · document",
+       "example changes · document",
        4,
        8,
        42,
        9,
-       12
+       0,
+       5,
+       7
       ],
       [
-       "v9.8.1g (graph) · graph",
+       "graph example · graph",
        96,
        13,
        55,
        17,
-       26
+       0,
+       5,
+       21
       ],
       [
-       "v9.8.1g (graph) · query",
+       "graph example · query",
        3,
        15,
-       5,
+       4,
        1,
-       5
+       0,
+       3,
+       3
       ],
       [
-       "v9.8.1g (graph) · document",
+       "graph example · document",
        5,
        5,
        8,
        12,
-       9
+       0,
+       7,
+       2
       ],
       [
-       "v9.8.1q (query) · query",
+       "query example · query",
        16,
-       122,
-       77,
+       119,
+       74,
        30,
-       28
+       2,
+       17,
+       15
       ],
       [
-       "v9.8.1q (query) · document",
+       "query example · document",
        1,
        0,
        0,
        1,
+       0,
+       0,
        0
       ]
      ]
@@ -5573,7 +5613,7 @@
      ],
      "rows": [
       [
-       "v9.8.1 (changes) · graph",
+       "example changes · graph",
        11,
        16,
        7,
@@ -5581,7 +5621,7 @@
        18
       ],
       [
-       "v9.8.1 (changes) · query",
+       "example changes · query",
        34,
        26,
        29,
@@ -5589,7 +5629,7 @@
        20
       ],
       [
-       "v9.8.1 (changes) · document",
+       "example changes · document",
        10,
        13,
        19,
@@ -5597,7 +5637,7 @@
        17
       ],
       [
-       "v9.8.1g (graph) · graph",
+       "graph example · graph",
        34,
        49,
        23,
@@ -5605,7 +5645,7 @@
        48
       ],
       [
-       "v9.8.1g (graph) · query",
+       "graph example · query",
        18,
        1,
        2,
@@ -5613,7 +5653,7 @@
        6
       ],
       [
-       "v9.8.1g (graph) · document",
+       "graph example · document",
        3,
        5,
        30,
@@ -5621,7 +5661,7 @@
        1
       ],
       [
-       "v9.8.1q (query) · query",
+       "query example · query",
        55,
        55,
        53,
@@ -5629,7 +5669,7 @@
        55
       ],
       [
-       "v9.8.1q (query) · document",
+       "query example · document",
        0,
        0,
        2,
@@ -5652,31 +5692,31 @@
      ],
      "rows": [
       [
-       "v9.8.1 (changes) · graph",
-       9,
+       "example changes · graph",
+       8,
        15,
        4,
        17,
        3
       ],
       [
-       "v9.8.1 (changes) · query",
+       "example changes · query",
        21,
-       17,
+       16,
        13,
        11,
        8
       ],
       [
-       "v9.8.1 (changes) · document",
-       15,
+       "example changes · document",
+       14,
        14,
        5,
        24,
        34
       ],
       [
-       "v9.8.1 (changes) · whole document",
+       "example changes · whole document",
        7,
        5,
        20,
@@ -5684,15 +5724,23 @@
        0
       ],
       [
-       "v9.8.1 (changes) · no answer",
-       3,
+       "example changes · answered without any read",
        4,
-       13,
+       4,
+       6,
+       0,
+       0
+      ],
+      [
+       "example changes · no answer",
+       1,
+       1,
+       7,
        3,
        10
       ],
       [
-       "v9.8.1g (graph) · graph",
+       "graph example · graph",
        23,
        29,
        7,
@@ -5700,7 +5748,7 @@
        9
       ],
       [
-       "v9.8.1g (graph) · query",
+       "graph example · query",
        11,
        6,
        6,
@@ -5708,15 +5756,15 @@
        5
       ],
       [
-       "v9.8.1g (graph) · document",
-       9,
+       "graph example · document",
+       8,
        14,
        6,
        13,
        26
       ],
       [
-       "v9.8.1g (graph) · whole document",
+       "graph example · whole document",
        8,
        4,
        18,
@@ -5724,15 +5772,23 @@
        0
       ],
       [
-       "v9.8.1g (graph) · no answer",
-       4,
+       "graph example · answered without any read",
+       3,
+       1,
+       11,
+       0,
+       0
+      ],
+      [
+       "graph example · no answer",
        2,
-       18,
+       1,
+       7,
        1,
        15
       ],
       [
-       "v9.8.1q (query) · graph",
+       "query example · graph",
        1,
        2,
        4,
@@ -5740,23 +5796,23 @@
        1
       ],
       [
-       "v9.8.1q (query) · query",
+       "query example · query",
+       33,
        34,
-       36,
        13,
        28,
        11
       ],
       [
-       "v9.8.1q (query) · document",
-       11,
+       "query example · document",
+       8,
        8,
        6,
        18,
        34
       ],
       [
-       "v9.8.1q (query) · whole document",
+       "query example · whole document",
        7,
        6,
        18,
@@ -5764,12 +5820,28 @@
        0
       ],
       [
-       "v9.8.1q (query) · no answer",
-       2,
-       3,
-       14,
+       "query example · text the root picked",
        0,
-       9
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       "query example · answered without any read",
+       5,
+       4,
+       8,
+       0,
+       0
+      ],
+      [
+       "query example · no answer",
+       1,
+       1,
+       6,
+       0,
+       7
       ]
      ]
     },
@@ -5797,7 +5869,7 @@
    "setup": [
     "Qwen3.5-4B",
     "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1g + fixes)",
+    "root picks the order and checks its answer",
     "×1",
     "256 MB, 512 MB, 1 GB, 2 GB",
     "cost shown",
@@ -5817,7 +5889,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g + fixes · no budget",
+       "name": "Skylight RLM without list checks · no budget",
        "color": "ref",
        "values": [
         78.2,
@@ -5829,7 +5901,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 256 MB · ×1, cost shown",
        "color": "blue",
        "values": [
         69.1,
@@ -5841,7 +5913,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 512 MB · ×1, cost shown",
        "color": "orange",
        "values": [
         74.5,
@@ -5853,7 +5925,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 1 GB · ×1, cost shown",
        "color": "aqua",
        "values": [
         69.1,
@@ -5865,7 +5937,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 2 GB · ×1, cost shown",
        "color": "yellow",
        "values": [
         70.9,
@@ -5894,7 +5966,7 @@
      ],
      "rows": [
       [
-       "v9.8.1g + fixes · no budget",
+       "Skylight RLM without list checks · no budget",
        78.2,
        63.6,
        49.1,
@@ -5903,7 +5975,7 @@
        56.3
       ],
       [
-       "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "Skylight RLM without list checks · 256 MB · ×1, cost shown",
        69.1,
        65.5,
        29.1,
@@ -5912,7 +5984,7 @@
        50.2
       ],
       [
-       "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "Skylight RLM without list checks · 512 MB · ×1, cost shown",
        74.5,
        60.0,
        27.3,
@@ -5921,7 +5993,7 @@
        50.7
       ],
       [
-       "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "Skylight RLM without list checks · 1 GB · ×1, cost shown",
        69.1,
        67.3,
        29.1,
@@ -5930,7 +6002,7 @@
        50.0
       ],
       [
-       "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "Skylight RLM without list checks · 2 GB · ×1, cost shown",
        70.9,
        65.5,
        30.9,
@@ -6136,7 +6208,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes · no budget",
+       "name": "Skylight RLM without list checks · no budget",
        "note": "graph / query / document / none: 0 / 273 / 2 / 0",
        "parts": [
         0,
@@ -6146,7 +6218,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 256 MB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 257 / 18 / 0",
        "parts": [
         0,
@@ -6156,7 +6228,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 512 MB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 264 / 11 / 0",
        "parts": [
         0,
@@ -6166,7 +6238,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 1 GB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 266 / 9 / 0",
        "parts": [
         0,
@@ -6176,7 +6248,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 2 GB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 265 / 10 / 0",
        "parts": [
         0,
@@ -6311,7 +6383,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes · no budget",
+       "name": "Skylight RLM without list checks · no budget",
        "note": "query / graph / document / whole / own text: 413 / 254 / 409 / 94 / 26 of 1196 reads",
        "parts": [
         413,
@@ -6322,7 +6394,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 508 / 230 / 774 / 6 / 38 of 1556 reads",
        "parts": [
         508,
@@ -6333,7 +6405,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 569 / 256 / 656 / 7 / 30 of 1518 reads",
        "parts": [
         569,
@@ -6344,7 +6416,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 542 / 230 / 605 / 4 / 46 of 1427 reads",
        "parts": [
         542,
@@ -6355,7 +6427,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 491 / 254 / 586 / 2 / 39 of 1372 reads",
        "parts": [
         491,
@@ -6603,64 +6675,82 @@
        "violet"
       ],
       [
+       "text the root picked",
+       "navy"
+      ],
+      [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes · no budget",
-       "note": "query / graph / document / whole / none: 107 / 23 / 44 / 73 / 28",
+       "name": "Skylight RLM without list checks · no budget",
+       "note": "query order 106 / graph order 23 / document order 44 / whole document 73 / answered without any read 8 / no answer 21",
        "parts": [
-        107,
+        106,
         23,
         44,
         73,
-        28
+        0,
+        8,
+        21
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 132 / 18 / 58 / 4 / 63",
+       "name": "Skylight RLM without list checks · 256 MB · ×1, cost shown",
+       "note": "query order 131 / graph order 18 / document order 58 / whole document 4 / text the root picked 1 / answered without any read 6 / no answer 57",
        "parts": [
-        132,
+        131,
         18,
         58,
         4,
-        63
+        1,
+        6,
+        57
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 129 / 19 / 59 / 4 / 64",
+       "name": "Skylight RLM without list checks · 512 MB · ×1, cost shown",
+       "note": "query order 129 / graph order 18 / document order 58 / whole document 4 / answered without any read 7 / no answer 59",
        "parts": [
         129,
-        19,
-        59,
+        18,
+        58,
         4,
-        64
+        0,
+        7,
+        59
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 132 / 26 / 52 / 3 / 62",
+       "name": "Skylight RLM without list checks · 1 GB · ×1, cost shown",
+       "note": "query order 132 / graph order 26 / document order 52 / whole document 3 / answered without any read 9 / no answer 53",
        "parts": [
         132,
         26,
         52,
         3,
-        62
+        0,
+        9,
+        53
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 135 / 20 / 55 / 1 / 64",
+       "name": "Skylight RLM without list checks · 2 GB · ×1, cost shown",
+       "note": "query order 135 / graph order 20 / document order 55 / whole document 1 / answered without any read 10 / no answer 54",
        "parts": [
         135,
         20,
         55,
         1,
-        64
+        0,
+        10,
+        54
        ]
       }
      ]
@@ -6681,7 +6771,7 @@
       [
        "no budget · query order",
        40,
-       39,
+       38,
        15,
        10,
        3
@@ -6711,16 +6801,24 @@
        30
       ],
       [
-       "no budget · no answer",
-       2,
+       "no budget · answered without any read",
+       1,
+       3,
        4,
-       9,
+       0,
+       0
+      ],
+      [
+       "no budget · no answer",
+       1,
+       2,
+       5,
        0,
        13
       ],
       [
        "256 MB · query order",
-       43,
+       42,
        43,
        12,
        21,
@@ -6751,10 +6849,26 @@
        1
       ],
       [
+       "256 MB · text the root picked",
+       0,
+       0,
+       1,
+       0,
+       0
+      ],
+      [
+       "256 MB · answered without any read",
+       1,
+       2,
+       3,
+       0,
+       0
+      ],
+      [
        "256 MB · no answer",
        8,
-       4,
-       32,
+       2,
+       28,
        0,
        19
       ],
@@ -6770,14 +6884,14 @@
        "512 MB · graph order",
        0,
        6,
-       4,
+       3,
        5,
        4
       ],
       [
        "512 MB · document order",
        8,
-       2,
+       1,
        5,
        30,
        14
@@ -6791,10 +6905,18 @@
        2
       ],
       [
+       "512 MB · answered without any read",
+       1,
+       3,
+       3,
+       0,
+       0
+      ],
+      [
        "512 MB · no answer",
-       8,
-       6,
-       31,
+       7,
+       4,
+       29,
        0,
        19
       ],
@@ -6831,10 +6953,18 @@
        0
       ],
       [
+       "1 GB · answered without any read",
+       1,
+       5,
+       3,
+       0,
+       0
+      ],
+      [
        "1 GB · no answer",
-       7,
-       9,
-       29,
+       6,
+       4,
+       26,
        0,
        17
       ],
@@ -6871,10 +7001,18 @@
        0
       ],
       [
-       "2 GB · no answer",
-       9,
+       "2 GB · answered without any read",
+       1,
+       3,
        6,
-       32,
+       0,
+       0
+      ],
+      [
+       "2 GB · no answer",
+       8,
+       3,
+       26,
        0,
        17
       ]
@@ -7080,7 +7218,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g + fixes · no budget",
+       "name": "Skylight RLM without list checks · no budget",
        "color": "ref",
        "values": [
         2.8,
@@ -7093,7 +7231,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 256 MB · ×1, cost shown",
        "color": "blue",
        "values": [
         1.4,
@@ -7106,7 +7244,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 512 MB · ×1, cost shown",
        "color": "orange",
        "values": [
         1.7,
@@ -7119,7 +7257,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 1 GB · ×1, cost shown",
        "color": "aqua",
        "values": [
         1.3,
@@ -7132,7 +7270,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM without list checks · 2 GB · ×1, cost shown",
        "color": "yellow",
        "values": [
         1.7,
@@ -7534,7 +7672,7 @@
      "title": "How to read the tables of every question",
      "intro": "One table per run below, every question of the run (open a table to see it):",
      "items": [
-      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); none: no answer. As in the pies, a question that ended without an end path counts under the last read the root's code named; when that read never ran (0 to 2 questions per run, the root answered from its own look at the text) the row says “no read ran”.",
+      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); no read: answered without any read; none: no answer.",
       "Reads, in the order they were made: the order (q query, g graph, d document, w the whole document, o text the root picked itself) and the read's served tokens.",
       "Score: 100 or 0 (subspan match) on nq, hotpotqa and musique; the share of the gold list named (coverage) on qampari and quest. Cost: the question's logged read cost (0 within the budget). List end: how a list question ended.",
       "Each question's last attempt; for a few questions an earlier, interrupted attempt also made reads, which are left out.",
@@ -7545,7 +7683,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes · no budget",
+     "title": "Every question, read by read: Skylight RLM without list checks · no budget",
      "columns": [
       "question",
       "score",
@@ -7720,7 +7858,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8184,7 +8322,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8256,7 +8394,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8288,7 +8426,7 @@
        "100",
        "query",
        "–",
-       "query (no read ran)",
+       "no read",
        "–"
       ],
       [
@@ -8480,7 +8618,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8520,7 +8658,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8648,7 +8786,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -8656,7 +8794,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "–"
       ],
       [
@@ -9761,7 +9899,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes · 256 MB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM without list checks · 256 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -10119,7 +10257,7 @@
        "100",
        "query",
        "–",
-       "query (no read ran)",
+       "no read",
        "0",
        "–"
       ],
@@ -10497,7 +10635,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -10758,7 +10896,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -10992,7 +11130,7 @@
        "0",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -11010,7 +11148,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -11181,7 +11319,7 @@
        "100",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -12253,7 +12391,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes · 512 MB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM without list checks · 512 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -12611,7 +12749,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -12854,7 +12992,7 @@
        "100",
        "query",
        "–",
-       "document (no read ran)",
+       "no read",
        "0",
        "–"
       ],
@@ -13106,7 +13244,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -13178,7 +13316,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -13367,7 +13505,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -13466,7 +13604,7 @@
        "100",
        "query",
        "–",
-       "graph (no read ran)",
+       "no read",
        "0",
        "–"
       ],
@@ -13502,7 +13640,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -14745,7 +14883,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes · 1 GB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM without list checks · 1 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -15103,7 +15241,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15346,7 +15484,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15355,7 +15493,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15481,7 +15619,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15598,7 +15736,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15742,7 +15880,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15859,7 +15997,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15868,7 +16006,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -15922,7 +16060,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -17237,7 +17375,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes · 2 GB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM without list checks · 2 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -17595,7 +17733,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -17838,7 +17976,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -17847,7 +17985,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18234,7 +18372,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18342,7 +18480,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18351,7 +18489,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18459,7 +18597,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18486,7 +18624,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18513,7 +18651,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -18603,7 +18741,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–"
       ],
@@ -19753,7 +19891,7 @@
    "setup": [
     "Qwen3.5-4B",
     "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1g + fixes)",
+    "root picks the order and checks its answer",
     "×1",
     "no budget",
     "55 questions per task"
@@ -19772,7 +19910,7 @@
      ],
      "series": [
       {
-       "name": "before: v9.8.1g + fixes",
+       "name": "before: Skylight RLM without list checks",
        "color": "ref",
        "values": [
         78.2,
@@ -19813,7 +19951,7 @@
      ],
      "rows": [
       [
-       "v9.8.1g + fixes",
+       "Skylight RLM without list checks",
        78.2,
        63.6,
        49.1,
@@ -19822,7 +19960,7 @@
        56.3
       ],
       [
-       "v9.8.1g + fixes + list checks",
+       "Skylight RLM",
        76.4,
        67.3,
        45.5,
@@ -19848,7 +19986,7 @@
      ],
      "series": [
       {
-       "name": "before: v9.8.1g + fixes",
+       "name": "before: Skylight RLM without list checks",
        "color": "ref",
        "values": [
         56.9,
@@ -19967,7 +20105,7 @@
      ],
      "pies": [
       {
-       "name": "before: v9.8.1g + fixes",
+       "name": "before: Skylight RLM without list checks",
        "note": "FINAL stood / confirmed / whole document: 31 / 19 / 60",
        "parts": [
         31,
@@ -20084,7 +20222,7 @@
      ],
      "pies": [
       {
-       "name": "before: v9.8.1g + fixes",
+       "name": "before: Skylight RLM without list checks",
        "note": "graph / query / document: 0 / 273 / 2",
        "parts": [
         0,
@@ -20124,31 +20262,37 @@
        "blue"
       ],
       [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
      ],
      "pies": [
       {
-       "name": "before: v9.8.1g + fixes",
-       "note": "graph / query / document / whole / none: 23 / 107 / 44 / 73 / 28",
+       "name": "before: Skylight RLM without list checks",
+       "note": "graph order 23 / query order 106 / document order 44 / whole document 73 / answered without any read 8 / no answer 21",
        "parts": [
         23,
-        107,
+        106,
         44,
         73,
-        28
+        8,
+        21
        ]
       },
       {
        "name": "+ both checks",
-       "note": "graph / query / document / whole / none: 16 / 101 / 32 / 100 / 26",
+       "note": "graph order 16 / query order 101 / document order 31 / whole document 100 / answered without any read 5 / no answer 22",
        "parts": [
         16,
         101,
-        32,
+        31,
         100,
-        26
+        5,
+        22
        ]
       }
      ]
@@ -20174,6 +20318,10 @@
        "blue"
       ],
       [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
@@ -20181,56 +20329,61 @@
      "pies": [
       {
        "name": "nq",
-       "note": "graph / query / document / whole / none: 2 / 40 / 8 / 3 / 2",
+       "note": "graph order 2 / query order 40 / document order 8 / whole document 3 / answered without any read 1 / no answer 1",
        "parts": [
         2,
         40,
         8,
         3,
-        2
+        1,
+        1
        ]
       },
       {
        "name": "hotpotqa",
-       "note": "graph / query / document / whole / none: 5 / 39 / 4 / 2 / 5",
+       "note": "graph order 5 / query order 39 / document order 3 / whole document 2 / answered without any read 4 / no answer 2",
        "parts": [
         5,
         39,
-        4,
+        3,
         2,
-        5
+        4,
+        2
        ]
       },
       {
        "name": "musique",
-       "note": "graph / query / document / whole / none: 5 / 14 / 6 / 23 / 7",
+       "note": "graph order 5 / query order 14 / document order 6 / whole document 23 / no answer 7",
        "parts": [
         5,
         14,
         6,
         23,
+        0,
         7
        ]
       },
       {
        "name": "qampari",
-       "note": "graph / query / document / whole / none: 3 / 5 / 12 / 35 / 0",
+       "note": "graph order 3 / query order 5 / document order 12 / whole document 35",
        "parts": [
         3,
         5,
         12,
         35,
+        0,
         0
        ]
       },
       {
        "name": "quest",
-       "note": "graph / query / document / whole / none: 1 / 3 / 2 / 37 / 12",
+       "note": "graph order 1 / query order 3 / document order 2 / whole document 37 / no answer 12",
        "parts": [
         1,
         3,
         2,
         37,
+        0,
         12
        ]
       }
@@ -20257,6 +20410,10 @@
        "blue"
       ],
       [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
@@ -20264,56 +20421,61 @@
      "pies": [
       {
        "name": "nq",
-       "note": "graph / query / document / whole / none: 4 / 40 / 5 / 4 / 2",
+       "note": "graph order 4 / query order 40 / document order 5 / whole document 4 / answered without any read 1 / no answer 1",
        "parts": [
         4,
         40,
         5,
         4,
-        2
+        1,
+        1
        ]
       },
       {
        "name": "hotpotqa",
-       "note": "graph / query / document / whole / none: 6 / 39 / 1 / 5 / 4",
+       "note": "graph order 6 / query order 38 / document order 1 / whole document 5 / answered without any read 3 / no answer 2",
        "parts": [
         6,
-        39,
+        38,
         1,
         5,
-        4
+        3,
+        2
        ]
       },
       {
        "name": "musique",
-       "note": "graph / query / document / whole / none: 8 / 15 / 6 / 17 / 9",
+       "note": "graph order 8 / query order 15 / document order 6 / whole document 17 / answered without any read 4 / no answer 5",
        "parts": [
         8,
         15,
         6,
         17,
-        9
+        4,
+        5
        ]
       },
       {
        "name": "qampari",
-       "note": "graph / query / document / whole / none: 1 / 10 / 27 / 17 / 0",
+       "note": "graph order 1 / query order 10 / document order 27 / whole document 17",
        "parts": [
         1,
         10,
         27,
         17,
+        0,
         0
        ]
       },
       {
        "name": "quest",
-       "note": "graph / query / document / whole / none: 4 / 3 / 5 / 30 / 13",
+       "note": "graph order 4 / query order 3 / document order 5 / whole document 30 / no answer 13",
        "parts": [
         4,
         3,
         5,
         30,
+        0,
         13
        ]
       }
@@ -20390,7 +20552,7 @@
       [
        "before · query order",
        40,
-       39,
+       38,
        15,
        10,
        3
@@ -20412,10 +20574,18 @@
        30
       ],
       [
-       "before · no answer",
-       2,
+       "before · answered without any read",
+       1,
+       3,
        4,
-       9,
+       0,
+       0
+      ],
+      [
+       "before · no answer",
+       1,
+       2,
+       5,
        0,
        13
       ],
@@ -20438,7 +20608,7 @@
       [
        "both checks · document order",
        8,
-       4,
+       3,
        6,
        12,
        2
@@ -20452,9 +20622,17 @@
        37
       ],
       [
+       "both checks · answered without any read",
+       1,
+       4,
+       0,
+       0,
+       0
+      ],
+      [
        "both checks · no answer",
+       1,
        2,
-       5,
        7,
        0,
        12
@@ -20533,16 +20711,18 @@
       "ended in query order",
       "ended in document order",
       "ended in whole document",
+      "answered without any read",
       "no answer"
      ],
      "rows": [
       [
        "before · query",
        23,
-       107,
+       106,
        44,
        71,
-       28
+       8,
+       21
       ],
       [
        "before · document",
@@ -20550,6 +20730,7 @@
        0,
        0,
        2,
+       0,
        0
       ],
       [
@@ -20558,15 +20739,17 @@
        0,
        0,
        1,
+       0,
        0
       ],
       [
        "both checks · query",
        16,
        101,
-       32,
+       31,
        99,
-       26
+       5,
+       22
       ]
      ]
     },
@@ -20623,7 +20806,7 @@
    "setup": [
     "Qwen3.5-4B",
     "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1g + fixes)",
+    "root picks the order and checks its answer",
     "list checks",
     "×1",
     "256 MB, 512 MB, 1 GB, 2 GB",
@@ -20644,7 +20827,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g + fixes + list checks",
+       "name": "Skylight RLM",
        "color": "ref",
        "values": [
         76.4,
@@ -20656,7 +20839,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
        "color": "blue",
        "values": [
         72.7,
@@ -20668,7 +20851,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
        "color": "orange",
        "values": [
         72.7,
@@ -20680,7 +20863,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
        "color": "aqua",
        "values": [
         70.9,
@@ -20692,7 +20875,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
        "color": "yellow",
        "values": [
         72.7,
@@ -20721,7 +20904,7 @@
      ],
      "rows": [
       [
-       "v9.8.1g + fixes + list checks",
+       "Skylight RLM",
        76.4,
        67.3,
        45.5,
@@ -20730,7 +20913,7 @@
        57.2
       ],
       [
-       "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "Skylight RLM · 256 MB · ×1, cost shown",
        72.7,
        61.8,
        25.5,
@@ -20739,7 +20922,7 @@
        49.8
       ],
       [
-       "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "Skylight RLM · 512 MB · ×1, cost shown",
        72.7,
        54.5,
        34.5,
@@ -20748,7 +20931,7 @@
        49.6
       ],
       [
-       "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "Skylight RLM · 1 GB · ×1, cost shown",
        70.9,
        65.5,
        29.1,
@@ -20757,7 +20940,7 @@
        51.9
       ],
       [
-       "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "Skylight RLM · 2 GB · ×1, cost shown",
        72.7,
        65.5,
        32.7,
@@ -21070,7 +21253,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes + list checks",
+       "name": "Skylight RLM",
        "note": "graph / query / document / none: 1 / 274 / 0 / 0",
        "parts": [
         1,
@@ -21080,7 +21263,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 259 / 16 / 0",
        "parts": [
         0,
@@ -21090,7 +21273,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 270 / 5 / 0",
        "parts": [
         0,
@@ -21100,7 +21283,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 266 / 9 / 0",
        "parts": [
         0,
@@ -21110,7 +21293,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
        "note": "graph / query / document / none: 0 / 268 / 7 / 0",
        "parts": [
         0,
@@ -21245,7 +21428,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes + list checks",
+       "name": "Skylight RLM",
        "note": "query / graph / document / whole / own text: 483 / 218 / 442 / 122 / 37 of 1302 reads",
        "parts": [
         483,
@@ -21256,7 +21439,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 461 / 234 / 595 / 2 / 37 of 1329 reads",
        "parts": [
         461,
@@ -21267,7 +21450,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 529 / 295 / 620 / 1 / 34 of 1479 reads",
        "parts": [
         529,
@@ -21278,7 +21461,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 509 / 251 / 626 / 5 / 33 of 1424 reads",
        "parts": [
         509,
@@ -21289,7 +21472,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / own text: 551 / 241 / 521 / 5 / 48 of 1366 reads",
        "parts": [
         551,
@@ -21539,64 +21722,73 @@
        "violet"
       ],
       [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes + list checks",
-       "note": "query / graph / document / whole / none: 101 / 16 / 32 / 100 / 26",
+       "name": "Skylight RLM",
+       "note": "query order 101 / graph order 16 / document order 31 / whole document 100 / answered without any read 5 / no answer 22",
        "parts": [
         101,
         16,
-        32,
+        31,
         100,
-        26
+        5,
+        22
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 148 / 16 / 44 / 1 / 66",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
+       "note": "query order 148 / graph order 16 / document order 43 / whole document 1 / answered without any read 7 / no answer 60",
        "parts": [
         148,
         16,
-        44,
+        43,
         1,
-        66
+        7,
+        60
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 137 / 20 / 50 / 1 / 67",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
+       "note": "query order 137 / graph order 20 / document order 50 / whole document 1 / answered without any read 6 / no answer 61",
        "parts": [
         137,
         20,
         50,
         1,
-        67
+        6,
+        61
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 128 / 26 / 49 / 4 / 68",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
+       "note": "query order 128 / graph order 25 / document order 49 / whole document 4 / answered without any read 13 / no answer 56",
        "parts": [
         128,
-        26,
+        25,
         49,
         4,
-        68
+        13,
+        56
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
-       "note": "query / graph / document / whole / none: 135 / 15 / 53 / 4 / 68",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
+       "note": "query order 135 / graph order 15 / document order 53 / whole document 4 / answered without any read 10 / no answer 58",
        "parts": [
         135,
         15,
         53,
         4,
-        68
+        10,
+        58
        ]
       }
      ]
@@ -21633,7 +21825,7 @@
       [
        "no budget · document order",
        8,
-       4,
+       3,
        6,
        12,
        2
@@ -21647,9 +21839,17 @@
        37
       ],
       [
+       "no budget · answered without any read",
+       1,
+       4,
+       0,
+       0,
+       0
+      ],
+      [
        "no budget · no answer",
+       1,
        2,
-       5,
        7,
        0,
        12
@@ -21672,7 +21872,7 @@
       ],
       [
        "256 MB · document order",
-       6,
+       5,
        5,
        2,
        18,
@@ -21687,10 +21887,18 @@
        0
       ],
       [
+       "256 MB · answered without any read",
+       1,
+       1,
+       5,
+       0,
+       0
+      ],
+      [
        "256 MB · no answer",
        8,
-       6,
-       31,
+       5,
+       26,
        0,
        21
       ],
@@ -21727,10 +21935,18 @@
        0
       ],
       [
+       "512 MB · answered without any read",
+       0,
+       2,
+       4,
+       0,
+       0
+      ],
+      [
        "512 MB · no answer",
        6,
-       7,
-       31,
+       5,
+       27,
        0,
        23
       ],
@@ -21745,7 +21961,7 @@
       [
        "1 GB · graph order",
        0,
-       8,
+       7,
        6,
        6,
        6
@@ -21767,10 +21983,18 @@
        0
       ],
       [
-       "1 GB · no answer",
-       9,
+       "1 GB · answered without any read",
+       1,
+       5,
        7,
-       32,
+       0,
+       0
+      ],
+      [
+       "1 GB · no answer",
+       8,
+       3,
+       25,
        0,
        20
       ],
@@ -21807,10 +22031,18 @@
        1
       ],
       [
-       "2 GB · no answer",
-       9,
+       "2 GB · answered without any read",
+       1,
+       2,
        7,
-       34,
+       0,
+       0
+      ],
+      [
+       "2 GB · no answer",
+       8,
+       5,
+       27,
        0,
        18
       ]
@@ -22019,7 +22251,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g + fixes + list checks",
+       "name": "Skylight RLM",
        "color": "ref",
        "values": [
         2.3,
@@ -22032,7 +22264,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
        "color": "blue",
        "values": [
         1.4,
@@ -22045,7 +22277,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
        "color": "orange",
        "values": [
         1.6,
@@ -22058,7 +22290,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
        "color": "aqua",
        "values": [
         1.1,
@@ -22071,7 +22303,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
        "color": "yellow",
        "values": [
         1.5,
@@ -22521,7 +22753,7 @@
      "title": "How to read the tables of every question",
      "intro": "One table per run below, every question of the run (open a table to see it):",
      "items": [
-      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); none: no answer. As in the pies, a question that ended without an end path counts under the last read the root's code named; when that read never ran (0 to 2 questions per run, the root answered from its own look at the text) the row says “no read ran”.",
+      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); no read: answered without any read; none: no answer.",
       "Reads, in the order they were made: the order (q query, g graph, d document, w the whole document, o text the root picked itself) and the read's served tokens.",
       "Score: 100 or 0 (subspan match) on nq, hotpotqa and musique; the share of the gold list named (coverage) on qampari and quest. Cost: the question's logged read cost (0 within the budget). List end: how a list question ended (as in the list table above); check 2: what check 2 did with a FINAL list.",
       "Each question's last attempt; for a few questions an earlier, interrupted attempt also made reads, which are left out.",
@@ -22532,7 +22764,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes + list checks",
+     "title": "Every question, read by read: Skylight RLM",
      "columns": [
       "question",
       "score",
@@ -22728,7 +22960,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–",
        "–"
       ],
@@ -23070,7 +23302,7 @@
        "0",
        "query",
        "–",
-       "document (no read ran)",
+       "no read",
        "–",
        "–"
       ],
@@ -23142,7 +23374,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "–",
        "–"
       ],
@@ -23250,7 +23482,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "–",
        "–"
       ],
@@ -23268,7 +23500,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "–",
        "–"
       ],
@@ -25024,7 +25256,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM · 256 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -25421,7 +25653,7 @@
        "100",
        "query",
        "–",
-       "document (no read ran)",
+       "no read",
        "0",
        "–",
        "–"
@@ -25841,7 +26073,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -26261,7 +26493,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -26381,7 +26613,7 @@
        "0",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -26411,7 +26643,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -26501,7 +26733,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -26681,7 +26913,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -27792,7 +28024,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM · 512 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -28459,7 +28691,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -28819,7 +29051,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -28989,7 +29221,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -29029,7 +29261,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -29179,7 +29411,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -29209,7 +29441,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -30560,7 +30792,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM · 1 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -30957,7 +31189,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31147,7 +31379,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31227,7 +31459,7 @@
        "100",
        "query",
        "–",
-       "graph (no read ran)",
+       "no read",
        "0",
        "–",
        "–"
@@ -31237,7 +31469,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31377,7 +31609,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31667,7 +31899,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31827,7 +32059,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31907,7 +32139,7 @@
        "100",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -31947,7 +32179,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -32037,7 +32269,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -32057,7 +32289,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -32077,7 +32309,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -32137,7 +32369,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -33328,7 +33560,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+     "title": "Every question, read by read: Skylight RLM · 2 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -33725,7 +33957,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34005,7 +34237,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34435,7 +34667,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34505,7 +34737,7 @@
        "0",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34525,7 +34757,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34565,7 +34797,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34595,7 +34827,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34675,7 +34907,7 @@
        "100",
        "document",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34715,7 +34947,7 @@
        "0",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -34845,7 +35077,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0",
        "–",
        "–"
@@ -36111,14 +36343,14 @@
    "start": "2026-12-17",
    "end": "2026-12-18",
    "kind": "results",
-   "title": "Compression budgets of 64 MB and 128 MB on v9.8.1g, the root picking each read's factor: nq and hotpotqa a few points under no budget",
+   "title": "Compression budgets of 64 MB and 128 MB on Skylight RLM before the fixes, the root picking each read's factor: nq and hotpotqa a few points under no budget",
    "finished": "Dec 18, 10:39 IST (paused Dec 17 13:30 – Dec 18 10:00)",
    "where": "fox and elk",
    "takeaway": "On nq and hotpotqa, against the same version with no budget (75.5), the mean of the two is 71.8 at 128 MB, −3.6 (−10.0 to +2.7), and 70.0 at 64 MB, −5.5 (−10.9 to +0.0); neither difference is clear. The root compressed most reads: ×4 or ×8 for 79% of them at 128 MB and 80% at 64 MB, ×1 for about a fifth, ×2 almost never. 50 of 110 questions cost nothing at 128 MB and 42 at 64 MB.",
    "setup": [
     "Qwen3.5-4B",
     "LOFT-128k",
-    "root picks the order and checks its answer (v9.8.1g)",
+    "root picks the order and checks its answer",
     "root picks ×1/×2/×4/×8",
     "64 MB, 128 MB",
     "cost shown",
@@ -36136,7 +36368,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g · no budget",
+       "name": "Skylight RLM before the fixes · no budget",
        "color": "ref",
        "values": [
         80.0,
@@ -36145,7 +36377,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        "color": "blue",
        "values": [
         74.5,
@@ -36154,7 +36386,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        "color": "orange",
        "values": [
         72.7,
@@ -36177,19 +36409,19 @@
      ],
      "rows": [
       [
-       "v9.8.1g · no budget",
+       "Skylight RLM before the fixes · no budget",
        80.0,
        70.9,
        75.5
       ],
       [
-       "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        74.5,
        69.1,
        71.8
       ],
       [
-       "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        72.7,
        67.3,
        70.0
@@ -36248,7 +36480,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "×1 / ×2 / ×4 / ×8: 86 / 1 / 175 / 148 of 410 reads",
        "parts": [
         86,
@@ -36258,7 +36490,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "×1 / ×2 / ×4 / ×8: 103 / 0 / 176 / 224 of 503 reads",
        "parts": [
         103,
@@ -36364,7 +36596,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g · no budget",
+       "name": "Skylight RLM before the fixes · no budget",
        "note": "graph / query / document / none: 83 / 19 / 8 / 0",
        "parts": [
         83,
@@ -36374,7 +36606,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "graph / query / document / none: 78 / 30 / 2 / 0",
        "parts": [
         78,
@@ -36384,7 +36616,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "graph / query / document / none: 82 / 25 / 3 / 0",
        "parts": [
         82,
@@ -36481,7 +36713,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g · no budget",
+       "name": "Skylight RLM before the fixes · no budget",
        "note": "query / graph / document / whole / own text: 28 / 101 / 87 / 15 / 10 of 241 reads",
        "parts": [
         28,
@@ -36492,7 +36724,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "query / graph / document / whole / own text: 54 / 118 / 218 / 31 / 20 of 441 reads",
        "parts": [
         54,
@@ -36503,7 +36735,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        "note": "query / graph / document / whole / own text: 65 / 151 / 266 / 32 / 21 of 535 reads",
        "parts": [
         65,
@@ -36625,42 +36857,49 @@
        "violet"
       ],
       [
+       "answered without any read",
+       "orange"
+      ],
+      [
        "no answer",
        "ref"
       ]
      ],
      "pies": [
       {
-       "name": "v9.8.1g · no budget",
-       "note": "query / graph / document / whole / none: 17 / 52 / 23 / 12 / 6",
+       "name": "Skylight RLM before the fixes · no budget",
+       "note": "query order 17 / graph order 52 / document order 22 / whole document 12 / answered without any read 4 / no answer 3",
        "parts": [
         17,
         52,
-        23,
+        22,
         12,
-        6
+        4,
+        3
        ]
       },
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
-       "note": "query / graph / document / whole / none: 15 / 27 / 34 / 28 / 6",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "note": "query order 15 / graph order 26 / document order 34 / whole document 28 / answered without any read 4 / no answer 3",
        "parts": [
         15,
-        27,
+        26,
         34,
         28,
-        6
+        4,
+        3
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
-       "note": "query / graph / document / whole / none: 16 / 23 / 35 / 29 / 7",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "note": "query order 16 / graph order 22 / document order 35 / whole document 29 / answered without any read 5 / no answer 3",
        "parts": [
         16,
-        23,
+        22,
         35,
         29,
-        7
+        5,
+        3
        ]
       }
      ],
@@ -36688,7 +36927,7 @@
       ],
       [
        "no budget · document order",
-       9,
+       8,
        14
       ],
       [
@@ -36697,9 +36936,14 @@
        4
       ],
       [
+       "no budget · answered without any read",
+       3,
+       1
+      ],
+      [
        "no budget · no answer",
-       4,
-       2
+       2,
+       1
       ],
       [
        "128 MB · query order",
@@ -36708,7 +36952,7 @@
       ],
       [
        "128 MB · graph order",
-       10,
+       9,
        17
       ],
       [
@@ -36722,9 +36966,14 @@
        10
       ],
       [
+       "128 MB · answered without any read",
+       3,
+       1
+      ],
+      [
        "128 MB · no answer",
-       4,
-       2
+       2,
+       1
       ],
       [
        "64 MB · query order",
@@ -36733,7 +36982,7 @@
       ],
       [
        "64 MB · graph order",
-       6,
+       5,
        17
       ],
       [
@@ -36747,9 +36996,14 @@
        11
       ],
       [
+       "64 MB · answered without any read",
+       3,
+       2
+      ],
+      [
        "64 MB · no answer",
-       4,
-       3
+       2,
+       1
       ]
      ],
      "part": "examples"
@@ -36887,7 +37141,7 @@
      ],
      "series": [
       {
-       "name": "v9.8.1g · no budget",
+       "name": "Skylight RLM before the fixes · no budget",
        "color": "ref",
        "values": [
         59.3,
@@ -36900,7 +37154,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
        "color": "blue",
        "values": [
         48.1,
@@ -36913,7 +37167,7 @@
        ]
       },
       {
-       "name": "v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+       "name": "Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
        "color": "orange",
        "values": [
         51.0,
@@ -37249,7 +37503,7 @@
      "title": "How to read the tables of every question",
      "intro": "One table per run below, every question of the run (open a table to see it):",
      "items": [
-      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); none: no answer. As in the pies, a question that ended without an end path counts under the last read the root's code named; when that read never ran (0 to 2 questions per run, the root answered from its own look at the text) the row says “no read ran”.",
+      "Start: the first order the root picked. Answer from: the order of the read the final answer came from (as in the pies above); no read: answered without any read; none: no answer.",
       "Reads, in the order they were made: the order (q query, g graph, d document, w the whole document, o text the root picked itself) and the read's served tokens, then × the factor the read was compressed by.",
       "Score: 100 or 0 (subspan match) on nq, hotpotqa and musique; the share of the gold list named (coverage) on qampari and quest. Cost: the question's logged read cost (0 within the budget).",
       "Each question's last attempt; for a few questions an earlier, interrupted attempt also made reads, which are left out.",
@@ -37260,7 +37514,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g · no budget",
+     "title": "Every question, read by read: Skylight RLM before the fixes · no budget",
      "columns": [
       "question",
       "score",
@@ -37540,7 +37794,7 @@
        "100",
        "graph",
        "–",
-       "none"
+       "no read"
       ],
       [
        "nq 49",
@@ -37561,7 +37815,7 @@
        "100",
        "query",
        "–",
-       "document (no read ran)"
+       "no read"
       ],
       [
        "nq 52",
@@ -37624,7 +37878,7 @@
        "100",
        "query",
        "–",
-       "none"
+       "no read"
       ],
       [
        "nq 61",
@@ -37736,7 +37990,7 @@
        "100",
        "graph",
        "–",
-       "none"
+       "no read"
       ],
       [
        "hotpotqa 22",
@@ -38045,7 +38299,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g · 128 MB · root picks ×1/×2/×4/×8, cost shown",
+     "title": "Every question, read by read: Skylight RLM before the fixes · 128 MB · root picks ×1/×2/×4/×8, cost shown",
      "columns": [
       "question",
       "score",
@@ -38164,7 +38418,7 @@
        "100",
        "graph",
        "–",
-       "graph (no read ran)",
+       "no read",
        "0"
       ],
       [
@@ -38260,7 +38514,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -38364,7 +38618,7 @@
        "100",
        "graph",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -38804,7 +39058,7 @@
        "100",
        "graph",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -38941,7 +39195,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: v9.8.1g · 64 MB · root picks ×1/×2/×4/×8, cost shown",
+     "title": "Every question, read by read: Skylight RLM before the fixes · 64 MB · root picks ×1/×2/×4/×8, cost shown",
      "columns": [
       "question",
       "score",
@@ -39060,7 +39314,7 @@
        "100",
        "graph",
        "–",
-       "graph (no read ran)",
+       "no read",
        "0"
       ],
       [
@@ -39156,7 +39410,7 @@
        "100",
        "query",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -39260,7 +39514,7 @@
        "100",
        "graph",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -39628,7 +39882,7 @@
        "100",
        "document",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -39700,7 +39954,7 @@
        "100",
        "graph",
        "–",
-       "none",
+       "no read",
        "0"
       ],
       [
@@ -39859,7 +40113,7 @@
     "Qwen3.5-4B",
     "LOFT-128k",
     "one fixed order: graph, query or document",
-    "root checks its answer (v9.8.1g + fixes)",
+    "root checks its answer",
     "list checks",
     "×1",
     "256 MB, 512 MB, 1 GB, 2 GB",
@@ -39878,7 +40132,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         49.8,
@@ -39934,7 +40188,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         72.7,
@@ -39997,7 +40251,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         72.7,
@@ -40060,7 +40314,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         70.9,
@@ -40123,7 +40377,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         72.7,
@@ -40187,7 +40441,7 @@
      ],
      "rows": [
       [
-       "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "Skylight RLM · 256 MB · ×1, cost shown",
        72.7,
        61.8,
        25.5,
@@ -40196,7 +40450,7 @@
        49.8
       ],
       [
-       "query order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "query order only · Skylight RLM · 256 MB · ×1, cost shown",
        61.8,
        58.2,
        36.4,
@@ -40205,7 +40459,7 @@
        45.8
       ],
       [
-       "graph order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "graph order only · Skylight RLM · 256 MB · ×1, cost shown",
        52.7,
        50.9,
        14.5,
@@ -40214,7 +40468,7 @@
        36.8
       ],
       [
-       "document order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "document order only · Skylight RLM · 256 MB · ×1, cost shown",
        50.9,
        43.6,
        20.0,
@@ -40223,7 +40477,7 @@
        36.2
       ],
       [
-       "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "Skylight RLM · 512 MB · ×1, cost shown",
        72.7,
        54.5,
        34.5,
@@ -40232,7 +40486,7 @@
        49.6
       ],
       [
-       "query order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "query order only · Skylight RLM · 512 MB · ×1, cost shown",
        65.5,
        54.5,
        27.3,
@@ -40241,7 +40495,7 @@
        44.2
       ],
       [
-       "graph order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "graph order only · Skylight RLM · 512 MB · ×1, cost shown",
        54.5,
        52.7,
        16.4,
@@ -40250,7 +40504,7 @@
        36.7
       ],
       [
-       "document order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "document order only · Skylight RLM · 512 MB · ×1, cost shown",
        43.6,
        40.0,
        18.2,
@@ -40259,7 +40513,7 @@
        32.5
       ],
       [
-       "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "Skylight RLM · 1 GB · ×1, cost shown",
        70.9,
        65.5,
        29.1,
@@ -40268,7 +40522,7 @@
        51.9
       ],
       [
-       "query order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "query order only · Skylight RLM · 1 GB · ×1, cost shown",
        65.5,
        54.5,
        30.9,
@@ -40277,7 +40531,7 @@
        44.2
       ],
       [
-       "graph order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "graph order only · Skylight RLM · 1 GB · ×1, cost shown",
        54.5,
        50.9,
        20.0,
@@ -40286,7 +40540,7 @@
        36.5
       ],
       [
-       "document order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "document order only · Skylight RLM · 1 GB · ×1, cost shown",
        54.5,
        40.0,
        29.1,
@@ -40295,7 +40549,7 @@
        38.6
       ],
       [
-       "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "Skylight RLM · 2 GB · ×1, cost shown",
        72.7,
        65.5,
        32.7,
@@ -40304,7 +40558,7 @@
        53.9
       ],
       [
-       "query order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "query order only · Skylight RLM · 2 GB · ×1, cost shown",
        65.5,
        56.4,
        34.5,
@@ -40313,7 +40567,7 @@
        46.4
       ],
       [
-       "graph order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "graph order only · Skylight RLM · 2 GB · ×1, cost shown",
        54.5,
        50.9,
        20.0,
@@ -40322,7 +40576,7 @@
        37.3
       ],
       [
-       "document order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "document order only · Skylight RLM · 2 GB · ×1, cost shown",
        47.3,
        38.2,
        16.4,
@@ -40882,7 +41136,7 @@
      ],
      "pies": [
       {
-       "name": "v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "Skylight RLM · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 148 / 16 / 43 / 1 / 7 / 60",
        "parts": [
         148,
@@ -40894,7 +41148,7 @@
        ]
       },
       {
-       "name": "query order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "query order only · Skylight RLM · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 160 / 0 / 0 / 3 / 45 / 67",
        "parts": [
         160,
@@ -40906,7 +41160,7 @@
        ]
       },
       {
-       "name": "graph order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "graph order only · Skylight RLM · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 139 / 0 / 6 / 27 / 103",
        "parts": [
         0,
@@ -40918,7 +41172,7 @@
        ]
       },
       {
-       "name": "document order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+       "name": "document order only · Skylight RLM · 256 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 0 / 125 / 4 / 42 / 104",
        "parts": [
         0,
@@ -40930,7 +41184,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "Skylight RLM · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 137 / 20 / 50 / 1 / 6 / 61",
        "parts": [
         137,
@@ -40942,7 +41196,7 @@
        ]
       },
       {
-       "name": "query order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "query order only · Skylight RLM · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 158 / 0 / 0 / 4 / 44 / 69",
        "parts": [
         158,
@@ -40954,7 +41208,7 @@
        ]
       },
       {
-       "name": "graph order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "graph order only · Skylight RLM · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 133 / 0 / 1 / 30 / 111",
        "parts": [
         0,
@@ -40966,7 +41220,7 @@
        ]
       },
       {
-       "name": "document order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+       "name": "document order only · Skylight RLM · 512 MB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 0 / 114 / 3 / 39 / 119",
        "parts": [
         0,
@@ -40978,7 +41232,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "Skylight RLM · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 128 / 25 / 49 / 4 / 13 / 56",
        "parts": [
         128,
@@ -40990,7 +41244,7 @@
        ]
       },
       {
-       "name": "query order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "query order only · Skylight RLM · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 160 / 0 / 0 / 4 / 43 / 68",
        "parts": [
         160,
@@ -41002,7 +41256,7 @@
        ]
       },
       {
-       "name": "graph order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "graph order only · Skylight RLM · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 135 / 0 / 3 / 29 / 108",
        "parts": [
         0,
@@ -41014,7 +41268,7 @@
        ]
       },
       {
-       "name": "document order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+       "name": "document order only · Skylight RLM · 1 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 0 / 132 / 3 / 43 / 97",
        "parts": [
         0,
@@ -41026,7 +41280,7 @@
        ]
       },
       {
-       "name": "v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "Skylight RLM · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 135 / 15 / 53 / 4 / 10 / 58",
        "parts": [
         135,
@@ -41038,7 +41292,7 @@
        ]
       },
       {
-       "name": "query order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "query order only · Skylight RLM · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 159 / 0 / 0 / 1 / 63 / 52",
        "parts": [
         159,
@@ -41050,7 +41304,7 @@
        ]
       },
       {
-       "name": "graph order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "graph order only · Skylight RLM · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 141 / 0 / 2 / 36 / 96",
        "parts": [
         0,
@@ -41062,7 +41316,7 @@
        ]
       },
       {
-       "name": "document order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+       "name": "document order only · Skylight RLM · 2 GB · ×1, cost shown",
        "note": "query / graph / document / whole / no read / none: 0 / 0 / 111 / 3 / 42 / 119",
        "parts": [
         0,
@@ -41569,7 +41823,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         1.4,
@@ -41638,7 +41892,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         1.6,
@@ -41707,7 +41961,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         1.1,
@@ -41776,7 +42030,7 @@
      ],
      "series": [
       {
-       "name": "three orders, the root picks (v9.8.1g + fixes + list checks)",
+       "name": "three orders, the root picks",
        "color": "ref",
        "values": [
         1.5,
@@ -41989,7 +42243,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: query order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+     "title": "Every question, read by read: query order only · Skylight RLM · 256 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -44756,7 +45010,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: graph order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+     "title": "Every question, read by read: graph order only · Skylight RLM · 256 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -47523,7 +47777,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: document order only · v9.8.1g + fixes + list checks · 256 MB · ×1, cost shown",
+     "title": "Every question, read by read: document order only · Skylight RLM · 256 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -50290,7 +50544,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: query order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+     "title": "Every question, read by read: query order only · Skylight RLM · 512 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -53057,7 +53311,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: graph order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+     "title": "Every question, read by read: graph order only · Skylight RLM · 512 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -55824,7 +56078,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: document order only · v9.8.1g + fixes + list checks · 512 MB · ×1, cost shown",
+     "title": "Every question, read by read: document order only · Skylight RLM · 512 MB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -58591,7 +58845,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: query order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+     "title": "Every question, read by read: query order only · Skylight RLM · 1 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -61358,7 +61612,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: graph order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+     "title": "Every question, read by read: graph order only · Skylight RLM · 1 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -64125,7 +64379,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: document order only · v9.8.1g + fixes + list checks · 1 GB · ×1, cost shown",
+     "title": "Every question, read by read: document order only · Skylight RLM · 1 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -66892,7 +67146,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: query order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+     "title": "Every question, read by read: query order only · Skylight RLM · 2 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -69659,7 +69913,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: graph order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+     "title": "Every question, read by read: graph order only · Skylight RLM · 2 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -72426,7 +72680,7 @@
     {
      "type": "table",
      "text": true,
-     "title": "Every question, read by read: document order only · v9.8.1g + fixes + list checks · 2 GB · ×1, cost shown",
+     "title": "Every question, read by read: document order only · Skylight RLM · 2 GB · ×1, cost shown",
      "columns": [
       "question",
       "score",
@@ -75216,13 +75470,14 @@
     "Qwen3.5-4B",
     "LOFT-128k",
     "root picks the order (three orders)",
-    "root checks its answer (v9.8.1g + fixes)",
+    "root checks its answer",
     "list checks",
     "×1, or ×2 / ×4 / ×8 picked by the root",
     "25 MB, 50 MB, 100 MB, 150 MB, 256 MB, 512 MB, 1 GB, 2 GB",
     "cost shown",
     "900 s per question",
-    "55 questions per task"
+    "55 questions per task",
+    "vanilla KV cache 3.9 GB"
    ],
    "blocks": [
     {
@@ -125614,7 +125869,7 @@
     {
      "type": "notes",
      "items": [
-      "Both arms: v9.8.1g + fixes + list checks (the one version used since Dec 17), three orders, the root picks the order and must make a first read in every order; when no order finds the answer, the code reads the whole document at ×1 (not compressed in either arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: 25 MB, 50 MB, 100 MB, 150 MB, 256 MB, 512 MB, 1 GB and 2 GB hold 762, 1,525, 3,051, 4,577, 7,812, 15,625, 31,250 and 62,500 tokens (1 GB = 1,024 MB).",
+      "Both arms: Skylight RLM (the one version used since Dec 17), three orders, the root picks the order and must make a first read in every order; when no order finds the answer, the code reads the whole document at ×1 (not compressed in either arm) and that read is charged. 900 seconds per question. The budget is the GPU memory for read text: 25 MB, 50 MB, 100 MB, 150 MB, 256 MB, 512 MB, 1 GB and 2 GB hold 762, 1,525, 3,051, 4,577, 7,812, 15,625, 31,250 and 62,500 tokens (1 GB = 1,024 MB).",
       "Load: the 50 MB to 150 MB runs ran first (Dec 21, 00:40 – 10:31 IST). The 25 MB runs (queued Dec 21 13:12) and the 256 MB to 2 GB runs (Dec 21 17:25 to Dec 22 02:30) ran with more parts at once on the same servers, so each root step took about twice as long (median seconds per step over the questions within the limit: Budget RLM 65 at 25 MB, 29–31 at 50 MB to 150 MB, 54–72 at 256 MB to 2 GB; Budget RLM + compression 36, 17–19 and 52–63) and more questions hit the 900 s limit. The two arms of each budget were queued together, so compare them within a budget; across budgets the load differs.",
       "Budget RLM: every read at ×1; a read over the budget keeps its first tokens on the GPU and offloads the rest to CPU memory, charged 100 × (N − budget) × (1 + A) for a read of N tokens with an answer of A tokens.",
       "Budget RLM + compression: a read that fits the budget is read at ×1 for accuracy (free); a bigger read must be compressed at a factor above 1 that the root picks from the config's ×2, ×4 and ×8 (the prompt prefers none). A read of N tokens at ×F keeps ⌈N / F⌉ tokens; what does not fit is offloaded, charged 100 × ((N − budget) + (⌈N / F⌉ − budget) × A). A ×1 read over the budget from the root is refused and nothing is read; the code's own reads (the end path's reads in orders not yet used, and the whole document) go at ×1 as in Budget RLM.",
@@ -125639,13 +125894,14 @@
     "Qwen3.5-4B",
     "LOFT-128k",
     "one fixed order: graph, query or document",
-    "root checks its answer (v9.8.1g + fixes)",
+    "root checks its answer",
     "list checks",
     "×1",
     "50 MB, 100 MB, 150 MB",
     "cost shown",
     "900 s per question",
-    "55 questions per task"
+    "55 questions per task",
+    "vanilla KV cache 3.9 GB"
    ],
    "blocks": [
     {
@@ -155809,7 +156065,7 @@
       },
       {
        "id": "o128_fix31both_judge_nobudget",
-       "label": "v9.8.1g + fixes + list checks: root picks the order and checks its answer · No budget",
+       "label": "Skylight RLM · No budget",
        "group": "LOFT-128k · No budget",
        "fixed": [
         "factor",
@@ -155999,7 +156255,7 @@
       },
       {
        "id": "o128_fix29g_judge_nobudget",
-       "label": "v9.8.1g + fixes: root picks the order and checks its answer · No budget",
+       "label": "Skylight RLM without list checks · No budget",
        "group": "LOFT-128k · No budget",
        "fixed": [
         "factor",
@@ -158829,7 +159085,7 @@
       },
       {
        "id": "c128_x1cost_g_256mb",
-       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 256 MB",
+       "label": "Skylight RLM without list checks, cost shown · 256 MB",
        "group": "LOFT-128k · 256 MB",
        "fixed": [
         "factor"
@@ -161999,7 +162255,7 @@
       },
       {
        "id": "c128_x1cost_g_512mb",
-       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 512 MB",
+       "label": "Skylight RLM without list checks, cost shown · 512 MB",
        "group": "LOFT-128k · 512 MB",
        "fixed": [
         "factor"
@@ -164787,7 +165043,7 @@
       },
       {
        "id": "c128_x1cost_g_1gb",
-       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 1 GB",
+       "label": "Skylight RLM without list checks, cost shown · 1 GB",
        "group": "LOFT-128k · 1 GB",
        "fixed": [
         "factor"
@@ -166823,7 +167079,7 @@
       },
       {
        "id": "c128_x1cost_g_2gb",
-       "label": "Budget at ×1, cost shown: v9.8.1g + fixes · 2 GB",
+       "label": "Skylight RLM without list checks, cost shown · 2 GB",
        "group": "LOFT-128k · 2 GB",
        "fixed": [
         "factor"

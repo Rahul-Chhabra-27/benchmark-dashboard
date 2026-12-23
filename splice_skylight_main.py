@@ -231,6 +231,7 @@ for group, group_title, arm in [(g, title, a) for g, title, arms in TABS for a i
                        f"(qampari, quest) / subspan_em (the others), with the LOFT scorer. Paired intervals, costs and "
                        f"how each question ended, with charts: Skylight page, entry {entry}. Under Prediction "
                        f"verification, each question's answer and score."),
+        "vanilla_kv": "3.9 GB (the whole document, about 119,000 tokens)",  # 118,958 x 32,768 bytes, as the budgets count
         "budget_provenance": prov, "tasks": tasks, **({"gap_exempt": gaps} if gaps else {}),
         "metrics": ["primary_score", *sorted(shared)],
         "excluded": [], "updated": "2026-12-22" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
