@@ -1,4 +1,7 @@
-"""Main dashboard: a "Skylight RLM · LOFT 128K" tab with the current root-validates version (Dec 17-18).
+"""Main dashboard: two Skylight tabs, first on the page (Dec 23, the user's choice):
+1. ordering: Budget RLM (the root picks the order) against query, graph or document order only, at 50, 100 and 150 MB;
+2. ordering vs ordering + compression: Budget RLM against Budget RLM + compression, at 25 MB to 2 GB.
+Before Dec 23 there was one "Skylight RLM · LOFT 128K" tab with the current root-validates version (Dec 17-18).
 
 The root picks the reading order and validates every answer from the passage around its evidence, reading another order
 when not confident; the prompt's worked example is set to graph order (judge v9.8.1g, the one version used from Dec 17).
@@ -44,7 +47,8 @@ from main_page import GROUP as PUSHED
 from main_page import PREVIEW_ROWS, _first, extract_data
 
 HERE = Path(__file__).resolve().parent
-GROUP, GROUP_TITLE = "skylight-loft128k", "Skylight RLM · LOFT 128K"
+GROUP = "skylight-loft128k"
+ORDER_GROUP = "skylight-loft128k-ordering"
 TASKS = ["nq", "hotpotqa", "musique", "qampari", "quest"]
 NOB = "No budget"
 X1 = {"256 MB": "256mb", "512 MB": "512mb", "1 GB": "1gb", "2 GB": "2gb"}
@@ -98,12 +102,18 @@ ARMS = {
                 "\"Order vs order + compression, equal settings\"",
                 [(b, "budgets", f"eq40_cmpg_{k}", EQ_WHEN[k], EQ_CMP_HOW) for b, k in EQ.items()]),
 }
-EQUAL = {"eq40x1", "eq40cmp"}
-SHOW = ("eq40x1", "eq40cmp")  # Dec 21: only the newest runs on the dashboard
+FIXED = {f"eq40{a}": nm for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))}
+for a, nm in FIXED.items():  # Dec 21-22: the Budget RLM runs with ONE order offered instead of three
+    ARMS[a] = (f"{nm.capitalize()} only", f"the Budget RLM runs, offered only the {nm}", "\"One fixed order, equal settings\"",
+               [(b, "budgets", f"eq40_fixed{a[4:]}_{EQ[b]}", "Dec 21-22 2026", EQ_X1_HOW) for b in ("50 MB", "100 MB", "150 MB")])
+EQUAL = {"eq40x1", "eq40cmp", *FIXED}
+# the page's Skylight tabs, in order: (group, title, arms); a tab shows only the budgets all of its arms have
+TABS = [(ORDER_GROUP, "Skylight LOFT 128K · Ordering", ("eq40x1", *FIXED)),
+        (GROUP, "Skylight LOFT 128K · Ordering vs Ordering + Compression", ("eq40x1", "eq40cmp"))]
 CHIP = {"eq40x1": "Budget RLM", "eq40cmp": "Budget RLM + compression"}
-EQ_SHORT = {"eq40x1": "Every read at ×1: what does not fit the GPU budget is offloaded to CPU memory and charged.",
-            "eq40cmp": "A read that fits the budget is read at ×1; a bigger one is compressed at ×2, ×4 or ×8, which the "
-                       "root picks (×1 over the budget is refused); what still does not fit is offloaded and charged."}
+EQ_SHORT = {"eq40x1": "the root picks the order; every read at ×1, what does not fit the budget is offloaded and charged.",
+            "eq40cmp": "the root picks the order; a read over the budget is compressed at ×2, ×4 or ×8.",
+            **{a: f"only the {nm} is offered; the rest as Budget RLM." for a, nm in FIXED.items()}}
 ONE = {f"fixed{a}": nm for a, nm in (("query", "query order"), ("graph", "graph order"), ("doc", "document order"))}
 
 SRC = dict(zip(("fix31", "budgets", "judge"), (json.loads(Path(a).read_text()) for a in sys.argv[1:4])))
@@ -151,14 +161,16 @@ def tasks_of(src, key):
 index, template = HERE / "index.html", HERE / "template.html"
 data = extract_data(index.read_text())
 assert not any(d.get("group") == PUSHED for d in data), "rebuild from a page without pushed runs"
-kept = [d for d in data if d.get("group") != GROUP]
+kept = [d for d in data if d.get("group") not in (GROUP, ORDER_GROUP)]
 files, new = {}, []
-for arm, (chip, what, entry, points) in ARMS.items():
-    if arm not in SHOW:
-        continue
+for group, group_title, arm in [(g, title, a) for g, title, arms in TABS for a in arms]:
+    chip, what, entry, points = ARMS[arm]
     chip = CHIP.get(arm, chip)
-    if arm in EQUAL:  # budgets with both runs only
-        points = [pt for pt in points if all(f"eq40_{a}_{pt[2].rsplit('_', 1)[1]}" in SRC["budgets"]["rows"] for a in ("x1", "cmpg"))]
+    if group == ORDER_GROUP and arm == "eq40x1":
+        chip = "Budget RLM (root picks the order)"
+    # only the budgets every arm of the tab has
+    have = [{pt[0] for pt in ARMS[a][3] if pt[2] in SRC[pt[1]]["rows"]} for a in next(t[2] for t in TABS if t[0] == group)]
+    points = [pt for pt in points if all(pt[0] in h for h in have)]
     tasks, shared, prov, brief, runs, gaps = {}, None, {}, {}, [], {}
     for budget, name, key, when, how in points:
         src = SRC[name]
@@ -199,15 +211,10 @@ for arm, (chip, what, entry, points) in ARMS.items():
         brief[budget] = f"run {run}, {when}, fox and elk{only}"
         prov[budget] = brief[budget] + (f": a GPU memory budget of {budget}, {how}" if how else "")
     budgets = [p[0] for p in points]
-    eq_prov = (f"Qwen3.5-4B on LOFT-128k, 55 questions per task, 900 s per question (Dec 21-22, fox and elk). The root "
-               f"picks the reading order (graph, query or document) and checks every answer; when no order finds it, "
-               f"the code reads the whole document (×1, charged). {"Budget RLM + compression" if arm == "eq40cmp" else "Budget RLM"}: {EQ_SHORT.get(arm, '')} The cost model and each "
-               f"read's cost are shown to the root. The 25 MB and 256 MB-2 GB runs ran with more parts at once on the same "
-               f"servers (slower steps, more questions out of time): compare the two methods within a budget. Runs: "
-               + ", ".join(runs) + ". Score: coverage (qampari, quest), "
-               f"subspan match (the others).") if arm in EQUAL else None
+    eq_prov = (EQ_SHORT[arm] + ("" if group == ORDER_GROUP else " Compare the two methods within a budget: the 25 MB and "
+               "256 MB-2 GB runs ran on busier servers.")) if arm in EQUAL else None
     new.append({
-        "id": f"{GROUP}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": GROUP, "group_title": GROUP_TITLE,
+        "id": f"{group}:{runs[0]}", "title": f"{chip} · {', '.join(runs)}", "group": group, "group_title": group_title,
         "precision": chip, "model": "qwen3.5-4b", "model_title": "Qwen3.5-4B", "kind": "loft", "budgets": budgets,
         "provenance": eq_prov if arm in EQUAL else ((f"Skylight RLM on LOFT-128k: the root picks the reading order (graph, query or document) and "
                         f"validates every answer from the passage around its evidence, reading another order when not "
@@ -228,8 +235,7 @@ for arm, (chip, what, entry, points) in ARMS.items():
         "metrics": ["primary_score", *sorted(shared)],
         "excluded": [], "updated": "2026-12-22" if arm in EQUAL else "2026-12-19" if arm in ONE else "2026-12-18", "expected_tasks": [f"{t}_128k" for t in TASKS],
     })
-at = max(i for i, d in enumerate(kept) if d.get("group") == "loft128k") + 1  # the tab right after LOFT 128K
-merged = kept[:at] + new + kept[at:]
+merged = new + kept  # the Skylight tabs come first: the page opens on the ordering comparison
 assert len({d["id"] for d in merged}) == len(merged)
 for path, text in files.items():
     p = HERE / path
